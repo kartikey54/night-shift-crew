@@ -172,7 +172,7 @@ function tirionUsage(outcomes: readonly ChoreOutcome[]): Pick<ReportFacts, "cost
     if (model && model.toLowerCase() !== "unknown") models.add(model);
     else unknownModelAttempts++;
   }
-  return { costUsd: Math.round(costUsd * 1_000_000) / 1_000_000, inputTokens, outputTokens, models: [...models].sort(), unknownModelAttempts };
+  return { costUsd: Math.round(costUsd * 1_000_000) / 1_000_000, inputTokens, outputTokens, models: [...models].sort((a, b) => a.localeCompare(b)), unknownModelAttempts };
 }
 
 function openPrs(outcomes: readonly ChoreOutcome[]): NeedsYouRow[] {

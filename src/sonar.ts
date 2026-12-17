@@ -115,7 +115,7 @@ function byPosition(a: SonarIssue, b: SonarIssue): number {
 
 function makeChore(id: string, issues: SonarIssue[], ruleNames: ReadonlyMap<string, string>): SonarChore {
   const first = issues[0] as SonarIssue;
-  const dates = issues.map((i) => i.creationDate ?? "").filter((d) => d !== "").sort();
+  const dates = issues.map((i) => i.creationDate ?? "").filter((d) => d !== "").sort((a, b) => a.localeCompare(b));
   return {
     kind: "sonar",
     id,
@@ -124,7 +124,7 @@ function makeChore(id: string, issues: SonarIssue[], ruleNames: ReadonlyMap<stri
     file: first.file,
     issues,
     severity: worstSeverity(issues),
-    types: [...new Set(issues.map((i) => i.type))].sort(),
+    types: [...new Set(issues.map((i) => i.type))].sort((a, b) => a.localeCompare(b)),
     oldest: dates[0] ?? "",
   };
 }
@@ -136,7 +136,7 @@ export function groupIntoChores(issues: SonarIssue[], ruleNames: ReadonlyMap<str
     groups.set(key, [...(groups.get(key) ?? []), issue]);
   }
   const chores: SonarChore[] = [];
-  for (const key of [...groups.keys()].sort()) {
+  for (const key of [...groups.keys()].sort((a, b) => a.localeCompare(b))) {
     const sorted = (groups.get(key) ?? []).sort(byPosition);
     for (let start = 0; start < sorted.length; start += perChore) {
       const index = start / perChore;
