@@ -181,7 +181,9 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
    dependency chore "nightshift: upgrade <name> <current> -> <latest>" (also the PR title), pushes the
    branch, opens a pull request through `github.ts` (title, body with the issues and the check
    results). Idempotent: if a PR for the branch exists, reuse it; if the branch is already pushed at the
-   same commit, do not push again. Then waits for SonarQube's pull request analysis
+   same commit, do not push again. Every gh call retries transient GitHub failures (HTTP 5xx, GraphQL
+   "Something went wrong", rate bursts, timeouts, connection resets) up to 3 times after 15 s, 45 s and
+   90 s, and before retrying `pr create` it reuses a PR the failed attempt may have opened. Then waits for SonarQube's pull request analysis
    (`/api/qualitygates/project_status?projectKey=&pullRequest=`) until status is OK or ERROR or
    `gateTimeoutMinutes` passes, polling every 30 s with backoff. On ERROR it also fetches the new
    issues on the PR (`/api/issues/search?componentKeys=&pullRequest=&resolved=false`) so the next

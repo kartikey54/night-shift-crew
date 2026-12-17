@@ -1,5 +1,22 @@
 import { maskSecrets } from "./log.ts";
 import { runProcess, type ProcRunner } from "./proc.ts";
+import { sleepMs } from "./sonar.ts";
+
+const TRANSIENT_MARKERS = [
+  "something went wrong while executing your query",
+  "was submitted too quickly",
+  "timeout",
+  "timed out",
+  "econnreset",
+  "connection reset",
+];
+const TRANSIENT_PATTERN = /\bHTTP 50[0234]\b|\bEOF\b/;
+
+/** True when gh failed on a GitHub outage or network blip that is worth retrying. */
+export function isTransientGhFailure(stderr: string): boolean {
+  const lower = stderr.toLowerCase();
+  return TRANSIENT_MARKERS.some((marker) => lower.includes(marker)) || TRANSIENT_PATTERN.test(stderr);
+}
 
 export class RepoLockError extends Error {
   constructor(locked: string, requested: string) {
@@ -9,11 +26,31 @@ export class RepoLockError extends Error {
 }
 
 export class GhError extends Error {
-  constructor(args: readonly string[], stderr: string) {
-    super(maskSecrets(`gh ${args.slice(0, 2).join(" ")} failed: ${stderr.trim()}`));
+  readonly transient: boolean;
+  private readonly args: readonly string[];
+  private readonly stderr: string;
+
+  constructor(args: readonly string[], stderr: string, retries = 0) {
+    const after = retries > 0 ? ` after ${retries} retries` : "";
+    super(maskSecrets(`gh ${args.slice(0, 2).join(" ")} failed${after}: ${stderr.trim()}`));
     this.name = "GhError";
+    this.transient = isTransientGhFailure(stderr);
+    this.args = args;
+    this.stderr = stderr;
+  }
+
+  afterRetries(retries: number): GhError {
+    return new GhError(this.args, this.stderr, retries);
   }
 }
+
+export interface GhRetryOptions {
+  /** Wait before each retry of a transient failure. Default 15 s, 45 s, 90 s. */
+  delaysMs?: readonly number[];
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const RETRY_DELAYS_MS = [15_000, 45_000, 90_000];
 
 export function sameRepo(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase();
@@ -59,13 +96,44 @@ export interface GitHub {
 
 const PR_FIELDS = "number,url,state,headRefName";
 
-export function createGitHub(lockedRepo: string, baseBranch: string, cwd: string, run: ProcRunner = runProcess): GitHub {
-  async function gh(args: string[], input?: string): Promise<string> {
+function isOpen(pr: PullRequest | undefined): pr is PullRequest {
+  return pr !== undefined && pr.state !== "CLOSED";
+}
+
+export function createGitHub(
+  lockedRepo: string,
+  baseBranch: string,
+  cwd: string,
+  run: ProcRunner = runProcess,
+  retry: GhRetryOptions = {},
+): GitHub {
+  const delays = retry.delaysMs ?? RETRY_DELAYS_MS;
+  const sleep = retry.sleep ?? sleepMs;
+
+  /** Runs `op`, retrying transient gh failures; `op` gets the attempt number (0 first). */
+  async function retrying<T>(op: (attempt: number) => Promise<T>): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await op(attempt);
+      } catch (error) {
+        if (!(error instanceof GhError) || !error.transient) throw error;
+        const delay = delays[attempt];
+        if (delay === undefined) throw error.afterRetries(attempt);
+        await sleep(delay);
+      }
+    }
+  }
+
+  async function ghOnce(args: string[], input?: string): Promise<string> {
     const full = [...args, "--repo", lockedRepo];
     assertArgsLocked(lockedRepo, full);
     const result = await run("gh", full, input === undefined ? { cwd } : { cwd, input });
     if (result.code !== 0) throw new GhError(full, result.stderr);
     return result.stdout;
+  }
+
+  function gh(args: string[], input?: string): Promise<string> {
+    return retrying(() => ghOnce(args, input));
   }
 
   async function view(ref: string): Promise<PullRequest> {
@@ -77,14 +145,24 @@ export function createGitHub(lockedRepo: string, baseBranch: string, cwd: string
     return list.find((pr) => pr.state !== "CLOSED") ?? list[0];
   }
 
+  /** Creates the PR and returns its URL. Before a retry, reuses a PR the failed attempt may have opened. */
+  function createPr(request: NewPullRequest): Promise<string> {
+    const args = ["pr", "create", "--head", request.branch, "--base", baseBranch, "--title", request.title, "--body-file", "-"];
+    return retrying(async (attempt) => {
+      const created = attempt > 0 ? await findPr(request.branch) : undefined;
+      if (isOpen(created)) return created.url;
+      const output = (await ghOnce(args, request.body)).trim();
+      return output.split("\n").pop() ?? request.branch;
+    });
+  }
+
   return {
     repo: lockedRepo,
     findPr,
     async ensurePr(request) {
       const existing = await findPr(request.branch);
-      if (existing !== undefined && existing.state !== "CLOSED") return existing;
-      const url = (await gh(["pr", "create", "--head", request.branch, "--base", baseBranch, "--title", request.title, "--body-file", "-"], request.body)).trim();
-      return view(url.split("\n").pop() ?? request.branch);
+      if (isOpen(existing)) return existing;
+      return view(await createPr(request));
     },
     async label(pr, label) {
       await gh(["label", "create", label, "--force", "--color", "D93F0B", "--description", "Night Shift left this for a human"]);

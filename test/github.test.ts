@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assertArgsLocked, assertRepo, createGitHub, RepoLockError } from "../src/github.ts";
+import { assertArgsLocked, assertRepo, createGitHub, GhError, isTransientGhFailure, RepoLockError } from "../src/github.ts";
 import { fakeProc } from "./helpers/fake-proc.ts";
 
 const REPO = "kartikey54/nightshift-express";
@@ -40,6 +40,69 @@ test("ensurePr creates a PR with the body on stdin when none exists", async () =
   const pr = await createGitHub(REPO, "main", "/repo", run).ensurePr({ branch: "b", title: "t", body: "the body" });
   assert.equal(pr.number, 9);
   assert.equal(calls.find((c) => c.args[1] === "create")?.input, "the body");
+});
+
+function recordSleeps(): { sleeps: number[]; sleep: (ms: number) => Promise<void> } {
+  const sleeps: number[] = [];
+  return { sleeps, sleep: async (ms) => void sleeps.push(ms) };
+}
+
+const OPEN_PR = { number: 9, url: `https://github.com/${REPO}/pull/9`, state: "OPEN", headRefName: "b" };
+const OUTAGE = { code: 1, stderr: "HTTP 500: GraphQL: Something went wrong while executing your query (https://api.github.com/graphql)" };
+
+test("isTransientGhFailure spots outages and network blips only", () => {
+  for (const text of ["HTTP 502: Bad Gateway", "HTTP 504", "was submitted too quickly", "read: connection reset by peer", "ECONNRESET", "Post: EOF", "i/o timeout", "request timed out"]) {
+    assert.ok(isTransientGhFailure(text), text);
+  }
+  for (const text of ["HTTP 401: Bad credentials", "HTTP 404: Not Found", "a pull request for branch b already exists", "Validation Failed"]) {
+    assert.ok(!isTransientGhFailure(text), text);
+  }
+});
+
+test("a transient gh failure is retried after a backoff and then succeeds", async () => {
+  const { sleeps, sleep } = recordSleeps();
+  let views = 0;
+  const { run } = fakeProc(() => (++views === 1 ? { code: 1, stderr: "HTTP 502: Bad Gateway" } : { stdout: JSON.stringify(OPEN_PR) }));
+  const pr = await createGitHub(REPO, "main", "/repo", run, { sleep }).prState(9);
+  assert.equal(pr.number, 9);
+  assert.deepEqual(sleeps, [15_000]);
+});
+
+test("a gh call gives up after 3 retries and says so", async () => {
+  const { sleeps, sleep } = recordSleeps();
+  const { run, calls } = fakeProc(() => OUTAGE);
+  await assert.rejects(createGitHub(REPO, "main", "/repo", run, { sleep }).squashMerge(4), (error: unknown) => {
+    assert.ok(error instanceof GhError);
+    assert.match(error.message, /^gh pr view failed after 3 retries: HTTP 500/);
+    return true;
+  });
+  assert.equal(calls.length, 4);
+  assert.deepEqual(sleeps, [15_000, 45_000, 90_000]);
+});
+
+test("a non-transient gh failure fails at once", async () => {
+  const { sleeps, sleep } = recordSleeps();
+  const { run, calls } = fakeProc(() => ({ code: 1, stderr: "HTTP 401: Bad credentials" }));
+  await assert.rejects(createGitHub(REPO, "main", "/repo", run, { sleep }).label(4, "needs-human"), /^GhError: gh label create failed: HTTP 401/);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(sleeps, []);
+});
+
+test("ensurePr reuses the PR that a failed pr create opened anyway", async () => {
+  const { sleeps, sleep } = recordSleeps();
+  let created = false;
+  const { run, calls } = fakeProc((c) => {
+    if (c.args[1] === "list") return { stdout: JSON.stringify(created ? [OPEN_PR] : []) };
+    if (c.args[1] === "create") {
+      created = true;
+      return OUTAGE;
+    }
+    return { stdout: JSON.stringify(OPEN_PR) };
+  });
+  const pr = await createGitHub(REPO, "main", "/repo", run, { sleep }).ensurePr({ branch: "b", title: "t", body: "x" });
+  assert.equal(pr.number, 9);
+  assert.equal(calls.filter((c) => c.args[1] === "create").length, 1);
+  assert.deepEqual(sleeps, [15_000]);
 });
 
 test("squashMerge treats an already merged PR as success", async () => {
