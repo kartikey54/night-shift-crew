@@ -21,9 +21,9 @@ open pull request for a human, never merged.
 - SonarQube Cloud Web API (`https://sonarcloud.io/api/...`) with a token from env `SONAR_TOKEN`.
 - `git` and `gh` CLIs for branches and pull requests.
 - Tests with `node --test`. No other test framework. Keep runtime deps to omega-core only.
-- Models: any `vendor:model` string Omega accepts, from config. Defaults:
-  `anthropic:claude-sonnet-5-5` (triage, reporter) and `anthropic:claude-opus-5-5` (reviewer).
-  Omega reads `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` from the environment.
+- Agent models are ordered `vendor:model` specs. Omega reads `ANTHROPIC_API_KEY` and
+  `ANTHROPIC_BASE_URL` for its Anthropic providers. A prefix named in `gateways` instead
+  uses Omega's OpenAI-compatible chat completions provider.
 
 ## Layout
 
@@ -44,7 +44,9 @@ src/
   agents.ts         the Omega agent specs (triage, reviewer, reporter) and their prompts
   chore-workflow.ts the per-chore Omega workflow (defineWorkflow) and its tools
   shift.ts          the night loop, shift state, resume logic
-  report.ts         morning report (markdown + standalone html)
+  report.ts         morning report (markdown and file writing)
+  report-facts.ts   facts computed from the ledger for both report formats
+  report-html.ts    standalone HTML rendering
 test/               node --test files, fakes only, no network, no real models
 runs/               one folder per shift: night-shift.log, events.jsonl, MORNING-REPORT.md/.html
 nightshift.config.json
@@ -63,8 +65,19 @@ nightshift.config.json
     "lint": "npx eslint {files}"
   },
   "sonar": { "url": "https://sonarcloud.io", "organization": "kartikey54", "projectKey": "kartikey54_nightshift-express" },
-  "models": { "triage": "anthropic:claude-sonnet-5-5", "reviewer": "anthropic:claude-opus-5-5", "reporter": "anthropic:claude-sonnet-5-5" },
-  "tirion": { "command": "tirion", "mode": "build", "access": "workspace", "timeoutMinutes": 25, "permissionMode": "auto-approve-ask" },
+  "models": {
+    "triage": ["anthropic:claude-sonnet-5-5", "proxy:gpt-6.2-sol"],
+    "reviewer": ["anthropic:claude-opus-5-5", "proxy:gpt-6.2-sol"],
+    "reporter": ["anthropic:claude-sonnet-5-5", "proxy:gpt-6.2-sol"]
+  },
+  "gateways": { "proxy": { "baseUrl": "http://127.0.0.1:8317/v1", "apiKeyEnv": "CLIPROXY_API_KEY" } },
+  "tirion": {
+    "command": "tirion", "mode": "build", "access": "workspace", "timeoutMinutes": 25, "permissionMode": "auto-approve-ask",
+    "models": [
+      { "providerProfile": "anthropic", "baseModel": "claude-opus-5-5" },
+      { "providerProfile": "openai_compatible", "baseModel": "gpt-6.2-sol" }
+    ]
+  },
   "shift": {
     "hours": 6.5,
     "maxChores": 30,
@@ -82,6 +95,10 @@ nightshift.config.json
 }
 ```
 Validate every field with clear error messages. Paths are relative to the config file.
+Each agent role accepts either a single spec or a nonempty ordered list. `gateways` is optional.
+Supply a gateway key through its named environment variable, not in the URL. On fallback Omega
+tries the next provider and logs the transition at most once per hour per role. `tirion.models`
+is optional; when absent the Tirion CLI uses its configured default.
 `tirion.permissionMode` is one of `fail-on-ask`, `allow-and-record`, `auto-approve-ask` (default
 `auto-approve-ask`) and is passed to Tirion as `--prompt-permission-mode`. `shift.maxDependencyChores`
 (default 12) caps how many dependency chores one shift queues, so the night is not only upgrades.
@@ -131,7 +148,10 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
    `tirion -C <worktree> --prompt @<file> --format jsonl --mode build --access workspace
    --prompt-permission-mode <tirion.permissionMode> --session-id <ns-choreId-aN>` and, when resuming a chore whose
    fix step was interrupted, `--resume-existing` so Tirion continues the same session instead of
-   starting over. Parse the JSONL stream: final answer text, session id, cost, input/output tokens,
+   starting over. Configured models add `--build-provider-profile` and `--build-base-model`. On a
+   rate-limit failure the fixer tries the next model immediately, using a fresh session with an `-m<k>`
+   suffix in the same worktree. It preserves the streams and reports the final model and accumulated
+   usage. Parse the JSONL stream: final answer text, session id, cost, input/output tokens,
    tool-call count, and any Vortex/SonarQube verification lines (keep them as evidence). The sandbox
    must pass through only PATH, HOME, TMPDIR and the env vars Tirion needs (`CLIPROXY_API_KEY`,
    `SONAR_TOKEN`), nothing else.
@@ -178,7 +198,9 @@ the reviewer (`agentStep`) so each one is its own superstep and gets its own che
 - `prepare` creates the worktree and runs `target.install` in it. It is idempotent: it skips the
   install when `node_modules` exists and package.json has not changed since the last install, using a
   stamp file (`install-stamp.json`, the package.json hash and the command) in the chore work dir. A
-  failed install ends the chore with status `error` before Tirion runs.
+  failed install ends the chore with status `error` before Tirion runs. If three consecutive, distinct
+  chores fail at prepare with the same normalized error, the process logs the cause and exits non-zero.
+  The third chore remains queued, so the supervisor's restart probes it instead of draining the queue.
 
 - Conditional work is done inside the tools: if `check` failed, `publish`, `gate`, `review` and `merge`
   return `{skipped: true, reason}` quickly (no side effects) and the outcome is "rejected by checks".
@@ -216,6 +238,10 @@ or `maxChores`. Every `rescanMinutes`, re-scout and add new candidates (dedupe b
 empty but time remains, wait (sleep with a heartbeat log line every 10 minutes, "nothing to do,
 SonarQube rescan in N min") until the next rescan. At the end, check the base branch gate
 (`/api/qualitygates/project_status?projectKey=&branch=main`), write the report, and exit 0.
+If every configured option for a role is rate limited, record the pause, log `all models rate limited,
+pausing <n> min`, and keep the heartbeat running while waiting. Use the longest `retry after XmYs`
+hint (default 5 minutes per missing hint, maximum 30 minutes). Retry the same step without spending
+another chore attempt. On restart, honor the remainder of any recorded pause.
 SIGINT/SIGTERM: finish writing state and exit; SIGKILL: state on disk is always consistent.
 
 ## Logging
@@ -232,16 +258,15 @@ systemd are in `deploy/`; they call `node src/cli.ts run` and restart it only on
 
 ## Report (`runs/<shiftId>/MORNING-REPORT.md` and `.html`)
 
-Plain, honest, a little warm. Sections:
-1. Good morning paragraph (model-written from given facts only).
-2. The numbers: hours on shift, chores tried, merged, waiting for you, rejected, SonarQube issues closed
-   on main (before vs after from scout counts), quality gate on main now, Tirion cost and tokens, restarts.
-3. Needs you: each open PR with link, what it does, why it was not merged.
-4. Merged while you slept: table (PR, what, lines, tests, gate, reviewer note). The "what" column
-   covers both kinds: a Sonar fix or a dependency upgrade.
-5. What went wrong: every failure, retry, gate failure, timeout and restart, in plain words, with times.
-6. Timeline: the key log lines.
-The HTML version is one self-contained file, no external assets, readable on a phone.
+Plain, honest, a little warm. Lead with the duration, merges, PRs waiting for a human and recorded problems.
+Follow it with a short greeting written from given facts only. The numbers include chores tried, SonarQube
+issues closed on main (before vs after), the base quality gate and restarts. For each merged or waiting
+PR, tell a two-line story: what SonarQube or npm said and what Tirion changed; then the tests, gate and
+reviewer note. Explain why each waiting PR was held. Group skipped chores by reason under `Left alone on purpose`.
+`Cost` gives Tirion's recorded spend per merged PR, input and output tokens, models and rate-limit pauses.
+`What went wrong` shows failures, retries, gate failures, timeouts, prepare stops and restarts in plain words.
+The HTML is self-contained, with phone-friendly layout, light and dark modes, status pills and a timeline
+bar with colored ticks by outcome. Keep the key log lines as a text timeline.
 
 ## Tests (node --test, all offline)
 
