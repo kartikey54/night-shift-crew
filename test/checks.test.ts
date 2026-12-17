@@ -1,17 +1,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { failingTests, guardDependencyDiff, guardDiff, isTestFile, lintCommand, runChecks, summarizeTests } from "../src/checks.ts";
+import { failingTests, guardChore, guardDependencyDiff, guardDiff, isTestFile, lintCommand, runChecks, summarizeTests } from "../src/checks.ts";
 import type { Config } from "../src/config.ts";
 import type { NumstatRow } from "../src/git.ts";
 import type { ProcResult } from "../src/proc.ts";
 import { fakeProc, type Call } from "./helpers/fake-proc.ts";
-import { sampleChore, sampleConfig, sampleDependency } from "./helpers/fixtures.ts";
+import { sampleChore, sampleConfig, sampleDependency, sampleGateChore } from "./helpers/fixtures.ts";
 
 const FILE = "lib/router/index.js";
 
 function row(file: string, added = 1, removed = 1, status: NumstatRow["status"] = "M"): NumstatRow {
   return { file, added, removed, status };
 }
+
+test("the guard for a gate chore allows only the files its prompt names, tests included", () => {
+  const chore = sampleGateChore();
+  assert.deepEqual(guardChore(chore, [row(FILE), row("lib/router/route.js")], 120), []);
+  assert.deepEqual(guardChore(chore, [row(FILE), row("test/router.js")], 120), ["file not named in the gate chore changed: test/router.js"]);
+  assert.deepEqual(guardChore(chore, [row(FILE), row("package-lock.json")], 120), ["lockfile changed: package-lock.json"]);
+});
 
 test("guardDiff passes a small change to the chore file plus a needed test", () => {
   assert.deepEqual(guardDiff([row(FILE), row("test/router.js", 5, 0)], [FILE], 120), []);

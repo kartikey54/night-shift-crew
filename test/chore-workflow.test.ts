@@ -6,7 +6,7 @@ import { choreTitle } from "../src/chores.ts";
 import { choreWorkDir, createCheckpointSaver, createChoreMachine, finalRisk, mergeDecision, prBody, stepPosition, tirionIncomplete, type ChoreInput, type MergeFacts } from "../src/chore-workflow.ts";
 import type { ReviewVerdict, Risk } from "../src/agents.ts";
 import { fakeWorld, passingChecks, reviewerModel, reviewerSetup, tirionResult, type FakeOptions } from "./helpers/fake-deps.ts";
-import { sampleChore, sampleDependency, sampleIssue } from "./helpers/fixtures.ts";
+import { sampleChore, sampleDependency, sampleGateChore, sampleIssue } from "./helpers/fixtures.ts";
 
 const APPROVE = '{"approve":true,"risk":"low","summary":"clean fix","concerns":[]}';
 const approved: ReviewVerdict = { approve: true, risk: "low", summary: "ok", concerns: [] };
@@ -129,6 +129,28 @@ test("happy path merges, pulls the base and saves a checkpoint after each supers
   const saved = JSON.parse(await readFile(join(dir, "checkpoint.json"), "utf8"));
   assert.ok(saved.completedNodeIds.includes("merge"));
   assert.ok(world.lines.some((l) => l.startsWith("fixer: sq-s3504-lib-router-index: Tirion succeeded in 3m12s, 3 tool calls, $0.41")));
+});
+
+test("a later attempt that merges closes the earlier attempts' open PRs, a first attempt closes none", async () => {
+  const { world, machine } = setup();
+  assert.equal((await machine.run(input({ attempt: 3 })))?.status, "merged");
+  assert.deepEqual(world.superseded, [["nightshift/sq-s3504-lib-router-index-a1", "nightshift/sq-s3504-lib-router-index-a2"]]);
+  assert.ok(world.lines.includes("merger: sq-s3504-lib-router-index: closed #11 as superseded by #12"));
+  const first = setup();
+  await first.machine.run(input());
+  assert.deepEqual(first.world.superseded, []);
+});
+
+test("a gate chore runs the normal workflow, and its medium risk holds the merge above a low ceiling", async () => {
+  const { world, machine } = setup();
+  const chore = sampleGateChore();
+  const outcome = await machine.run({ choreId: chore.id, attempt: 1, chore, triageRisk: "medium" });
+  assert.equal(outcome?.kind, "gate");
+  assert.equal(outcome?.what, "fix the quality gate on main: new_duplicated_lines_density 4.2 (threshold 3)");
+  assert.equal(outcome?.source, "SonarQube quality gate on main failed: new_duplicated_lines_density 4.2 (threshold 3)");
+  assert.equal(outcome?.status, "needs_human");
+  assert.match(outcome?.why ?? "", /risk medium/);
+  assert.deepEqual(world.labels, ["#12 needs-human"]);
 });
 
 test("failed checks skip publish, gate, review and merge with no model call", async () => {

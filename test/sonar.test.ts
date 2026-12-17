@@ -4,6 +4,7 @@ import {
   choreId,
   createSonarClient,
   groupIntoChores,
+  parseGateReport,
   parseGateStatus,
   parseIssuesPage,
   parseRuleName,
@@ -107,6 +108,35 @@ test("the client treats a missing gate analysis as pending and fails loudly on e
   await assert.rejects(client.openIssues("main"), /HTTP 500/);
 });
 
+test("parseGateReport keeps only the failing conditions", () => {
+  const json = { projectStatus: { status: "ERROR", conditions: [
+    { status: "ERROR", metricKey: "new_duplicated_lines_density", comparator: "GT", errorThreshold: "3", actualValue: "4.2" },
+    { status: "OK", metricKey: "new_coverage", comparator: "LT", errorThreshold: "80", actualValue: "91" },
+  ] } };
+  assert.deepEqual(parseGateReport(json), { status: "ERROR", failing: [{ metric: "new_duplicated_lines_density", comparator: "GT", threshold: "3", actual: "4.2" }] });
+  assert.deepEqual(parseGateReport({}), { status: "PENDING", failing: [] });
+});
+
+test("newDuplications lists the files with new duplicated lines and their blocks", async () => {
+  const urls: URL[] = [];
+  const fakeFetch = (async (url: string) => {
+    const u = new URL(url);
+    urls.push(u);
+    if (u.pathname === "/api/measures/component_tree") {
+      return Response.json({ components: [
+        { key: "proj:lib/a.js", path: "lib/a.js", measures: [{ metric: "new_duplicated_lines", period: { value: "12" } }] },
+        { key: "proj:lib/c.js", path: "lib/c.js", measures: [{ metric: "new_duplicated_lines", periods: [{ index: 1, value: "0" }] }] },
+      ] });
+    }
+    return Response.json({ duplications: [{ blocks: [{ from: 3, size: 12, _ref: "1" }, { from: 40, size: 12, _ref: "2" }] }], files: { "1": { key: "proj:lib/a.js" }, "2": { key: "proj:lib/b.js" } } });
+  }) as typeof fetch;
+  const found = await createSonarClient(cfg, "tok", fakeFetch).newDuplications("main");
+  assert.deepEqual(found, [{ file: "lib/a.js", newLines: 12, duplications: [[{ file: "lib/a.js", from: 3, size: 12 }, { file: "lib/b.js", from: 40, size: 12 }]] }]);
+  assert.deepEqual(Object.fromEntries(urls[0]?.searchParams ?? []), { component: "proj", branch: "main", metricKeys: "new_duplicated_lines", qualifiers: "FIL", ps: "500" });
+  assert.deepEqual([urls[1]?.pathname, urls[1]?.searchParams.get("key"), urls[1]?.searchParams.get("branch")], ["/api/duplications/show", "proj:lib/a.js", "main"]);
+  assert.equal(urls.length, 2);
+});
+
 function gateClient(statuses: GateStatus[]): SonarClient {
   let i = 0;
   return {
@@ -114,6 +144,8 @@ function gateClient(statuses: GateStatus[]): SonarClient {
     prIssues: async () => [],
     ruleName: async (k) => k,
     gate: async () => statuses[Math.min(i++, statuses.length - 1)] as GateStatus,
+    gateReport: async () => ({ status: "OK", failing: [] }),
+    newDuplications: async () => [],
   };
 }
 

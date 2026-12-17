@@ -78,8 +78,15 @@ export function guardDependencyDiff(rows: readonly NumstatRow[], maxLines: numbe
   return reasons;
 }
 
+/** Guard rules for a gate chore: only the files its prompt names may change, with no exception for test files. */
+export function guardGateDiff(rows: readonly NumstatRow[], files: readonly string[], maxLines: number): string[] {
+  const allowed = new Set(files);
+  return applyGuard(rows, (row) => (allowed.has(row.file) ? undefined : `file not named in the gate chore changed: ${row.file}`), maxLines);
+}
+
 export function guardChore(chore: Chore, rows: readonly NumstatRow[], maxLines: number): string[] {
-  return chore.kind === "dependency" ? guardDependencyDiff(rows, maxLines) : guardDiff(rows, [chore.file], maxLines);
+  if (chore.kind === "dependency") return guardDependencyDiff(rows, maxLines);
+  return chore.kind === "gate" ? guardGateDiff(rows, chore.files, maxLines) : guardDiff(rows, [chore.file], maxLines);
 }
 
 function shellQuote(value: string): string {

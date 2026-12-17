@@ -1,6 +1,8 @@
 import type { BaselineResult } from "./baseline.ts";
 import type { ChoreOutcome, ChoreStatus } from "./chore-workflow.ts";
+import { conditionText } from "./chores.ts";
 import { formatDuration, maskSecrets } from "./log.ts";
+import type { GateCheck } from "./gate-watch.ts";
 import type { RestartRecord, ShiftState } from "./shift.ts";
 
 type RateLimitPause = NonNullable<ShiftState["rateLimitPauses"]>[number];
@@ -48,6 +50,8 @@ export interface ReportFacts {
   issuesBefore: number | null;
   issuesAfter: number | null;
   baseGate: string;
+  /** When the gate on main went red during the shift and whether the crew fixed it. */
+  gateWatch: string;
   baselineTests: string;
   /** Set when the shift stopped before any chore because main was not green where the crew runs tests. */
   baselineStop: string | null;
@@ -140,8 +144,33 @@ export function baselineStopText(baseline: BaselineResult | undefined): string |
   return `Main was red where the crew runs tests, so nothing was attempted: ${reason}`;
 }
 
+function firstRedGate(state: ShiftState): GateCheck | undefined {
+  return state.baseGateChecks?.find((c) => c.status === "ERROR");
+}
+
+function redGateText(red: GateCheck): string {
+  const conditions = red.failing.map(conditionText).join("; ");
+  return `The quality gate on main went red at ${reportTime(red.at)}${conditions ? ` on ${conditions}` : ""}`;
+}
+
+function gateFixText(state: ShiftState): string {
+  const now = state.baseGate ?? state.baseGateChecks?.at(-1)?.status ?? "unknown";
+  const fixes = latestPerChore(state.outcomes).filter((o) => o.kind === "gate" && o.status === "merged");
+  const prs = fixes.map((o) => (o.pr ? `#${o.pr.number}` : o.choreId)).join(", ");
+  if (fixes.length > 0) return now === "OK" ? `The crew fixed it with ${prs}; the gate is OK now.` : `The crew merged ${prs}, but the gate is still ${now}.`;
+  return now === "OK" ? "It went green again without a crew fix." : `The crew did not fix it; the gate is ${now}.`;
+}
+
+export function gateWatchText(state: ShiftState): string {
+  const red = firstRedGate(state);
+  if (red !== undefined) return `${redGateText(red)}. ${gateFixText(state)}`;
+  return state.baseGateChecks?.length ? "Stayed green at every scan" : "Not watched";
+}
+
 function failureRows(state: ShiftState): FailureRow[] {
   const rows = state.outcomes.flatMap(attemptFailures);
+  const red = firstRedGate(state);
+  if (red !== undefined) rows.push({ at: red.at, text: redGateText(red) });
   const baselineStop = baselineStopText(state.baseline);
   if (state.baseline !== undefined && baselineStop !== null) rows.push({ at: state.baseline.at, text: baselineStop });
   for (const stop of state.prepareStops ?? []) rows.push({ at: stop.at, text: `Preparation stopped the crew at ${stop.choreId}: ${stop.error}` });
@@ -240,6 +269,7 @@ export function computeFacts(state: ShiftState, timeline: readonly string[]): Re
     issuesBefore: state.scans[0]?.open ?? null,
     issuesAfter: state.issuesAfter ?? null,
     baseGate: state.baseGate ?? "unknown",
+    gateWatch: gateWatchText(state),
     baselineTests: state.baseline?.testSummary ?? "not recorded",
     baselineStop: baselineStopText(state.baseline),
     ...tirionUsage(state.outcomes),
@@ -279,6 +309,7 @@ export function numberLines(f: ReportFacts): [string, string][] {
     ["Skipped", String(f.skipped)],
     ["SonarQube issues closed on main", closedText(f)],
     ["Quality gate on main now", f.baseGate],
+    ["Quality gate on main during the shift", f.gateWatch],
     ["Tests on main at shift start", f.baselineTests],
     ["Restarts", String(f.restarts)],
   ];

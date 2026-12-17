@@ -22,11 +22,11 @@ import {
 import { isTestOrExample, parseReview, REVIEW_SKIP, reviewPrompt, riskAtMost, type ReviewVerdict, type Risk } from "./agents.ts";
 import type { CheckResult, RunChecksInput, TestRerun } from "./checks.ts";
 import type { Config } from "./config.ts";
-import type { Git } from "./git.ts";
+import { branchName, type Git } from "./git.ts";
 import type { GitHub } from "./github.ts";
 import type { InstallResult } from "./install.ts";
 import { formatDuration, maskSecrets, type RunLog } from "./log.ts";
-import { choreTitle, choreWhat, plural, type Chore, type ChoreKind } from "./chores.ts";
+import { choreTitle, choreWhat, conditionText, gateDetails, plural, type Chore, type ChoreKind } from "./chores.ts";
 import { waitForGate, type GateStatus, type SonarClient, type SonarIssue, type WaitOptions } from "./sonar.ts";
 import { appendJsonLine, writeJsonAtomic } from "./store.ts";
 import type { TirionResult, TirionWorker } from "./tirion.ts";
@@ -138,6 +138,9 @@ export function choreWorkDir(stateDir: string, choreId: string, attempt: number)
 function prIntro(chore: Chore): string {
   if (chore.kind === "dependency") {
     return `Night Shift upgraded \`${chore.name}\` (${chore.section}) from ${chore.current} to ${chore.latest}, a ${chore.bump} bump.`;
+  }
+  if (chore.kind === "gate") {
+    return `Night Shift worked on the SonarQube quality gate on \`${chore.branch}\`, which failed on ${conditionText(chore.condition)}.\n\n### Details\n${gateDetails(chore).join("\n")}`;
   }
   const issues = chore.issues.map((i) => `- \`${i.file}:${i.line ?? "?"}\` ${i.message} (${i.key})`).join("\n");
   return `Night Shift fixed ${plural(chore.issues.length, "SonarQube issue")} for rule \`${chore.rule}\` (${chore.ruleName}).\n\n### Issues\n${issues}`;
@@ -317,11 +320,29 @@ function gateStep(deps: ChoreDeps): ToolDefinition {
 
 type OutcomeBase = Pick<ChoreOutcome, "choreId" | "attempt" | "kind" | "what" | "source" | "rule" | "file" | "issues">;
 
+function sourceOf(chore: Chore): string {
+  if (chore.kind === "dependency") return `npm reported ${chore.name} ${chore.current} installed; ${chore.latest} available`;
+  if (chore.kind === "gate") return `SonarQube quality gate on ${chore.branch} failed: ${conditionText(chore.condition)}`;
+  return `SonarQube flagged ${chore.file}: ${[...new Set(chore.issues.map((issue) => issue.message))].join("; ") || chore.ruleName}`;
+}
+
 function outcomeBase(input: ChoreInput): OutcomeBase {
   const { chore } = input;
-  const source = chore.kind === "dependency" ? `npm reported ${chore.name} ${chore.current} installed; ${chore.latest} available` : `SonarQube flagged ${chore.file}: ${[...new Set(chore.issues.map((issue) => issue.message))].join("; ") || chore.ruleName}`;
-  const base: OutcomeBase = { choreId: input.choreId, attempt: input.attempt, kind: chore.kind, what: choreWhat(chore), source };
+  const base: OutcomeBase = { choreId: input.choreId, attempt: input.attempt, kind: chore.kind, what: choreWhat(chore), source: sourceOf(chore) };
   return chore.kind === "sonar" ? { ...base, rule: chore.rule, file: chore.file, issues: chore.issues.length } : base;
+}
+
+/** After a merge, closes the PRs that earlier attempts of the same chore left open. A failure is logged, not thrown. */
+async function closeSuperseded(deps: ChoreDeps, input: ChoreInput, pr: PrRef): Promise<void> {
+  if (input.attempt <= 1) return;
+  const branches = Array.from({ length: input.attempt - 1 }, (_, i) => branchName(input.choreId, i + 1));
+  try {
+    const closed = await deps.github.closeSuperseded(branches, pr.number);
+    if (closed.length === 0) return;
+    await deps.log.line("merger", `${input.choreId}: closed ${closed.map((n) => `#${n}`).join(", ")} as superseded by #${pr.number}`, { event: "pr.superseded", chore: input.choreId, data: { closed } });
+  } catch (error) {
+    await deps.log.line("merger", `${input.choreId}: could not close superseded pull requests: ${maskSecrets((error as Error).message)}`, { event: "pr.superseded_error", chore: input.choreId });
+  }
 }
 
 async function act(deps: ChoreDeps, input: ChoreInput, pr: PrRef | undefined, verdict: MergeVerdict): Promise<void> {
@@ -330,6 +351,7 @@ async function act(deps: ChoreDeps, input: ChoreInput, pr: PrRef | undefined, ve
     const result = await deps.github.squashMerge(pr.number);
     await deps.git.pullBase();
     await deps.log.line("merger", `${input.choreId}: merged #${pr.number}${result === "already_merged" ? " (already merged)" : ""}`, { event: "pr.merged", chore: input.choreId });
+    await closeSuperseded(deps, input, pr);
     return;
   }
   await deps.github.label(pr.number, NEEDS_HUMAN_LABEL);

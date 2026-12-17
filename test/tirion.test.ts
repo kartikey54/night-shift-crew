@@ -6,7 +6,7 @@ import type { TirionConfig } from "../src/config.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildFixPrompt, createTirionWorker, parseTirionStream, tirionArgs, tirionSessionId, type FixRequest } from "../src/tirion.ts";
-import { sampleChore, sampleDependency } from "./helpers/fixtures.ts";
+import { sampleChore, sampleDependency, sampleGateChore, sampleIssue } from "./helpers/fixtures.ts";
 
 const INSTALL = "npm install --no-audit --no-fund --no-package-lock --silent";
 const TEST = "npm test -- --exit";
@@ -52,6 +52,21 @@ test("buildFixPrompt names the rule, every issue and the house rules, plus any p
   assert.match(prompt, /checker runs this same command/);
   assert.match(prompt, /tests failed: expected 1/);
   assert.match(prompt, /Dependencies are already installed/);
+});
+
+test("the gate chore prompt names the condition, the duplicated files and blocks, the allowed files and the house rules", () => {
+  const prompt = buildFixPrompt(sampleGateChore(), INSTALL, TEST);
+  assert.match(prompt, /quality gate on main is failing/);
+  assert.match(prompt, /Failing condition: new_duplicated_lines_density 4\.2 \(threshold 3\)/);
+  assert.match(prompt, /- lib\/router\/index\.js: 24 new duplicated lines/);
+  assert.match(prompt, /duplicated block: lib\/router\/index\.js:40-51 = lib\/router\/route\.js:60-71/);
+  assert.match(prompt, /You may change only these files: lib\/router\/index\.js, lib\/router\/route\.js/);
+  assert.match(prompt, /smallest change that brings the condition back under the threshold/);
+  assert.match(prompt, /Do not change any test assertion/);
+  assert.match(prompt, /Do not weaken any setting/);
+  assert.ok(prompt.includes(`Run the test suite with exactly \`${TEST}\``));
+  const issues = buildFixPrompt(sampleGateChore({ condition: { metric: "new_reliability_rating", comparator: "GT", threshold: "1", actual: "3" }, duplications: [], issues: [sampleIssue("B1", 7)], files: ["lib/router/index.js"] }), INSTALL, TEST);
+  assert.match(issues, /New issues on main:\n- lib\/router\/index\.js:7 javascript:S3504 Unexpected var/);
 });
 
 test("buildFixPrompt for a dependency chore bumps only that package in the file's range style", () => {

@@ -16,7 +16,7 @@ import { modelList, RISKS, type GatewayConfig, type ModelsConfig, type Risk } fr
 import { rateLimitDelay, type PauseForRateLimit } from "./rate-limit.ts";
 import { extractJson, isRecord } from "./json.ts";
 import type { RunLog } from "./log.ts";
-import { choreBrief, type Chore } from "./chores.ts";
+import { choreBrief, type Chore, type ScoutedChore } from "./chores.ts";
 import type { GateStatus } from "./sonar.ts";
 
 export type { Risk } from "./config.ts";
@@ -84,7 +84,7 @@ export function reviewerSpec(model: string): AgentSpec {
     model,
     temperature: 0,
     instructions: [
-      "You review a small pull request made by a bot that fixes SonarQube issues or upgrades one npm dependency. Be strict.",
+      "You review a small pull request made by a bot that fixes SonarQube issues, fixes one failing quality gate condition or upgrades one npm dependency. Be strict.",
       "Approve only if the diff does exactly what the chore says, keeps behaviour the same and touches nothing else.",
       "For an upgrade, only that one package may change in package.json; code or test changes must be needed by the new version.",
       'Return {"approve":true|false,"risk":"low"|"medium"|"high","summary":"one sentence","concerns":["..."]}.',
@@ -107,7 +107,7 @@ export function reporterSpec(model: string): AgentSpec {
   };
 }
 
-function triageItem(c: Chore): Record<string, unknown> {
+function triageItem(c: ScoutedChore): Record<string, unknown> {
   if (c.kind === "dependency") {
     return { id: c.id, kind: c.kind, package: c.name, section: c.section, current: c.current, latest: c.latest, bump: c.bump };
   }
@@ -123,7 +123,7 @@ function triageItem(c: Chore): Record<string, unknown> {
   };
 }
 
-export function triagePrompt(chores: readonly Chore[]): string {
+export function triagePrompt(chores: readonly ScoutedChore[]): string {
   return `Candidate chores (kind "sonar" fixes SonarQube issues, kind "dependency" upgrades one npm package):\n${JSON.stringify(chores.map(triageItem), null, 2)}`;
 }
 
@@ -207,11 +207,11 @@ export function guardRisk(chore: Chore, risk: Risk): Risk {
 }
 
 /** Drops chores that cannot be worked: a Sonar chore whose file is gone, a dependency already at latest. */
-export function isWorkable(chore: Chore, fileExists: FileExists): boolean {
+export function isWorkable(chore: ScoutedChore, fileExists: FileExists): boolean {
   return chore.kind === "sonar" ? fileExists(chore.file) : chore.current !== chore.latest;
 }
 
-function decide(chore: Chore, raw: Record<string, unknown> | undefined): TriageDecision {
+function decide(chore: ScoutedChore, raw: Record<string, unknown> | undefined): TriageDecision {
   if (raw === undefined) return { id: chore.id, decision: "skip", risk: "medium", reason: "not triaged by the model" };
   const risk = guardRisk(chore, isRisk(raw.risk) ? raw.risk : "medium");
   const decision = raw.decision === "fix" ? "fix" : "skip";
@@ -226,7 +226,7 @@ function orderOf(decisions: readonly TriageDecision[], rawOrder: unknown): strin
 }
 
 /** Applies the deterministic rules to a model reply; undefined means the reply had no usable decisions. */
-export function guardTriage(raw: unknown, chores: readonly Chore[], fileExists: FileExists): TriageResult | undefined {
+export function guardTriage(raw: unknown, chores: readonly ScoutedChore[], fileExists: FileExists): TriageResult | undefined {
   if (!isRecord(raw) || !Array.isArray(raw.decisions)) return undefined;
   const byId = new Map<string, Record<string, unknown>>();
   for (const item of raw.decisions) {
@@ -242,11 +242,11 @@ function byCodePoint(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
-function oldestOf(chore: Chore): string {
+function oldestOf(chore: ScoutedChore): string {
   return chore.kind === "sonar" && chore.oldest !== "" ? chore.oldest : "~";
 }
 
-export function fallbackTriage(chores: readonly Chore[], fileExists: FileExists): TriageResult {
+export function fallbackTriage(chores: readonly ScoutedChore[], fileExists: FileExists): TriageResult {
   const kept = chores.filter((c) => isWorkable(c, fileExists));
   const sorted = [...kept].sort((a, b) => byCodePoint(oldestOf(a), oldestOf(b)) || byCodePoint(a.id, b.id));
   const decisions = sorted.map((c): TriageDecision => ({ id: c.id, decision: "fix", risk: guardRisk(c, "medium"), reason: "fallback: triage reply unusable" }));
@@ -259,7 +259,7 @@ export function batches<T>(items: readonly T[], size: number): T[][] {
   return out;
 }
 
-async function triageBatch(call: AgentCaller, chores: readonly Chore[], fileExists: FileExists, log: RunLog, label: string): Promise<TriageResult> {
+async function triageBatch(call: AgentCaller, chores: readonly ScoutedChore[], fileExists: FileExists, log: RunLog, label: string): Promise<TriageResult> {
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
       const reply = await call("triage", triagePrompt(chores), { maxOutputTokens: TRIAGE_MAX_OUTPUT_TOKENS });
@@ -277,7 +277,7 @@ async function triageBatch(call: AgentCaller, chores: readonly Chore[], fileExis
 }
 
 /** Triages in batches of TRIAGE_BATCH_SIZE chores; the global order is batch order, then the order within each batch. */
-export async function runTriage(call: AgentCaller, chores: readonly Chore[], fileExists: FileExists, log: RunLog): Promise<TriageResult> {
+export async function runTriage(call: AgentCaller, chores: readonly ScoutedChore[], fileExists: FileExists, log: RunLog): Promise<TriageResult> {
   const merged: TriageResult = { decisions: [], order: [], fallback: false };
   const groups = batches(chores, TRIAGE_BATCH_SIZE);
   for (const [index, group] of groups.entries()) {

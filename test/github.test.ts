@@ -105,6 +105,21 @@ test("ensurePr reuses the PR that a failed pr create opened anyway", async () =>
   assert.deepEqual(sleeps, [15_000]);
 });
 
+test("closeSuperseded closes an earlier attempt's open PR once, with a comment", async () => {
+  const open = { number: 5, url: `https://github.com/${REPO}/pull/5`, state: "OPEN", headRefName: "nightshift/x-a1" };
+  const merged = { number: 6, url: `https://github.com/${REPO}/pull/6`, state: "MERGED", headRefName: "nightshift/x-a2" };
+  const { run, calls } = fakeProc((c) => {
+    if (c.args[1] === "list") return { stdout: JSON.stringify([open, merged].filter((pr) => pr.headRefName === c.args[3])) };
+    if (c.args[1] === "close") open.state = "CLOSED";
+    return undefined;
+  });
+  const gh = createGitHub(REPO, "main", "/repo", run);
+  assert.deepEqual(await gh.closeSuperseded(["nightshift/x-a1", "nightshift/x-a2", "nightshift/x-a3"], 7), [5]);
+  assert.deepEqual(await gh.closeSuperseded(["nightshift/x-a1", "nightshift/x-a2"], 7), []);
+  const closes = calls.filter((c) => c.args[1] === "close").map((c) => c.args);
+  assert.deepEqual(closes, [["pr", "close", "5", "--comment", "Superseded by #7", "--repo", REPO]]);
+});
+
 test("squashMerge treats an already merged PR as success", async () => {
   const { run, calls } = fakeProc(() => ({ stdout: JSON.stringify({ number: 4, state: "MERGED" }) }));
   assert.equal(await createGitHub(REPO, "main", "/repo", run).squashMerge(4), "already_merged");

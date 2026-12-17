@@ -9,7 +9,8 @@ import { Heartbeat, readLastHeartbeat } from "./heartbeat.ts";
 import { formatDuration, maskSecrets, type RunLog } from "./log.ts";
 import type { PauseForRateLimit, RateLimitPause } from "./rate-limit.ts";
 import { CHAOS_MESSAGE, chaosDue, killSelf, type ChaosRecord } from "./chaos.ts";
-import type { Chore, DependencyChore, SonarChore } from "./chores.ts";
+import type { Chore, DependencyChore, ScoutedChore, SonarChore } from "./chores.ts";
+import { gateRedLine, newGateChores, queueGateChores, type GateCheck } from "./gate-watch.ts";
 import { groupIntoChores, isScoutable, type GateStatus, type SonarClient } from "./sonar.ts";
 import { readJson, writeJsonAtomic } from "./store.ts";
 
@@ -58,6 +59,8 @@ export interface ShiftState {
   finished: boolean;
   stopReason?: string;
   baseGate?: GateStatus;
+  /** The quality gate on the base branch at each scan. */
+  baseGateChecks?: GateCheck[];
   issuesAfter?: number;
   chaosKill?: ChaosRecord;
   rateLimitPauses?: RateLimitPause[];
@@ -276,11 +279,12 @@ class Shift {
   async scan(): Promise<void> {
     const found = await scout(this.crew.sonar, this.env.cfg);
     const upgrades = await this.outdated();
-    const all: Chore[] = [...found.chores, ...upgrades];
+    const all: ScoutedChore[] = [...found.chores, ...upgrades];
     const fresh = all.filter((c) => !this.state.known.includes(c.id));
     const triage = await runTriage(this.crew.triage, fresh, this.crew.fileExists, this.log);
     const before = this.state.queue.length;
     mergeScan(this.state, fresh, triage, this.env.cfg.shift.maxDependencyChores);
+    await this.watchGate();
     const added = this.state.queue.length - before;
     const at = this.env.now();
     this.lastScanAt = at.getTime();
@@ -288,6 +292,21 @@ class Shift {
     await this.save();
     const counts = `${found.open} open issues in ${found.chores.length} Sonar chores, ${upgrades.length} outdated packages`;
     await this.log.line("scout", `${counts}, ${fresh.length} new, ${added} queued`, { event: "scan.finished", data: { open: found.open, outdated: upgrades.length, added } });
+  }
+
+  /** Checks the quality gate on the base branch. When it is red, queues one gate chore per new failing metric at the front. */
+  async watchGate(): Promise<void> {
+    const branch = this.env.cfg.target.baseBranch;
+    try {
+      const report = await this.crew.sonar.gateReport({ branch });
+      (this.state.baseGateChecks ??= []).push({ at: this.env.now().toISOString(), status: report.status, failing: report.failing });
+      if (report.status !== "ERROR") return;
+      await this.log.line("sonarqube", gateRedLine(branch, report.failing), { event: "gate.base_red", data: { failing: report.failing } });
+      const queued = queueGateChores(this.state, await newGateChores(this.crew.sonar, branch, report.failing, this.state.known));
+      if (queued > 0) await this.log.line("scout", `queued ${queued} gate chore(s) at the front of the queue`, { event: "gate.queued", data: { queued } });
+    } catch (error) {
+      await this.log.line("sonarqube", `quality gate check on ${branch} failed: ${maskSecrets((error as Error).message)}`, { event: "gate.base_error" });
+    }
   }
 
   rescanDue(): boolean {

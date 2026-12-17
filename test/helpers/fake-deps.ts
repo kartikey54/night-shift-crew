@@ -30,6 +30,8 @@ export interface FakeWorld {
   counts: Record<string, number>;
   lines: string[];
   labels: string[];
+  /** The branches passed to each closeSuperseded call. */
+  superseded: string[][];
 }
 
 export function memoryLog(lines: string[]): RunLog {
@@ -64,7 +66,7 @@ function fakeGit(counts: Record<string, number>): Git {
   };
 }
 
-function fakeGitHub(counts: Record<string, number>, labels: string[]): GitHub {
+function fakeGitHub(counts: Record<string, number>, labels: string[], superseded: string[][]): GitHub {
   const pr: PullRequest = { number: 12, url: "https://github.com/kartikey54/nightshift-express/pull/12", state: "OPEN", headRefName: "b" };
   return {
     repo: "kartikey54/nightshift-express",
@@ -73,11 +75,19 @@ function fakeGitHub(counts: Record<string, number>, labels: string[]): GitHub {
     label: async (n, label) => void labels.push(`#${n} ${label}`),
     squashMerge: async () => (bump(counts, "merge"), "merged"),
     prState: async () => pr,
+    closeSuperseded: async (branches) => (superseded.push([...branches]), [11]),
   };
 }
 
 function fakeSonar(o: FakeOptions): SonarClient {
-  return { openIssues: async () => [], prIssues: async () => o.prIssues ?? [], ruleName: async (k) => k, gate: async () => o.gate ?? "OK" };
+  return {
+    openIssues: async () => [],
+    prIssues: async () => o.prIssues ?? [],
+    ruleName: async (k) => k,
+    gate: async () => o.gate ?? "OK",
+    gateReport: async () => ({ status: o.gate ?? "OK", failing: [] }),
+    newDuplications: async () => [],
+  };
 }
 
 function fakeTirion(o: FakeOptions, counts: Record<string, number>): TirionWorker {
@@ -94,11 +104,12 @@ export function fakeWorld(o: FakeOptions = {}): FakeWorld {
   const counts: Record<string, number> = {};
   const lines: string[] = [];
   const labels: string[] = [];
+  const superseded: string[][] = [];
   const stateDir = o.stateDir ?? mkdtempSync(join(tmpdir(), "ns-world-"));
   const cfg = { ...sampleConfig(), stateDir, runsDir: join(stateDir, "runs") };
   const deps: ChoreDeps = {
     git: fakeGit(counts),
-    github: fakeGitHub(counts, labels),
+    github: fakeGitHub(counts, labels, superseded),
     sonar: fakeSonar(o),
     tirion: fakeTirion(o, counts),
     checks: async () => (bump(counts, "checks"), passingChecks(o.checksPass ?? true)),
@@ -108,7 +119,7 @@ export function fakeWorld(o: FakeOptions = {}): FakeWorld {
     now: () => new Date("2026-12-17T02:00:00Z"),
     gateWait: { sleep: async () => undefined, firstDelayMs: 1 },
   };
-  return { deps, counts, lines, labels };
+  return { deps, counts, lines, labels, superseded };
 }
 
 export function reviewerModel(reply: string): ScriptedModel {

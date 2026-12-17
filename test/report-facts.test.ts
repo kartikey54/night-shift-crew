@@ -1,6 +1,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reportText, timelineParts } from "../src/report-facts.ts";
+import type { ChoreOutcome } from "../src/chore-workflow.ts";
+import { gateWatchText, reportText, reportTime, timelineParts } from "../src/report-facts.ts";
+import { newShift } from "../src/shift.ts";
+
+test("gateWatchText says when the gate on main went red and whether the crew fixed it", () => {
+  const state = newShift(new Date("2026-12-17T10:22:00Z"), 8);
+  assert.equal(gateWatchText(state), "Not watched");
+  state.baseGateChecks = [{ at: "2026-12-17T10:22:00Z", status: "OK", failing: [] }];
+  assert.equal(gateWatchText(state), "Stayed green at every scan");
+  const redAt = "2026-12-17T12:01:00Z";
+  state.baseGateChecks.push({ at: redAt, status: "ERROR", failing: [{ metric: "new_duplicated_lines_density", comparator: "GT", threshold: "3", actual: "4.2" }] });
+  state.baseGate = "ERROR";
+  const red = `The quality gate on main went red at ${reportTime(redAt)} on new_duplicated_lines_density 4.2 (threshold 3).`;
+  assert.equal(gateWatchText(state), `${red} The crew did not fix it; the gate is ERROR.`);
+  const fix: ChoreOutcome = { choreId: "gate-main-new_duplicated_lines_density", attempt: 1, kind: "gate", what: "fix the gate", status: "merged", why: "ok", checks: null, tirion: null, startedAt: redAt, finishedAt: redAt, pr: { number: 31, url: "https://github.com/o/r/pull/31" } };
+  state.outcomes = [fix];
+  state.baseGate = "OK";
+  assert.equal(gateWatchText(state), `${red} The crew fixed it with #31; the gate is OK now.`);
+});
 
 test("reportText turns dashes and the whitespace around them into commas", () => {
   assert.equal(reportText("fixed \u2014 merged"), "fixed, merged");

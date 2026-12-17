@@ -126,7 +126,15 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
    dependency chore per direct dependency: id `dep-<name>-<latest>`, fields kind `"dependency"`, name,
    current, wanted, latest, bump `"major"|"minor"|"patch"`, section `"dependencies"|"devDependencies"`
    and the current package.json range. If `npm outdated` fails, the scan logs it and goes on with
-   Sonar chores only.
+   Sonar chores only. On every scan the scout also fetches the quality gate on the base branch and
+   records it in shift.json (`baseGateChecks`). When it is ERROR, it logs one `sonarqube` line naming
+   each failing condition (metric, actual, threshold) and queues a gate chore per failing metric, id
+   `gate-main-<metric>`, once per shift, at the front of the queue, with risk medium and no triage call.
+   A duplication chore carries the files with new duplicated lines and their duplicated blocks
+   (`/api/measures/component_tree?metricKeys=new_duplicated_lines&qualifiers=FIL` and
+   `/api/duplications/show`); any other metric carries the new issues on the branch. Its Tirion prompt
+   asks for the smallest change that brings the condition back under the threshold, with no test
+   assertion changes and no weakened setting, and names the only files the checker lets it change.
 2. **Triage** (Omega agent, model `models.triage`). Gets one candidate list with both kinds (Sonar:
    rule, rule name, message, file, lines, severity; dependency: package, section, current, latest,
    bump) and returns JSON only: for each chore `{id, decision: "fix"|"skip", risk:
@@ -197,7 +205,8 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
    reviewer approved, rated it lower than triage did, and every file (the chore's file and all changed
    files) is under `test/` or `examples/`; otherwise it is the higher of the two. Otherwise labels the
    PR `needs-human` and leaves it open. Idempotent: an already merged PR is a success. After a merge,
-   the base checkout pulls.
+   the base checkout pulls, and the still-open PRs of earlier attempts of the same chore are closed
+   with the comment "Superseded by #N" (idempotent, through `github.ts`).
 8. **Reporter** (code + Omega agent, model `models.reporter`). Builds the morning report from the shift
    ledger (facts are computed in code; the model only writes the short "Good morning" paragraph and must
    not invent numbers: pass it the numbers and tell it to use only those). See Report below.
@@ -289,7 +298,8 @@ PR, tell a two-line story: what SonarQube or npm said and what Tirion changed; t
 reviewer note. Explain why each waiting PR was held. Group skipped chores by reason under `Left alone on purpose`.
 `Cost` gives Tirion's recorded spend per merged PR, input and output tokens, models and rate-limit pauses.
 `What went wrong` shows failures, retries, gate failures, timeouts, prepare stops and restarts in plain words.
-The numbers include the baseline test summary. When the baseline was red, the headline, the greeting
+The numbers include the baseline test summary, and when the gate on main went red during the shift and
+whether a merged gate chore fixed it. When the baseline was red, the headline, the greeting
 and `What went wrong` say that main was red where the crew runs tests, so nothing was attempted.
 The HTML is self-contained, with phone-friendly layout, light and dark modes, status pills and a timeline
 bar with colored ticks by outcome. Keep the key log lines as a text timeline.
