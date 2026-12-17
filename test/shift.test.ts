@@ -163,6 +163,22 @@ test("mergeScan dedupes by id and keeps skipped decisions", () => {
   assert.equal(state.skipped.length, 1);
 });
 
+test("mergeScan stops queueing dependency chores at maxDependencyChores, counting earlier ones", () => {
+  const state = newShift(START, 1);
+  const deps = ["a", "b", "c"].map((n) => sampleDependency({ id: `dep-${n}-2.0.0`, name: n }));
+  const sonar = sampleChore({ id: "sq-x" });
+  state.outcomes = [{ ...outcome({ choreId: "dep-old-1.0.0", attempt: 1 } as ChoreInput, "merged"), kind: "dependency" }];
+  const ids = [...deps.map((d) => d.id), sonar.id];
+  const triage: TriageResult = { decisions: ids.map((id) => ({ id, decision: "fix", risk: "low", reason: "" })), order: ids, fallback: false };
+  mergeScan(state, [...deps, sonar], triage, 2);
+  assert.deepEqual(state.queue.map((q) => q.choreId), ["dep-a-2.0.0", "sq-x"]);
+  assert.deepEqual(state.skipped.map((s) => [s.id, s.reason]), [
+    ["dep-b-2.0.0", "over the limit of 2 dependency chores"],
+    ["dep-c-2.0.0", "over the limit of 2 dependency chores"],
+  ]);
+  assert.ok(state.known.includes("dep-c-2.0.0"));
+});
+
 test("shouldStop at the end time or maxChores", () => {
   const state = newShift(START, 1);
   assert.equal(shouldStop(state, START, 5), undefined);

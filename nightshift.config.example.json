@@ -19,7 +19,8 @@
     "gateTimeoutMinutes": 20,
     "maxChangedLines": 120,
     "issuesPerChore": 5,
-    "autoMergeRisk": "low"
+    "autoMergeRisk": "low",
+    "maxDependencyChores": 12
   },
   "runsDir": "runs",
   "stateDir": ".nightshift"

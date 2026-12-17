@@ -46,6 +46,7 @@ export interface ShiftConfig {
   maxChangedLines: number;
   issuesPerChore: number;
   autoMergeRisk: Risk;
+  maxDependencyChores: number;
 }
 
 export interface Config {
@@ -93,6 +94,10 @@ class Reader {
     }
     if (pattern && !pattern.test(value)) this.problems.push(`${path}.${key}: ${hint ?? "has a bad format"} (got "${value}")`);
     return value;
+  }
+
+  numOr(obj: Obj, path: string, key: string, fallback: number): number {
+    return obj[key] === undefined ? fallback : this.num(obj, path, key);
   }
 
   num(obj: Obj, path: string, key: string, integer = true): number {
@@ -167,6 +172,7 @@ function readShift(r: Reader, root: Obj): ShiftConfig {
     maxChangedLines: r.num(s, "shift", "maxChangedLines"),
     issuesPerChore: r.num(s, "shift", "issuesPerChore"),
     autoMergeRisk: r.oneOf(s, "shift", "autoMergeRisk", RISKS),
+    maxDependencyChores: r.numOr(s, "shift", "maxDependencyChores", 12),
   };
 }
 

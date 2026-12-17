@@ -57,6 +57,15 @@ test("tirion.permissionMode defaults to auto-approve-ask and is validated", asyn
   assert.deepEqual(problemsOf(raw), ["tirion.permissionMode: must be one of fail-on-ask, allow-and-record, auto-approve-ask"]);
 });
 
+test("shift.maxDependencyChores defaults to 12 and must be a positive integer", async () => {
+  const raw = await example();
+  assert.equal(validateConfig(raw, "/cfg").shift.maxDependencyChores, 12);
+  delete raw.shift.maxDependencyChores;
+  assert.equal(validateConfig(raw, "/cfg").shift.maxDependencyChores, 12);
+  raw.shift.maxDependencyChores = 0;
+  assert.deepEqual(problemsOf(raw), ["shift.maxDependencyChores: must be a positive integer"]);
+});
+
 test("a missing section and a non-object config are reported", () => {
   assert.ok(problemsOf(null).includes("config: must be a JSON object"));
   assert.ok(problemsOf({}).includes("tirion: must be an object"));

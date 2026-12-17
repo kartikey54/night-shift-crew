@@ -139,13 +139,28 @@ export function retryItem(outcome: ChoreOutcome, item: QueueItem, maxAttempts: n
   return { ...item, attempt: item.attempt + 1, priorFailure: failureText(outcome) };
 }
 
-export function mergeScan(state: ShiftState, chores: readonly Chore[], triage: TriageResult): void {
+/** Distinct dependency chores this shift has queued or tried. */
+export function dependencyChoreCount(state: ShiftState): number {
+  const ids = new Set<string>();
+  for (const q of state.queue) if (q.chore.kind === "dependency") ids.add(q.choreId);
+  for (const o of state.outcomes) if (o.kind === "dependency") ids.add(o.choreId);
+  return ids.size;
+}
+
+export function mergeScan(state: ShiftState, chores: readonly Chore[], triage: TriageResult, maxDependencyChores = Number.POSITIVE_INFINITY): void {
   const byId = new Map(chores.map((c) => [c.id, c]));
   const decisions = new Map(triage.decisions.map((d) => [d.id, d]));
+  let room = maxDependencyChores - dependencyChoreCount(state);
   for (const id of triage.order) {
     const chore = byId.get(id);
     const decision = decisions.get(id);
-    if (chore !== undefined && decision !== undefined && !state.known.includes(id)) state.queue.push({ choreId: id, attempt: 1, chore, triage: decision });
+    if (chore === undefined || decision === undefined || state.known.includes(id)) continue;
+    if (chore.kind === "dependency" && room <= 0) {
+      state.skipped.push({ ...decision, decision: "skip", reason: `over the limit of ${maxDependencyChores} dependency chores` });
+      continue;
+    }
+    if (chore.kind === "dependency") room -= 1;
+    state.queue.push({ choreId: id, attempt: 1, chore, triage: decision });
   }
   state.skipped.push(...triage.decisions.filter((d) => d.decision === "skip" && !state.known.includes(d.id)));
   state.known.push(...chores.map((c) => c.id).filter((id) => !state.known.includes(id)));
@@ -217,7 +232,7 @@ class Shift {
     const fresh = all.filter((c) => !this.state.known.includes(c.id));
     const triage = await runTriage(this.crew.triage, fresh, this.crew.fileExists, this.log);
     const before = this.state.queue.length;
-    mergeScan(this.state, fresh, triage);
+    mergeScan(this.state, fresh, triage, this.env.cfg.shift.maxDependencyChores);
     const added = this.state.queue.length - before;
     const at = this.env.now();
     this.lastScanAt = at.getTime();
