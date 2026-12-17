@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createCrew, runTriage } from "./agents.ts";
+import { createCrew, gatewayProviderFactory, runTriage } from "./agents.ts";
+import type { PauseForRateLimit } from "./rate-limit.ts";
 import { runChecks } from "./checks.ts";
 import { createChoreMachine, type ChoreDeps } from "./chore-workflow.ts";
 import { ConfigError, loadConfig, type Config } from "./config.ts";
@@ -8,7 +9,7 @@ import { scoutDependencies } from "./deps.ts";
 import { createGit } from "./git.ts";
 import { createGitHub } from "./github.ts";
 import { ensureInstalled } from "./install.ts";
-import { createRunLog, formatLine, maskSecrets, type RunLog } from "./log.ts";
+import { createRunLog, envSecrets, formatLine, maskSecrets, type RunLog } from "./log.ts";
 import { writeReport } from "./report.ts";
 import { abortableSleep, installSignalHandlers, loadShift, resumeShift, runDirOf, runShift, scout, startShift, type ShiftCrew, type ShiftEnv, type ShiftState } from "./shift.ts";
 import { createSonarClient } from "./sonar.ts";
@@ -45,8 +46,8 @@ export function parseArgs(argv: readonly string[]): CliArgs {
   return { command: command as Command, configPath };
 }
 
-function consoleLog(): RunLog {
-  return { line: async (role, message) => void process.stdout.write(`${formatLine(new Date(), role, maskSecrets(message))}\n`) };
+function consoleLog(cfg: Config): RunLog {
+  return { line: async (role, message) => void process.stdout.write(`${formatLine(new Date(), role, maskSecrets(message, gatewaySecrets(cfg)))}\n`) };
 }
 
 function sonarToken(): string {
@@ -69,9 +70,13 @@ function buildDeps(cfg: Config, log: RunLog): ChoreDeps {
   };
 }
 
-function makeCrew(cfg: Config, log: RunLog): ShiftCrew {
-  const deps = buildDeps(cfg, log);
-  const crew = createCrew(cfg.models);
+function gatewaySecrets(cfg: Config): string[] {
+  return [...envSecrets(), ...Object.values(cfg.gateways ?? {}).map((g) => process.env[g.apiKeyEnv]).filter((key): key is string => !!key)];
+}
+
+function makeCrew(cfg: Config, log: RunLog, pause: PauseForRateLimit, signal: AbortSignal): ShiftCrew {
+  const deps = { ...buildDeps(cfg, log), pause, signal };
+  const crew = createCrew(cfg.models, gatewayProviderFactory(cfg.gateways), { log, pause, signal });
   return {
     sonar: deps.sonar,
     fileExists: deps.git.fileExists,
@@ -90,8 +95,8 @@ function shiftEnv(cfg: Config): ShiftEnv {
     now: () => new Date(),
     sleep: abortableSleep,
     signal: controller.signal,
-    makeLog: (runDir) => createRunLog(runDir),
-    makeCrew: (log) => makeCrew(cfg, log),
+    makeLog: (runDir) => createRunLog(runDir, { secrets: gatewaySecrets(cfg) }),
+    makeCrew: (log, pause) => makeCrew(cfg, log, pause, controller.signal),
   };
 }
 
@@ -110,11 +115,11 @@ export function statusText(state: ShiftState | undefined): string {
 }
 
 async function scanOnly(cfg: Config): Promise<number> {
-  const log = consoleLog();
+  const log = consoleLog(cfg);
   const deps = buildDeps(cfg, log);
   const found = await scout(deps.sonar, cfg);
   const upgrades = await scoutDependencies(cfg.target.repoDir);
-  const triage = await runTriage(createCrew(cfg.models).call, [...found.chores, ...upgrades], deps.git.fileExists, log);
+  const triage = await runTriage(createCrew(cfg.models, gatewayProviderFactory(cfg.gateways), { log }).call, [...found.chores, ...upgrades], deps.git.fileExists, log);
   await log.line("scout", `${found.open} open issues in ${found.chores.length} Sonar chores, ${upgrades.length} outdated packages`);
   for (const d of triage.decisions) await log.line("triage", `${d.id}: ${d.decision} (${d.risk}) ${d.reason}`);
   await log.line("triage", `order: ${triage.order.join(", ") || "(empty)"}`);
@@ -125,7 +130,8 @@ async function reportOnly(cfg: Config): Promise<number> {
   const state = await loadShift(cfg.stateDir);
   if (state === undefined) throw new UsageError("no shift to report on");
   const runDir = runDirOf(cfg, state.shiftId);
-  await writeReport({ runDir, state, log: createRunLog(runDir), call: createCrew(cfg.models).call });
+  const log = createRunLog(runDir, { secrets: gatewaySecrets(cfg) });
+  await writeReport({ runDir, state, log, call: createCrew(cfg.models, gatewayProviderFactory(cfg.gateways), { log }).call });
   return 0;
 }
 

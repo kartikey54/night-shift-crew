@@ -23,6 +23,23 @@ function setup(options: FakeOptions = {}, reply = APPROVE) {
   return { world, model, machine };
 }
 
+test("a rate-limited fixer waits and retries inside the same workflow step", async () => {
+  const { world, machine } = setup();
+  const original = world.deps.tirion.fix;
+  const reqs: [number, boolean][] = [];
+  const waits: unknown[] = [];
+  world.deps.pause = async (...args) => void waits.push(args);
+  world.deps.tirion.fix = async (req) => {
+    reqs.push([req.attempt, req.resume]);
+    const result = await original(req);
+    return reqs.length === 1 ? { ...result, status: "failed", rateLimitMs: 5000 } : result;
+  };
+  const chore = input();
+  assert.equal((await machine.run(chore))?.status, "merged");
+  assert.deepEqual(reqs, [[1, false], [1, true]]);
+  assert.deepEqual(waits, [["fixer", 5000, chore.choreId]]);
+});
+
 test("mergeDecision table", () => {
   const base: MergeFacts = { checksPassed: true, gate: "OK", review: approved, triageRisk: "low", autoMergeRisk: "low", files: ["lib/a.js"] };
   const cases: [Partial<MergeFacts>, string, boolean][] = [

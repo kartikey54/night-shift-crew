@@ -1,10 +1,12 @@
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { AgentWorkflowCheckpoint, AgentWorkflowStreamEventHandler } from "@future-agi/omega-core";
 import { runTriage, type AgentCaller, type FileExists, type TriageDecision, type TriageResult } from "./agents.ts";
 import { choreWorkDir, createCheckpointSaver, stepPosition, type ChoreMachine, type ChoreOutcome } from "./chore-workflow.ts";
 import type { Config } from "./config.ts";
 import { Heartbeat, readLastHeartbeat } from "./heartbeat.ts";
-import { formatDuration, type RunLog } from "./log.ts";
+import { formatDuration, maskSecrets, type RunLog } from "./log.ts";
+import type { PauseForRateLimit, RateLimitPause } from "./rate-limit.ts";
 import { CHAOS_MESSAGE, chaosDue, killSelf, type ChaosRecord } from "./chaos.ts";
 import type { Chore, DependencyChore, SonarChore } from "./chores.ts";
 import { groupIntoChores, isScoutable, type GateStatus, type SonarClient } from "./sonar.ts";
@@ -35,6 +37,12 @@ export interface RestartRecord {
   downMs?: number;
 }
 
+export interface PrepareStop {
+  at: string;
+  error: string;
+  choreId: string;
+}
+
 export interface ShiftState {
   shiftId: string;
   startedAt: string;
@@ -51,6 +59,8 @@ export interface ShiftState {
   baseGate?: GateStatus;
   issuesAfter?: number;
   chaosKill?: ChaosRecord;
+  rateLimitPauses?: RateLimitPause[];
+  prepareStops?: PrepareStop[];
 }
 
 export interface ShiftCrew {
@@ -68,7 +78,7 @@ export interface ShiftEnv {
   sleep: (ms: number, signal: AbortSignal) => Promise<void>;
   signal: AbortSignal;
   makeLog: (runDir: string) => RunLog;
-  makeCrew: (log: RunLog) => ShiftCrew;
+  makeCrew: (log: RunLog, pause: PauseForRateLimit) => ShiftCrew;
   say?: (text: string) => void;
   /** Kills this process for the chaos test. Defaults to SIGKILL on itself. */
   kill?: () => void;
@@ -78,6 +88,7 @@ const MINUTE = 60_000;
 const IDLE_LOG_MS = 10 * MINUTE;
 const CHAOS_CHECK_MS = 5000;
 const RETRY_STATUSES = new Set(["gate_failed", "rejected_checks"]);
+const PREPARE_STOP = "prepare failed for 3 chores in a row with the same error";
 
 export function shiftPath(stateDir: string): string {
   return join(stateDir, "shift.json");
@@ -195,6 +206,11 @@ export async function scout(sonar: SonarClient, cfg: Config): Promise<ScoutResul
   return { chores: groupIntoChores(issues, names, cfg.shift.issuesPerChore), open: issues.filter(isScoutable).length };
 }
 
+function prepareError(outcome: ChoreOutcome): string | undefined {
+  if (outcome.status !== "error" || !outcome.error?.startsWith("prepare: ")) return undefined;
+  return maskSecrets(outcome.error.replaceAll(outcome.choreId, "<chore>").replace(/\s+/g, " ").trim());
+}
+
 class Shift {
   readonly env: ShiftEnv;
   readonly state: ShiftState;
@@ -210,7 +226,7 @@ class Shift {
     this.state = state;
     this.runDir = runDirOf(env.cfg, state.shiftId);
     this.log = env.makeLog(this.runDir);
-    this.crew = env.makeCrew(this.log);
+    this.crew = env.makeCrew(this.log, (role, ms, choreId) => this.pause(role, ms, choreId));
     this.heartbeat = new Heartbeat({ runDir: this.runDir, stateDir: env.cfg.stateDir, log: this.log, now: env.now });
     const last = state.scans.at(-1);
     this.lastScanAt = last === undefined ? 0 : Date.parse(last.at);
@@ -218,6 +234,17 @@ class Shift {
 
   save(): Promise<void> {
     return saveShift(this.env.cfg.stateDir, this.state);
+  }
+
+  async pause(role: RateLimitPause["role"], waitMs: number, choreId = this.heartbeat.current()?.choreId): Promise<void> {
+    this.env.signal.throwIfAborted();
+    const record: RateLimitPause = { at: this.env.now().toISOString(), role, waitMs, ...(choreId === undefined ? {} : { choreId }) };
+    (this.state.rateLimitPauses ??= []).push(record);
+    await this.save();
+    await this.log.line(role, `all models rate limited, pausing ${Math.ceil(waitMs / MINUTE)} min`, { event: "model.paused", ...(choreId === undefined ? {} : { chore: choreId }), data: { waitMs } });
+    await this.heartbeat.beat();
+    await this.env.sleep(waitMs, this.env.signal);
+    this.env.signal.throwIfAborted();
   }
 
   workDir(item: { choreId: string; attempt: number }): string {
@@ -282,7 +309,22 @@ class Shift {
     const options = { onEvent, signal: this.env.signal, ...(checkpoint ? { checkpoint } : {}) };
     const outcome = await this.crew.machine.run(input, options).finally(() => this.heartbeat.clearActivity());
     if (outcome === undefined) return false;
+    if (await this.stopOnPrepareError(item, outcome)) return false;
     await this.record(item, outcome);
+    return true;
+  }
+
+  async stopOnPrepareError(item: QueueItem, outcome: ChoreOutcome): Promise<boolean> {
+    const error = prepareError(outcome);
+    if (error === undefined || this.state.outcomes.length < 2) return false;
+    const recent = this.state.outcomes.slice(-2);
+    if (new Set([...recent.map((o) => o.choreId), item.choreId]).size !== 3 || !recent.every((o) => prepareError(o) === error)) return false;
+    (this.state.prepareStops ??= []).push({ at: this.env.now().toISOString(), error, choreId: item.choreId });
+    this.state.stopReason = PREPARE_STOP;
+    // A failed workflow checkpoint may be terminal. Prepare is safe to start again.
+    await rm(join(this.workDir(item), "checkpoint.json"), { force: true });
+    await this.save();
+    await this.log.line("system", `${this.state.stopReason}: ${error}. Stopping for supervisor restart; remaining queue preserved.`, { event: "shift.prepare_stop", chore: item.choreId });
     return true;
   }
 
@@ -296,12 +338,24 @@ class Shift {
     await this.log.line("system", `${item.choreId}: ${outcome.status.replace("_", " ")} (${outcome.why})${next}`, { event: "chore.finished", chore: item.choreId, data: { status: outcome.status, attempt: item.attempt } });
   }
 
-  async loop(): Promise<void> {
+  async loop(): Promise<number> {
+    if (this.state.stopReason === PREPARE_STOP) delete this.state.stopReason;
     await this.heartbeat.start();
     const chaosTimer = this.env.cfg.shift.chaosKillAfterMinutes === null ? undefined : setInterval(() => void this.checkChaos(), CHAOS_CHECK_MS);
     chaosTimer?.unref();
     try {
-      await this.work();
+      try {
+        const lastPause = this.state.rateLimitPauses?.at(-1);
+        if (lastPause !== undefined) {
+          const remaining = Date.parse(lastPause.at) + lastPause.waitMs - this.env.now().getTime();
+          if (remaining > 0) await this.env.sleep(remaining, this.env.signal);
+        }
+        await this.work();
+      } catch (error) {
+        if (!this.env.signal.aborted) throw error;
+      }
+      if (this.state.stopReason === PREPARE_STOP) return 1;
+      return await this.finish();
     } finally {
       this.heartbeat.stop();
       if (chaosTimer !== undefined) clearInterval(chaosTimer);
@@ -332,6 +386,8 @@ class Shift {
         await this.idle();
       } else if (await this.runWork(work)) {
         await this.env.sleep(this.env.cfg.shift.pauseBetweenChoresSeconds * 1000, this.env.signal);
+      } else {
+        return;
       }
     }
   }
@@ -358,11 +414,12 @@ class Shift {
     } catch (error) {
       await this.log.line("sonarqube", `final SonarQube check failed: ${(error as Error).message}`, { event: "final.error" });
     }
-    this.state.finished = true;
-    this.state.finishedAt = this.env.now().toISOString();
+    this.state.finishedAt ??= this.env.now().toISOString();
     await this.save();
     await this.log.line("system", `shift over: ${this.state.stopReason ?? "done"}. Quality gate on ${this.env.cfg.target.baseBranch} is ${this.state.baseGate ?? "unknown"}`, { event: "shift.finished" });
     await this.crew.writeReport(this.state, this.runDir);
+    this.state.finished = true;
+    await this.save();
     return 0;
   }
 }
@@ -381,8 +438,7 @@ export async function startShift(env: ShiftEnv): Promise<number> {
   await shift.save();
   await shift.log.line("system", `shift ${shift.state.shiftId} started, ends at ${shift.state.endsAt}`, { event: "shift.started" });
   await shift.log.line("system", `Tirion permission mode: ${env.cfg.tirion.permissionMode}`, { event: "shift.permission_mode" });
-  await shift.loop();
-  return shift.finish();
+  return shift.loop();
 }
 
 export async function resumeShift(env: ShiftEnv): Promise<number> {
@@ -413,8 +469,7 @@ export async function resumeShift(env: ShiftEnv): Promise<number> {
   await shift.save();
   const message = `process restarted after ${downText(restart.downMs)} down, picked up again ${where}; finished steps are not repeated`;
   await shift.log.line("system", message, { event: "shift.resumed", ...(restart.choreId ? { chore: restart.choreId } : {}), data: { downMs: restart.downMs ?? null } });
-  await shift.loop();
-  return shift.finish();
+  return shift.loop();
 }
 
 export function downText(downMs: number | undefined): string {

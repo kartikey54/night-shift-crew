@@ -30,6 +30,7 @@ import { choreTitle, choreWhat, plural, type Chore, type ChoreKind } from "./cho
 import { waitForGate, type GateStatus, type SonarClient, type SonarIssue, type WaitOptions } from "./sonar.ts";
 import { appendJsonLine, writeJsonAtomic } from "./store.ts";
 import type { TirionResult, TirionWorker } from "./tirion.ts";
+import type { PauseForRateLimit } from "./rate-limit.ts";
 
 export type ChoreStatus = "merged" | "needs_human" | "rejected_checks" | "gate_failed" | "review_rejected" | "error";
 export type GateResult = GateStatus | "TIMEOUT";
@@ -52,6 +53,7 @@ export interface ChoreOutcome {
   attempt: number;
   kind: ChoreKind;
   what: string;
+  source?: string;
   rule?: string;
   file?: string;
   issues?: number;
@@ -79,6 +81,8 @@ export interface ChoreDeps {
   log: RunLog;
   now: () => Date;
   gateWait?: Pick<WaitOptions, "sleep" | "now" | "firstDelayMs">;
+  pause?: PauseForRateLimit;
+  signal?: AbortSignal;
 }
 
 export const STEP_IDS = ["input", "prepare", "fix", "check", "publish", "gate", "review", "merge", "final"] as const;
@@ -217,7 +221,13 @@ function fixStep(deps: ChoreDeps): ToolDefinition {
   return step<"input" | "prepare">("fix", "Run Tirion on the chore", async ({ input, prepare }) => {
     const resume = existsSync(join(prepare.workDir, "tirion.jsonl"));
     const request = { chore: input.chore, attempt: input.attempt, worktree: prepare.worktree, workDir: prepare.workDir, installCommand: deps.cfg.target.install, resume };
-    const result = await deps.tirion.fix(input.priorFailure === undefined ? request : { ...request, priorFailure: input.priorFailure });
+    const fixRequest = input.priorFailure === undefined ? request : { ...request, priorFailure: input.priorFailure };
+    let result = await deps.tirion.fix(fixRequest);
+    while (result.rateLimitMs !== undefined && deps.pause !== undefined) {
+      await deps.pause("fixer", result.rateLimitMs, input.choreId);
+      deps.signal?.throwIfAborted();
+      result = await deps.tirion.fix({ ...fixRequest, resume: true });
+    }
     const message = `${input.choreId}: Tirion ${result.status} in ${formatDuration(result.durationMs)}, ${plural(result.toolCalls, "tool call")}, $${result.costUsd.toFixed(2)}`;
     await deps.log.line("fixer", message, { event: "tirion.finished", chore: input.choreId, data: { status: result.status, sessionId: result.sessionId, resume } });
     return result;
@@ -270,11 +280,12 @@ function gateStep(deps: ChoreDeps): ToolDefinition {
   });
 }
 
-type OutcomeBase = Pick<ChoreOutcome, "choreId" | "attempt" | "kind" | "what" | "rule" | "file" | "issues">;
+type OutcomeBase = Pick<ChoreOutcome, "choreId" | "attempt" | "kind" | "what" | "source" | "rule" | "file" | "issues">;
 
 function outcomeBase(input: ChoreInput): OutcomeBase {
   const { chore } = input;
-  const base: OutcomeBase = { choreId: input.choreId, attempt: input.attempt, kind: chore.kind, what: choreWhat(chore) };
+  const source = chore.kind === "dependency" ? `npm reported ${chore.name} ${chore.current} installed; ${chore.latest} available` : `SonarQube flagged ${chore.file}: ${[...new Set(chore.issues.map((issue) => issue.message))].join("; ") || chore.ruleName}`;
+  const base: OutcomeBase = { choreId: input.choreId, attempt: input.attempt, kind: chore.kind, what: choreWhat(chore), source };
   return chore.kind === "sonar" ? { ...base, rule: chore.rule, file: chore.file, issues: chore.issues.length } : base;
 }
 

@@ -122,12 +122,60 @@ test("a scan queues dependency chores next to Sonar chores, and survives npm out
   assert.ok(broken.lines.some((l) => l.includes("npm outdated failed, no dependency chores this scan")));
 });
 
+test("repeated prepare errors stop the shift without draining the queue, and recovery retries the third chore", async () => {
+  const h = await harness(["merged", "merged", "merged", "merged"], ["lib/a.js", "lib/b.js", "lib/c.js", "lib/d.js"]);
+  const makeCrew = h.env.makeCrew;
+  let broken = true;
+  h.env.makeCrew = (log, pause) => {
+    const crew = makeCrew(log, pause);
+    return { ...crew, machine: { ...crew.machine, async run(input, options) {
+      const result = await crew.machine.run(input, options);
+      if (!broken || result === undefined) return result;
+      const error = "prepare: git fetch origin main failed: xcrun: Bad CPU type in executable";
+      return { ...result, status: "error", error, why: error };
+    } } };
+  };
+  assert.equal(await startShift(h.env), 1);
+  const stopped = await loadShift(h.cfg.stateDir);
+  assert.equal(stopped?.finished, false);
+  assert.equal(stopped?.outcomes.length, 2);
+  assert.equal(stopped?.queue.length, 2);
+  assert.equal(stopped?.prepareStops?.[0]?.choreId, "sq-s3504-lib-c");
+  assert.equal(h.reports.length, 0);
+  assert.ok(h.lines.some((l) => l.includes("Stopping for supervisor restart; remaining queue preserved")));
+  assert.equal(await runShift(h.env), 1);
+  assert.equal((await loadShift(h.cfg.stateDir))?.outcomes.length, 2);
+  broken = false;
+  assert.equal(await runShift(h.env), 0);
+  assert.deepEqual(h.runs.map(({ input }) => input.choreId.slice(-1)), ["a", "b", "c", "c", "c", "d"]);
+});
+
+test("a cooldown is recorded, keeps the heartbeat active, and does not burn a chore attempt", async () => {
+  const h = await harness(["merged"], ["lib/a.js"]);
+  const makeCrew = h.env.makeCrew;
+  h.env.makeCrew = (log, pause) => {
+    const crew = makeCrew(log, pause);
+    return { ...crew, machine: { ...crew.machine, async run(input, options) {
+      await pause("fixer", 67_000, input.choreId);
+      return crew.machine.run(input, options);
+    } } };
+  };
+  assert.equal(await startShift(h.env), 0);
+  const state = await loadShift(h.cfg.stateDir);
+  assert.equal(state?.outcomes.length, 1);
+  assert.equal(state?.outcomes[0]?.attempt, 1);
+  assert.deepEqual(state?.rateLimitPauses, [{ at: START.toISOString(), role: "fixer", waitMs: 67_000, choreId: "sq-s3504-lib-a" }]);
+  assert.ok(h.lines.includes("fixer: all models rate limited, pausing 2 min"));
+  const events = await readFile(join(h.cfg.runsDir, state!.shiftId, "events.jsonl"), "utf8");
+  assert.equal(events.match(/"event":"heartbeat"/g)?.length, 2);
+});
+
 test("a shift touches the heartbeat file and tracks the running step from workflow events", async () => {
   const seen: (string | undefined)[] = [];
   const h = await harness(["merged"], ["lib/a.js"]);
   const crew = h.env.makeCrew;
-  h.env.makeCrew = (log) => {
-    const c = crew(log);
+  h.env.makeCrew = (log, pause) => {
+    const c = crew(log, pause);
     const run = c.machine.run;
     c.machine = {
       workflow: c.machine.workflow,
@@ -152,8 +200,8 @@ test("chaos kills the process once, during fix, after recording it in shift.json
     kills.push(saved.chaosKill?.step);
   };
   const crew = h.env.makeCrew;
-  h.env.makeCrew = (log) => {
-    const c = crew(log);
+  h.env.makeCrew = (log, pause) => {
+    const c = crew(log, pause);
     const run = c.machine.run;
     c.machine = {
       workflow: c.machine.workflow,
