@@ -89,7 +89,8 @@ nightshift.config.json
     "maxChangedLines": 120,
     "issuesPerChore": 5,
     "autoMergeRisk": "low",
-    "maxDependencyChores": 12
+    "maxDependencyChores": 12,
+    "testReruns": 1
   },
   "runsDir": "runs",
   "stateDir": "nightshift-state"
@@ -106,6 +107,7 @@ is optional; when absent the Tirion CLI uses its configured default.
 `tirion.permissionMode` is one of `fail-on-ask`, `allow-and-record`, `auto-approve-ask` (default
 `auto-approve-ask`) and is passed to Tirion as `--prompt-permission-mode`. `shift.maxDependencyChores`
 (default 12) caps how many dependency chores one shift queues, so the night is not only upgrades.
+`shift.testReruns` (integer of 0 or more, default 1) is how many times the checker reruns a failing test run.
 `shift.chaosKillAfterMinutes` (default null) proves durability during an unattended run: once per
 shift, when that many minutes have passed since the shift started and a chore is in its `fix` or
 `gate` step, the crew logs `chaos: killing this process on purpose (SIGKILL) to test resume`, records
@@ -169,7 +171,9 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
    The checker does not install, except for a dependency chore, where it reinstalls after package.json
    changed (a failed reinstall fails the checks). Then run lint on
    the changed files and the full test command. Result `{passed, reasons[], testSummary, lintSummary,
-   files[], added, removed}` with output tails (last 60 lines) kept for the report. Any Tirion status
+   files[], added, removed}` with output tails (last 60 lines) kept for the report. A failing test run
+   that did not time out is run again up to `shift.testReruns` times (default 1); if a rerun passes the
+   checks pass, the summary says so, and the first run's failing test titles go to the log and the PR body. Any Tirion status
    other than succeeded is a failed check, with one exception: when Tirion finished normally with outcome
    "incomplete" and the diff is not empty, the checker logs that the crew's own checks decide and runs
    them, and the PR body quotes Tirion's final note.

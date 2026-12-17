@@ -60,6 +60,8 @@ export interface ShiftConfig {
   issuesPerChore: number;
   autoMergeRisk: Risk;
   maxDependencyChores: number;
+  /** How many times a failing test run is retried before the checks reject a chore. */
+  testReruns: number;
   /** Minutes after the shift start at which to SIGKILL the process once, to prove resume works. Null turns it off. */
   chaosKillAfterMinutes: number | null;
 }
@@ -118,6 +120,14 @@ class Reader {
 
   numOr(obj: Obj, path: string, key: string, fallback: number): number {
     return obj[key] === undefined ? fallback : this.num(obj, path, key);
+  }
+
+  countOr(obj: Obj, path: string, key: string, fallback: number): number {
+    const value = obj[key];
+    if (value === undefined) return fallback;
+    if (typeof value === "number" && Number.isInteger(value) && value >= 0) return value;
+    this.problems.push(`${path}.${key}: must be an integer of 0 or more`);
+    return fallback;
   }
 
   num(obj: Obj, path: string, key: string, integer = true): number {
@@ -242,6 +252,7 @@ function readShift(r: Reader, root: Obj): ShiftConfig {
     issuesPerChore: r.num(s, "shift", "issuesPerChore"),
     autoMergeRisk: r.oneOf(s, "shift", "autoMergeRisk", RISKS),
     maxDependencyChores: r.numOr(s, "shift", "maxDependencyChores", 12),
+    testReruns: r.countOr(s, "shift", "testReruns", 1),
     chaosKillAfterMinutes: r.numOrNull(s, "shift", "chaosKillAfterMinutes"),
   };
 }

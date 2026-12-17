@@ -191,6 +191,12 @@ test("a PR body without a Tirion note has no note section", () => {
   assert.doesNotMatch(prBody(sampleChore(), passingChecks()), /Tirion's note/);
 });
 
+test("a PR body names the flaky tests when a rerun passed", () => {
+  const rerun = { reruns: 1, allowed: 1, passed: true, firstSummary: "tests failed (exit 1)", firstTail: "", flakyTests: ["app.router 404"] };
+  assert.match(prBody(sampleChore(), { ...passingChecks(), rerun }), /flaky tests \(failed on the first run, passed on rerun\): `app\.router 404`/);
+  assert.doesNotMatch(prBody(sampleChore(), passingChecks()), /flaky/);
+});
+
 test("gate ERROR gives gate_failed with the new issues and no review", async () => {
   const { world, model, machine } = setup({ gate: "ERROR", prIssues: [sampleIssue("N1", 3)] });
   const outcome = await machine.run(input());

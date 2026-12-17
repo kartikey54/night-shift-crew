@@ -20,7 +20,7 @@ import {
   type ToolDefinition,
 } from "@future-agi/omega-core";
 import { isTestOrExample, parseReview, REVIEW_SKIP, reviewPrompt, riskAtMost, type ReviewVerdict, type Risk } from "./agents.ts";
-import type { CheckResult, RunChecksInput } from "./checks.ts";
+import type { CheckResult, RunChecksInput, TestRerun } from "./checks.ts";
 import type { Config } from "./config.ts";
 import type { Git } from "./git.ts";
 import type { GitHub } from "./github.ts";
@@ -148,11 +148,17 @@ function tirionNoteSection(note: string): string {
   return `### Tirion's note\nTirion reported its own work incomplete. The crew's checks passed. Its final note:\n\n${quoted}`;
 }
 
+/** Names the tests that failed on the first run and passed on a rerun, so a human sees them. */
+function flakyLine(check: CheckResult): string {
+  const flaky = check.rerun?.passed === true ? check.rerun.flakyTests : [];
+  return flaky.length === 0 ? "" : `\n- flaky tests (failed on the first run, passed on rerun): ${flaky.map((t) => `\`${t}\``).join(", ")}`;
+}
+
 /** `tirionNote` is set when Tirion reported incomplete and the crew's checks decided. */
 export function prBody(chore: Chore, check: CheckResult, tirionNote?: string): string {
   return [
     prIntro(chore),
-    `### Checks\n- ${check.testSummary}\n- ${check.lintSummary}\n- ${check.files.length} file(s), +${check.added} -${check.removed}`,
+    `### Checks\n- ${check.testSummary}${flakyLine(check)}\n- ${check.lintSummary}\n- ${check.files.length} file(s), +${check.added} -${check.removed}`,
     ...(tirionNote === undefined ? [] : [tirionNoteSection(tirionNote)]),
     `The change was made by Tirion and checked by the Night Shift crew.`,
   ].join("\n\n");
@@ -263,9 +269,20 @@ async function runCheck(deps: ChoreDeps, input: ChoreInput, prepare: Prepared, f
   return deps.checks({ worktree: prepare.worktree, rows, chore: input.chore, cfg: deps.cfg, reinstall });
 }
 
+async function logRerun(deps: ChoreDeps, choreId: string, rerun: TestRerun): Promise<void> {
+  const outcome = rerun.passed ? `rerun ${rerun.reruns} of ${rerun.allowed} passed` : `all ${rerun.reruns} rerun(s) failed`;
+  const flaky = rerun.flakyTests.length === 0 ? "" : `; first run failures: ${rerun.flakyTests.join("; ")}`;
+  await deps.log.line("checker", `${choreId}: first run ${rerun.firstSummary}; ${outcome}${flaky}`, {
+    event: "checks.rerun",
+    chore: choreId,
+    data: { reruns: rerun.reruns, passed: rerun.passed, flakyTests: rerun.flakyTests },
+  });
+}
+
 function checkStep(deps: ChoreDeps): ToolDefinition {
   return step<"input" | "prepare" | "fix">("check", "Guard the diff, lint and run the tests", async ({ input, prepare, fix }) => {
     const result = await runCheck(deps, input, prepare, fix);
+    if (result.rerun !== undefined) await logRerun(deps, input.choreId, result.rerun);
     const verdict = result.passed ? `passed: ${result.testSummary}` : `failed: ${result.reasons.join("; ")}`;
     await deps.log.line("checker", `${input.choreId}: checks ${verdict}`, { event: "checks.finished", chore: input.choreId, data: { passed: result.passed } });
     return result;
