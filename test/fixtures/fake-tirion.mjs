@@ -9,7 +9,7 @@ const lines = sample.trim().split("\n");
 const header = lines[0];
 const rest = lines.slice(1);
 const padding = JSON.stringify({ type: "reasoning_delta", data: "x".repeat(1000) });
-const info = JSON.stringify({ type: "fake_info", data: { env: Object.keys(process.env).sort(), args: process.argv.slice(2) } });
+const info = JSON.stringify({ type: "fake_info", data: { env: Object.keys(process.env).sort((a, b) => a.localeCompare(b)), args: process.argv.slice(2) } });
 // The sandbox passes no test env vars, so behaviour switches come from marker files in the worktree (-C).
 const worktree = process.argv[process.argv.indexOf("-C") + 1] ?? ".";
 appendFileSync(join(worktree, ".fake-tirion-runs"), `${process.argv.slice(2).join(" ")}\n`);

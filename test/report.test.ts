@@ -148,7 +148,7 @@ test("an earlier failed gate can leave a PR open after a later attempt changes t
   const f = computeFacts(state, []);
   assert.equal(f.waiting, 2);
   assert.equal(f.tried, 3);
-  assert.deepEqual(f.needsYou.map((r) => r.pr).sort(), ["#13", "#9"]);
+  assert.deepEqual(f.needsYou.map((r) => r.pr).sort((a, b) => a.localeCompare(b)), ["#13", "#9"]);
   assert.ok(f.failures.some((r) => /attempt 1 failed the SonarQube quality gate/.test(r.text)));
   assert.ok(f.failures.some((r) => /quality gate timed out on .* attempt 2/.test(r.text)));
 });

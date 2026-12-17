@@ -70,7 +70,7 @@ function toChore(name: string, raw: unknown, pkg: PackageJson): DependencyChore 
 export function parseOutdated(outdated: unknown, pkg: PackageJson): DependencyChore[] {
   if (!isRecord(outdated)) return [];
   return Object.keys(outdated)
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .map((name) => toChore(name, outdated[name], pkg))
     .filter((c): c is DependencyChore => c !== undefined);
 }
