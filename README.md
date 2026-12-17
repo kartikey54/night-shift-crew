@@ -80,7 +80,7 @@ from its last checkpoint. Finished chores are never run again, finished steps ar
 continues its own session with `--resume-existing`. Every side effect is idempotent: an existing branch,
 pull request or merge is found and reused.
 
-Recorded run ([`runs/shift-20261217-1713/pull-the-plug-terminal.txt`](runs/shift-20261217-1713/pull-the-plug-terminal.txt)):
+Recorded run, driven by [`deploy/demo/pull-plug.sh`](deploy/demo/pull-plug.sh) under `script` (raw recording: [`pull-the-plug.typescript`](runs/shift-20261217-1713/pull-the-plug.typescript), readable copy: [`pull-the-plug-terminal.txt`](runs/shift-20261217-1713/pull-the-plug-terminal.txt)). The `$` lines are the script echoing each command before it runs it:
 
 ```
 17:15:29  gatekeeper sq-s5332-test-res-redirect-4: pull request #28
@@ -109,6 +109,8 @@ launchd restarted it 4 seconds later and it picked up at step `fix` with Tirion'
 - **Each PR passed its gate, but main did not.** The 6 hour run ended with the gate on `main` at ERROR: two
   small test PRs each passed, together they added duplicated lines. The morning report flagged it, and Tirion
   fixed it in [#27](https://github.com/kartikey54/nightshift-express/pull/27) and [#29](https://github.com/kartikey54/nightshift-express/pull/29).
+  The crew now checks the gate on `main` at every scan and queues a gate chore for Tirion when it goes red
+  ([#9](https://github.com/kartikey54/night-shift-crew/pull/9)).
 - **The queue ran dry.** By noon triage had nothing left it judged safe, so the last hours of the run were
   rescans every 30 minutes. That is the crew doing its job, not a crash, but it means the 6 hour run had no
   restart: the pull-the-plug test was recorded separately.
@@ -136,7 +138,7 @@ SIGKILL pull-the-plug test). Types: `npx tsc --noEmit`.
 
 ## How it was built
 
-Tirion wrote this repo in 14 logged headless sessions, plus 2 on the target to fix its main gate. The prompts and full JSONL streams are in
+Tirion wrote this repo in 16 logged headless sessions, plus 2 on the target to fix its main gate. The prompts and full JSONL streams are in
 [`docs/tirion-sessions/`](docs/tirion-sessions/): plan, build, review rounds, fixes for the SonarQube
 issues SonarQube found on this repo, and the fixes for what went wrong on the first night.
 
