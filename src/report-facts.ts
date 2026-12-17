@@ -297,11 +297,28 @@ export function safePrUrl(url: string): string {
   }
 }
 
+/** Replaces each em or en dash, with the whitespace around it, by a comma. */
 export function reportText(text: string): string {
-  return maskSecrets(text).replace(/\s*[\u2014\u2013]\s*/g, ", ");
+  const parts = maskSecrets(text).split(/[\u2014\u2013]/);
+  const last = parts.length - 1;
+  return parts.map((part, i) => {
+    const start = i === 0 ? part : part.trimStart();
+    return i === last ? start : start.trimEnd();
+  }).join(", ");
 }
 
+const TIMESTAMP = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/;
+const TIMESTAMP_LENGTH = "2026-01-01 00:00:00".length;
+const LINE_BREAK = /[\n\r\u2028\u2029]/;
+
+/** Splits "<timestamp> <role> <message>" without a backtracking regex. */
 export function timelineParts(line: string): { at: string; role: string; message: string } {
-  const match = /^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\s+(\w+)\s+(.*)$/.exec(line);
-  return match ? { at: match[1], role: match[2], message: match[3] } : { at: "", role: "", message: line };
+  const at = line.slice(0, TIMESTAMP_LENGTH);
+  const afterAt = line.slice(TIMESTAMP_LENGTH);
+  const rest = afterAt.trimStart();
+  const role = /^\w+/.exec(rest)?.[0] ?? "";
+  const afterRole = rest.slice(role.length);
+  const message = afterRole.trimStart();
+  const valid = TIMESTAMP.test(at) && rest !== afterAt && role !== "" && message !== afterRole && !LINE_BREAK.test(message);
+  return valid ? { at, role, message } : { at: "", role: "", message: line };
 }

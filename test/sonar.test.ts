@@ -49,6 +49,7 @@ test("parseGateStatus and parseRuleName", () => {
 
 test("choreId is stable and readable", () => {
   assert.equal(choreId("javascript:S3504", "lib/router/index.js"), "sq-s3504-lib-router-index");
+  assert.equal(choreId("ts:S1", "/src/_a__b_.ts"), "sq-s1-src-a-b");
 });
 
 test("groupIntoChores keeps test files, skips hotspots and node_modules, and caps issues per chore", () => {

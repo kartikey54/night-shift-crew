@@ -84,11 +84,42 @@ function toolMissing(result: ProcResult): boolean {
   return result.code === 127 || /command not found|could not determine executable|not found: eslint/i.test(result.stderr);
 }
 
+const JEST_PREFIX = "Tests:";
+const LINE_BREAK = /[\n\r\u2028\u2029]/;
+
+function isDigit(char: string | undefined): boolean {
+  return char !== undefined && char >= "0" && char <= "9";
+}
+
+/** The digits right before the first `word` that has digits in front of it. Linear, unlike `/(\d+)word/`. */
+function digitsBefore(text: string, word: string): string | undefined {
+  for (let at = text.indexOf(word); at !== -1; at = text.indexOf(word, at + 1)) {
+    let start = at;
+    while (isDigit(text[start - 1])) start--;
+    if (start < at) return text.slice(start, at);
+  }
+  return undefined;
+}
+
+/** The count before `word` on a jest "Tests:" line, like `/Tests:.*?(\d+)word/` without backtracking. */
+function jestCount(text: string, word: string): string | undefined {
+  let at = text.indexOf(JEST_PREFIX);
+  while (at !== -1) {
+    const from = at + JEST_PREFIX.length;
+    const lineLength = text.slice(from).search(LINE_BREAK);
+    const to = lineLength === -1 ? text.length : from + lineLength;
+    const count = digitsBefore(text.slice(from, to), word);
+    if (count !== undefined) return count;
+    at = text.indexOf(JEST_PREFIX, to);
+  }
+  return undefined;
+}
+
 /** Reads counts from common test runner summaries (node:test, mocha, jest), else reports the exit code. */
 export function summarizeTests(result: ProcResult): string {
   const out = `${result.stdout}\n${result.stderr}`;
-  const passing = /(\d+) passing/.exec(out)?.[1] ?? /# pass (\d+)/.exec(out)?.[1] ?? /Tests:.*?(\d+) passed/.exec(out)?.[1];
-  const failing = /(\d+) failing/.exec(out)?.[1] ?? /# fail (\d+)/.exec(out)?.[1] ?? /Tests:.*?(\d+) failed/.exec(out)?.[1];
+  const passing = digitsBefore(out, " passing") ?? /# pass (\d+)/.exec(out)?.[1] ?? jestCount(out, " passed");
+  const failing = digitsBefore(out, " failing") ?? /# fail (\d+)/.exec(out)?.[1] ?? jestCount(out, " failed");
   const verdict = result.timedOut ? "tests timed out" : result.code === 0 ? "tests passed" : `tests failed (exit ${result.code})`;
   if (passing === undefined) return verdict;
   return `${verdict}: ${passing} passing${failing === undefined ? "" : `, ${failing} failing`}`;

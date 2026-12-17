@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { trimTrailing } from "./text.ts";
 
 export type Risk = "low" | "medium" | "high";
 export const RISKS: readonly Risk[] = ["low", "medium", "high"];
@@ -153,7 +154,7 @@ function readTarget(r: Reader, root: Obj, configDir: string): TargetConfig {
 function readSonar(r: Reader, root: Obj): SonarConfig {
   const s = r.section(root, "sonar");
   return {
-    url: r.text(s, "sonar", "url", /^https?:\/\/\S+$/, "must be an http(s) URL").replace(/\/+$/, ""),
+    url: trimTrailing(r.text(s, "sonar", "url", /^https?:\/\/\S+$/, "must be an http(s) URL"), "/"),
     organization: r.text(s, "sonar", "organization"),
     projectKey: r.text(s, "sonar", "projectKey"),
   };
@@ -188,7 +189,7 @@ function readGateways(r: Reader, root: Obj): Record<string, GatewayConfig> | und
     const g = isObj(raw) ? raw : {};
     const baseUrl = r.text(g, path, "baseUrl");
     if (baseUrl && !validGatewayUrl(baseUrl)) r.problems.push(`${path}.baseUrl: must be an http(s) URL without credentials, query or fragment`);
-    return [name, { baseUrl: baseUrl.replace(/\/+$/, ""), apiKeyEnv: r.text(g, path, "apiKeyEnv", /^[A-Za-z_]\w*$/, "must be an environment variable name") }];
+    return [name, { baseUrl: trimTrailing(baseUrl, "/"), apiKeyEnv: r.text(g, path, "apiKeyEnv", /^[A-Za-z_]\w*$/, "must be an environment variable name") }];
   }));
 }
 

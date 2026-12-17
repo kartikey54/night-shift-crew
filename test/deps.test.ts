@@ -25,6 +25,7 @@ test("bumpOf, targetRange and dependencyChoreId", () => {
   assert.equal(targetRange("~10.2.0", "10.8.2"), "~10.8.2");
   assert.equal(targetRange("6.13.0", "6.14.0"), "6.14.0");
   assert.equal(dependencyChoreId("@types/node", "24.0.3"), "dep-types-node-24.0.3");
+  assert.equal(dependencyChoreId("__Lodash.Merge!!", "1.0.0"), "dep-lodash-merge-1.0.0");
 });
 
 test("parseOutdated makes one sorted chore per direct dependency with section and range", () => {

@@ -30,6 +30,15 @@ test("the example config loads and paths resolve against the config folder", asy
   assert.equal(config.tirion.models?.[1]?.providerProfile, "openai_compatible");
 });
 
+test("trailing slashes are trimmed from the SonarQube URL and gateway base URLs", async () => {
+  const raw = await example();
+  raw.sonar.url = "https://sonarcloud.io///";
+  raw.gateways.proxy.baseUrl = "http://127.0.0.1:8317/v1/";
+  const config = validateConfig(raw, "/cfg");
+  assert.equal(config.sonar.url, "https://sonarcloud.io");
+  assert.equal(config.gateways?.proxy?.baseUrl, "http://127.0.0.1:8317/v1");
+});
+
 test("each bad field gets a clear message and all problems are reported at once", async () => {
   const raw = await example();
   raw.target.githubRepo = "not a repo";
