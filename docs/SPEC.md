@@ -159,7 +159,9 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
    `{approve: boolean, risk: "low"|"medium"|"high", summary: string, concerns: string[]}`. Same tolerant
    parsing; unparseable means not approved.
 7. **Merger** (code). Merges (squash, delete branch) only if checks passed AND gate is OK AND the
-   reviewer approved AND reviewer risk and triage risk are both <= `autoMergeRisk`. Otherwise labels the
+   reviewer approved AND the final risk is <= `autoMergeRisk`. The final risk is the reviewer's when the
+   reviewer approved, rated it lower than triage did, and every file (the chore's file and all changed
+   files) is under `test/` or `examples/`; otherwise it is the higher of the two. Otherwise labels the
    PR `needs-human` and leaves it open. Idempotent: an already merged PR is a success. After a merge,
    the base checkout pulls.
 8. **Reporter** (code + Omega agent, model `models.reporter`). Builds the morning report from the shift

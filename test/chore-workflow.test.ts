@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { choreTitle } from "../src/chores.ts";
-import { choreWorkDir, createCheckpointSaver, createChoreMachine, mergeDecision, stepPosition, type ChoreInput, type MergeFacts } from "../src/chore-workflow.ts";
-import type { ReviewVerdict } from "../src/agents.ts";
-import { fakeWorld, reviewerModel, reviewerSetup, type FakeOptions } from "./helpers/fake-deps.ts";
+import { choreWorkDir, createCheckpointSaver, createChoreMachine, finalRisk, mergeDecision, stepPosition, type ChoreInput, type MergeFacts } from "../src/chore-workflow.ts";
+import type { ReviewVerdict, Risk } from "../src/agents.ts";
+import { fakeWorld, passingChecks, reviewerModel, reviewerSetup, type FakeOptions } from "./helpers/fake-deps.ts";
 import { sampleChore, sampleDependency, sampleIssue } from "./helpers/fixtures.ts";
 
 const APPROVE = '{"approve":true,"risk":"low","summary":"clean fix","concerns":[]}';
@@ -24,7 +24,7 @@ function setup(options: FakeOptions = {}, reply = APPROVE) {
 }
 
 test("mergeDecision table", () => {
-  const base: MergeFacts = { checksPassed: true, gate: "OK", review: approved, triageRisk: "low", autoMergeRisk: "low" };
+  const base: MergeFacts = { checksPassed: true, gate: "OK", review: approved, triageRisk: "low", autoMergeRisk: "low", files: ["lib/a.js"] };
   const cases: [Partial<MergeFacts>, string, boolean][] = [
     [{}, "merged", true],
     [{ checksPassed: false }, "rejected_checks", false],
@@ -36,12 +36,47 @@ test("mergeDecision table", () => {
     [{ review: { ...approved, risk: "medium" } }, "needs_human", false],
     [{ triageRisk: "medium" }, "needs_human", false],
     [{ triageRisk: "medium", autoMergeRisk: "medium" }, "merged", true],
+    [{ triageRisk: "high", files: ["test/a.js", "examples/b/index.js"] }, "merged", true],
+    [{ triageRisk: "high", files: ["test/a.js", "lib/a.js"] }, "needs_human", false],
+    [{ triageRisk: "high", files: [] }, "needs_human", false],
+    [{ triageRisk: "high", files: ["test/a.js"], review: { ...approved, approve: false } }, "review_rejected", false],
+    [{ triageRisk: "low", files: ["test/a.js"], review: { ...approved, risk: "medium" } }, "needs_human", false],
   ];
   for (const [change, status, merge] of cases) {
     const verdict = mergeDecision({ ...base, ...change });
     assert.equal(verdict.status, status, JSON.stringify(change));
     assert.equal(verdict.merge, merge, JSON.stringify(change));
   }
+});
+
+test("finalRisk table: the reviewer's lower risk wins only for approved test-only changes", () => {
+  const review = (risk: ReviewVerdict["risk"], approve = true): ReviewVerdict => ({ ...approved, risk, approve });
+  const cases: [string, Risk, ReviewVerdict, string[], Risk][] = [
+    ["approved, lower, test only", "high", review("low"), ["test/a.js"], "low"],
+    ["approved, lower, examples only", "medium", review("low"), ["examples/x/index.js"], "low"],
+    ["approved, lower, test and examples", "high", review("medium"), ["test/a.js", "examples/b.js"], "medium"],
+    ["approved, lower, touches lib", "high", review("low"), ["test/a.js", "lib/a.js"], "high"],
+    ["approved, lower, a lib path that mentions test", "high", review("low"), ["lib/test/a.js"], "high"],
+    ["not approved, lower, test only", "high", review("low", false), ["test/a.js"], "high"],
+    ["approved, lower, no files", "high", review("low"), [], "high"],
+    ["reviewer higher, test only", "low", review("high"), ["test/a.js"], "high"],
+    ["reviewer higher, lib", "low", review("medium"), ["lib/a.js"], "medium"],
+    ["equal", "medium", review("medium"), ["lib/a.js"], "medium"],
+  ];
+  for (const [name, triage, verdict, files, expected] of cases) assert.equal(finalRisk(triage, verdict, files), expected, name);
+});
+
+test("a merge held for risk explains both ratings", () => {
+  const verdict = mergeDecision({ checksPassed: true, gate: "OK", review: approved, triageRisk: "high", autoMergeRisk: "low", files: ["lib/a.js"] });
+  assert.equal(verdict.why, "risk high (triage high, reviewer low) is above low");
+});
+
+test("a test-only Sonar fix that triage rated high merges when the reviewer approves it as low", async () => {
+  const { world, machine } = setup();
+  world.deps.checks = async () => ({ ...passingChecks(), files: ["test/app.router.js"] });
+  const chore = sampleChore({ id: "sq-s5332-test-app-router", rule: "javascript:S5332", file: "test/app.router.js", types: ["VULNERABILITY"] });
+  const outcome = await machine.run({ choreId: chore.id, attempt: 1, chore, triageRisk: "high" });
+  assert.equal(outcome?.status, "merged", outcome?.why);
 });
 
 test("choreTitle names the rule, file and issue count, or the upgrade", () => {

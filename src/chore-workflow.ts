@@ -19,7 +19,7 @@ import {
   type ProviderRegistry,
   type ToolDefinition,
 } from "@future-agi/omega-core";
-import { parseReview, REVIEW_SKIP, reviewPrompt, riskAtMost, type ReviewVerdict, type Risk } from "./agents.ts";
+import { isTestOrExample, parseReview, REVIEW_SKIP, reviewPrompt, riskAtMost, type ReviewVerdict, type Risk } from "./agents.ts";
 import type { CheckResult, RunChecksInput } from "./checks.ts";
 import type { Config } from "./config.ts";
 import type { Git } from "./git.ts";
@@ -153,6 +153,8 @@ export interface MergeFacts {
   review?: ReviewVerdict;
   triageRisk: Risk;
   autoMergeRisk: Risk;
+  /** The chore's file plus every changed file. */
+  files: readonly string[];
 }
 
 export interface MergeVerdict {
@@ -161,14 +163,26 @@ export interface MergeVerdict {
   why: string;
 }
 
+/**
+ * The risk the merge rule uses: the reviewer's, when the reviewer approved, rated it lower than triage did,
+ * and every file is under test/ or examples/; otherwise the higher of the two.
+ */
+export function finalRisk(triageRisk: Risk, review: ReviewVerdict, files: readonly string[]): Risk {
+  const testOnly = files.length > 0 && files.every(isTestOrExample);
+  if (review.approve && testOnly && riskAtMost(review.risk, triageRisk)) return review.risk;
+  return riskAtMost(review.risk, triageRisk) ? triageRisk : review.risk;
+}
+
 export function mergeDecision(f: MergeFacts): MergeVerdict {
   if (!f.checksPassed) return { merge: false, status: "rejected_checks", why: "checks failed" };
   if (f.gate === "ERROR") return { merge: false, status: "gate_failed", why: "SonarQube quality gate failed" };
   if (f.gate !== "OK") return { merge: false, status: "needs_human", why: `SonarQube quality gate is ${f.gate ?? "unknown"}` };
   if (f.review === undefined || f.review.skipped === true) return { merge: false, status: "needs_human", why: "no review" };
   if (!f.review.approve) return { merge: false, status: "review_rejected", why: `reviewer did not approve: ${f.review.summary}` };
-  if (!riskAtMost(f.review.risk, f.autoMergeRisk)) return { merge: false, status: "needs_human", why: `reviewer risk ${f.review.risk} is above ${f.autoMergeRisk}` };
-  if (!riskAtMost(f.triageRisk, f.autoMergeRisk)) return { merge: false, status: "needs_human", why: `triage risk ${f.triageRisk} is above ${f.autoMergeRisk}` };
+  const risk = finalRisk(f.triageRisk, f.review, f.files);
+  if (!riskAtMost(risk, f.autoMergeRisk)) {
+    return { merge: false, status: "needs_human", why: `risk ${risk} (triage ${f.triageRisk}, reviewer ${f.review.risk}) is above ${f.autoMergeRisk}` };
+  }
   return { merge: true, status: "merged", why: "checks passed, gate OK, reviewer approved, low risk" };
 }
 
@@ -281,7 +295,9 @@ function mergeStep(deps: ChoreDeps): ToolDefinition {
     const gated = !isSkipped(a.publish) && a.gate.skipped !== true;
     const review = gated && a.gate.gate === "OK" ? parseReview(a.review) : undefined;
     if (review !== undefined) await deps.log.line("reviewer", `${a.input.choreId}: ${review.approve ? "approved" : "not approved"} (${review.risk} risk): ${review.summary}`, { event: "review.finished", chore: a.input.choreId, data: { approve: review.approve, risk: review.risk } });
-    const verdict = mergeDecision({ checksPassed: a.check.passed, gate: gated ? a.gate.gate : undefined, review, triageRisk: a.input.triageRisk, autoMergeRisk: deps.cfg.shift.autoMergeRisk });
+    const files = [...new Set([...(a.input.chore.kind === "sonar" ? [a.input.chore.file] : []), ...a.check.files])];
+    const facts = { checksPassed: a.check.passed, gate: gated ? a.gate.gate : undefined, review, triageRisk: a.input.triageRisk, autoMergeRisk: deps.cfg.shift.autoMergeRisk, files };
+    const verdict = mergeDecision(facts);
     const pr = isSkipped(a.publish) ? undefined : a.publish.pr;
     await act(deps, a.input, pr, verdict);
     const outcome: ChoreOutcome = { ...outcomeBase(a.input), status: verdict.status, why: verdict.why, checks: a.check, tirion: a.fix, startedAt: a.prepare.startedAt, finishedAt: deps.now().toISOString() };
