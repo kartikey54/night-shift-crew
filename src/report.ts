@@ -11,11 +11,13 @@ export type { FailureRow, MergedRow, NeedsYouRow, ReportFacts } from "./report-f
 export { escapeHtml, renderHtml } from "./report-html.ts";
 
 export function goodMorningPrompt(f: ReportFacts): string {
-  const facts = [...numberLines(f), ...usageLines(f).filter(([label]) => label !== "Tirion models reported")];
+  const stop: [string, string][] = f.baselineStop === null ? [] : [["Why no chore was attempted", f.baselineStop]];
+  const facts = [...stop, ...numberLines(f), ...usageLines(f).filter(([label]) => label !== "Tirion models reported")];
   return ["Write one short Good morning paragraph for this shift. Use only these facts and numbers:", ...facts.map(([k, v]) => `- ${k}: ${v}`)].join("\n");
 }
 
 export function fallbackGreeting(f: ReportFacts): string {
+  if (f.baselineStop !== null) return `Good morning. ${f.baselineStop}.`;
   const verb = f.finished ? "worked" : "has worked";
   const prs = f.waiting === 1 ? "1 pull request is" : `${f.waiting} pull requests are`;
   return `Good morning. The crew ${verb} ${f.hours} hours, tried ${f.tried} chores and merged ${f.merged}. ${prs} waiting for you.`;

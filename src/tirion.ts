@@ -121,13 +121,15 @@ export function parseTirionStream(jsonl: string): TirionStreamFacts {
   return facts;
 }
 
-const FINISH_RULES = [
-  `- Run the test suite and make sure it passes before you finish.`,
-  `- Do not commit or push. Leave the changes in the working tree.`,
-  `- Finish with a short summary of what you changed.`,
-];
+function finishRules(testCommand: string): string[] {
+  return [
+    `- Run the test suite with exactly \`${testCommand}\` and make sure it passes before you finish. The checker runs this same command in this directory, so do not use a different test command.`,
+    `- Do not commit or push. Leave the changes in the working tree.`,
+    `- Finish with a short summary of what you changed.`,
+  ];
+}
 
-function sonarPrompt(chore: SonarChore): string[] {
+function sonarPrompt(chore: SonarChore, testCommand: string): string[] {
   return [
     `Fix these SonarQube issues in this repository.`,
     ``,
@@ -141,11 +143,11 @@ function sonarPrompt(chore: SonarChore): string[] {
     `- Do not add dependencies and do not touch lockfiles.`,
     `- Do not touch tests unless an issue is in a test file.`,
     `- Dependencies are already installed. Do not run npm install or npm ci.`,
-    ...FINISH_RULES,
+    ...finishRules(testCommand),
   ];
 }
 
-function dependencyPrompt(chore: DependencyChore, installCommand: string): string[] {
+function dependencyPrompt(chore: DependencyChore, installCommand: string, testCommand: string): string[] {
   return [
     `Upgrade the npm package ${chore.name} from ${chore.current} to ${chore.latest} (${chore.bump} bump) in this repository.`,
     ``,
@@ -157,12 +159,12 @@ function dependencyPrompt(chore: DependencyChore, installCommand: string): strin
     `House rules:`,
     `- Do not change, add or remove any other dependency.`,
     `- Do not create or touch lockfiles.`,
-    ...FINISH_RULES,
+    ...finishRules(testCommand),
   ];
 }
 
-export function buildFixPrompt(chore: Chore, installCommand: string, priorFailure?: string): string {
-  const parts = chore.kind === "dependency" ? dependencyPrompt(chore, installCommand) : sonarPrompt(chore);
+export function buildFixPrompt(chore: Chore, installCommand: string, testCommand: string, priorFailure?: string): string {
+  const parts = chore.kind === "dependency" ? dependencyPrompt(chore, installCommand, testCommand) : sonarPrompt(chore, testCommand);
   if (priorFailure !== undefined && priorFailure.trim() !== "") {
     parts.push(``, `A previous attempt failed. Fix the cause too:`, priorFailure.trim());
   }
@@ -198,6 +200,8 @@ export interface FixRequest {
   worktree: string;
   workDir: string;
   installCommand: string;
+  /** The exact test command the checker runs afterwards. */
+  testCommand: string;
   priorFailure?: string;
   resume: boolean;
 }
@@ -337,7 +341,7 @@ export function createTirionWorker(cfg: TirionConfig, runner: SubagentRunnerLike
   return {
     async fix(request) {
       await mkdir(request.workDir, { recursive: true });
-      await writeFile(join(request.workDir, "prompt.md"), buildFixPrompt(request.chore, request.installCommand, request.priorFailure));
+      await writeFile(join(request.workDir, "prompt.md"), buildFixPrompt(request.chore, request.installCommand, request.testCommand, request.priorFailure));
       return runModels(cfg, runner, request);
     },
   };

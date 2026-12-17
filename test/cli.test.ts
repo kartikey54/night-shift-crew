@@ -43,7 +43,7 @@ test("status prints the shift summary", async () => {
   const example = JSON.parse(await readFile(new URL("../nightshift.config.example.json", import.meta.url), "utf8"));
   await writeFile(join(dir, "c.json"), JSON.stringify(example));
   const state = JSON.parse(await readFile(new URL("./fixtures/ledger.json", import.meta.url), "utf8")) as ShiftState;
-  await saveShift(join(dir, ".nightshift"), state);
+  await saveShift(join(dir, "nightshift-state"), state);
   const r = runCli(["status", "--config", join(dir, "c.json")]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Shift shift-20261216-2300: finished/);

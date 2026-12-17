@@ -2,6 +2,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { AgentWorkflowCheckpoint, AgentWorkflowStreamEventHandler } from "@future-agi/omega-core";
 import { runTriage, type AgentCaller, type FileExists, type TriageDecision, type TriageResult } from "./agents.ts";
+import type { BaselineResult } from "./baseline.ts";
 import { choreWorkDir, createCheckpointSaver, stepPosition, type ChoreMachine, type ChoreOutcome } from "./chore-workflow.ts";
 import type { Config } from "./config.ts";
 import { Heartbeat, readLastHeartbeat } from "./heartbeat.ts";
@@ -61,9 +62,13 @@ export interface ShiftState {
   chaosKill?: ChaosRecord;
   rateLimitPauses?: RateLimitPause[];
   prepareStops?: PrepareStop[];
+  /** The base branch test run at shift start. Recorded once, so a restart does not run it again. */
+  baseline?: BaselineResult;
 }
 
 export interface ShiftCrew {
+  /** Installs and tests the base branch in a worktree under the state dir. Never throws. */
+  baseline: () => Promise<BaselineResult>;
   sonar: SonarClient;
   fileExists: FileExists;
   dependencies: () => Promise<DependencyChore[]>;
@@ -89,6 +94,10 @@ const IDLE_LOG_MS = 10 * MINUTE;
 const CHAOS_CHECK_MS = 5000;
 const RETRY_STATUSES = new Set(["gate_failed", "rejected_checks"]);
 const PREPARE_STOP = "prepare failed for 3 chores in a row with the same error";
+
+export function baselineStopReason(baseBranch: string): string {
+  return `${baseBranch} was red where the crew runs tests, so no chore was attempted`;
+}
 
 export function shiftPath(stateDir: string): string {
   return join(stateDir, "shift.json");
@@ -350,7 +359,7 @@ class Shift {
           const remaining = Date.parse(lastPause.at) + lastPause.waitMs - this.env.now().getTime();
           if (remaining > 0) await this.env.sleep(remaining, this.env.signal);
         }
-        await this.work();
+        if (await this.baselineGreen()) await this.work();
       } catch (error) {
         if (!this.env.signal.aborted) throw error;
       }
@@ -361,6 +370,29 @@ class Shift {
       this.heartbeat.stop();
       if (chaosTimer !== undefined) clearInterval(chaosTimer);
     }
+  }
+
+  /**
+   * Tests the base branch once per shift, before any chore. Shifts that already ran chores before the
+   * baseline existed are not checked. A red or timed out baseline ends the shift.
+   */
+  async baselineGreen(): Promise<boolean> {
+    const base = this.env.cfg.target.baseBranch;
+    if (this.state.baseline === undefined && this.state.outcomes.length === 0) {
+      await this.log.line("checker", `testing ${base} where the crew runs tests: ${this.env.cfg.target.test}`, { event: "baseline.started" });
+      this.heartbeat.setActivity("baseline", "test");
+      const baseline = await this.crew.baseline().finally(() => this.heartbeat.clearActivity());
+      this.state.baseline = baseline;
+      await this.save();
+      await this.log.line("checker", `baseline on ${base}: ${baseline.testSummary}`, { event: "baseline.finished", data: { status: baseline.status, testSummary: baseline.testSummary } });
+    }
+    const baseline = this.state.baseline;
+    if (baseline === undefined || baseline.status === "passed") return true;
+    this.state.stopReason = baselineStopReason(base);
+    await this.save();
+    const reason = baseline.reason ?? baseline.testSummary;
+    await this.log.line("system", `${this.state.stopReason}: ${reason}`, { event: "baseline.failed", data: { status: baseline.status, reason, testTail: baseline.testTail } });
+    return false;
   }
 
   /** The chaos test: once per shift, record the kill in shift.json first, then SIGKILL this process. */

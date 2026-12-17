@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createCrew, gatewayProviderFactory, runTriage } from "./agents.ts";
 import type { PauseForRateLimit } from "./rate-limit.ts";
+import { runBaseline } from "./baseline.ts";
 import { runChecks } from "./checks.ts";
 import { createChoreMachine, type ChoreDeps } from "./chore-workflow.ts";
 import { ConfigError, loadConfig, type Config } from "./config.ts";
@@ -78,6 +79,7 @@ function makeCrew(cfg: Config, log: RunLog, pause: PauseForRateLimit, signal: Ab
   const deps = { ...buildDeps(cfg, log), pause, signal };
   const crew = createCrew(cfg.models, gatewayProviderFactory(cfg.gateways), { log, pause, signal });
   return {
+    baseline: () => runBaseline({ git: deps.git, install: deps.install, cfg, now: deps.now }),
     sonar: deps.sonar,
     fileExists: deps.git.fileExists,
     dependencies: () => scoutDependencies(cfg.target.repoDir),

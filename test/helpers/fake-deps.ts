@@ -51,6 +51,8 @@ function bump(counts: Record<string, number>, key: string): void {
 function fakeGit(counts: Record<string, number>): Git {
   return {
     ensureWorktree: async (id, attempt) => (bump(counts, "worktree"), { path: `/wt/${id}-a${attempt}`, branch: `nightshift/${id}-a${attempt}` }),
+    addBaseWorktree: async (name) => (bump(counts, "baseWorktree"), `/wt/${name}`),
+    removeWorktree: async () => bump(counts, "removeWorktree"),
     diffNumstat: async () => [{ file: "lib/router/index.js", added: 2, removed: 2, status: "M" }],
     diffText: async () => "-var x = 1\n+const x = 1",
     commitAll: async () => (bump(counts, "commit"), "sha1"),

@@ -27,7 +27,10 @@ node src/cli.ts scan     # dry run: scout and triage, print the plan, change not
 ```
 
 Add `--config <path>` to use another config file. Each shift writes `runs/<shiftId>/night-shift.log`,
-`events.jsonl`, `MORNING-REPORT.md` and `MORNING-REPORT.html`. State lives in `.nightshift/`.
+`events.jsonl`, `MORNING-REPORT.md` and `MORNING-REPORT.html`. State lives in `nightshift-state/`.
+Chore worktrees live under the state dir, so its path must not contain a folder whose name starts
+with a dot: static file servers such as `send` refuse those paths and the target's tests fail there.
+The config loader rejects such a `stateDir`.
 
 ## Tests
 

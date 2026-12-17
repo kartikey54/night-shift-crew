@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { appendFile, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cleanGreeting, computeFacts, escapeHtml, goodMorningPrompt, renderHtml, renderMarkdown, writeReport } from "../src/report.ts";
-import type { ShiftState } from "../src/shift.ts";
+import { cleanGreeting, computeFacts, escapeHtml, fallbackGreeting, goodMorningPrompt, renderHtml, renderMarkdown, writeReport } from "../src/report.ts";
+import { newShift, type ShiftState } from "../src/shift.ts";
 import { memoryLog } from "./helpers/fake-deps.ts";
 
 async function ledger(): Promise<ShiftState> {
@@ -151,6 +151,25 @@ test("an earlier failed gate can leave a PR open after a later attempt changes t
   assert.deepEqual(f.needsYou.map((r) => r.pr).sort((a, b) => a.localeCompare(b)), ["#13", "#9"]);
   assert.ok(f.failures.some((r) => /attempt 1 failed the SonarQube quality gate/.test(r.text)));
   assert.ok(f.failures.some((r) => /quality gate timed out on .* attempt 2/.test(r.text)));
+});
+
+test("a red baseline makes the report say plainly that main was red and nothing was attempted", async () => {
+  const state = { ...newShift(new Date("2026-12-17T01:02:00Z"), 6.5), finished: true, finishedAt: "2026-12-17T01:24:00.000Z" };
+  state.baseline = { at: "2026-12-17T01:23:00.000Z", status: "timed_out", testSummary: "tests timed out: 1230 passing, 60 failing", reason: "tests timed out: 1230 passing, 60 failing", testTail: "" };
+  const facts = computeFacts(state, []);
+  const stop = "Main was red where the crew runs tests, so nothing was attempted: tests timed out: 1230 passing, 60 failing";
+  assert.equal(facts.baselineStop, stop);
+  const md = renderMarkdown(facts, fallbackGreeting(facts));
+  assert.ok(md.includes(`**${stop}**`));
+  assert.ok(md.includes(`Good morning. ${stop}.`));
+  assert.match(md, /- Tests on main at shift start: tests timed out: 1230 passing, 60 failing/);
+  assert.match(md, new RegExp(`## What went wrong\n\n- \\d\\d:\\d\\d ${stop}`));
+  assert.ok(goodMorningPrompt(facts).includes(`- Why no chore was attempted: ${stop}`));
+  assert.ok(renderHtml(facts, "hi").includes(`<h1>${stop}</h1>`));
+  state.baseline = { ...state.baseline, status: "passed", testSummary: "tests passed: 1290 passing" };
+  delete state.baseline.reason;
+  assert.equal(computeFacts(state, []).baselineStop, null);
+  assert.match(renderMarkdown(computeFacts(state, []), "hi"), /- Tests on main at shift start: tests passed: 1290 passing/);
 });
 
 test("unsafe PR links and token-shaped text are not emitted", async () => {
