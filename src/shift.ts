@@ -2,7 +2,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { AgentWorkflowCheckpoint, AgentWorkflowStreamEventHandler } from "@future-agi/omega-core";
 import { runTriage, type AgentCaller, type FileExists, type TriageDecision, type TriageResult } from "./agents.ts";
-import type { BaselineResult } from "./baseline.ts";
+import { baselineFinishedLine, type BaselineResult } from "./baseline.ts";
 import { choreWorkDir, createCheckpointSaver, stepPosition, type ChoreMachine, type ChoreOutcome } from "./chore-workflow.ts";
 import type { Config } from "./config.ts";
 import { Heartbeat, readLastHeartbeat } from "./heartbeat.ts";
@@ -384,7 +384,8 @@ class Shift {
       const baseline = await this.crew.baseline().finally(() => this.heartbeat.clearActivity());
       this.state.baseline = baseline;
       await this.save();
-      await this.log.line("checker", `baseline on ${base}: ${baseline.testSummary}`, { event: "baseline.finished", data: { status: baseline.status, testSummary: baseline.testSummary } });
+      const finished = baselineFinishedLine(base, baseline);
+      await this.log.line("checker", finished.message, { event: "baseline.finished", data: finished.data });
     }
     const baseline = this.state.baseline;
     if (baseline === undefined || baseline.status === "passed") return true;

@@ -177,7 +177,7 @@ export async function runTestCommand(command: string, cwd: string, run: ProcRunn
   return { passed, timedOut: tests.timedOut, summary: summarizeTests(tests), ...(counts === undefined ? {} : { counts }), failures: passed ? [] : failingTests(out), tail: tail(out) };
 }
 
-interface TestOutcome {
+export interface TestOutcome {
   tests: TestRun;
   rerun?: TestRerun;
 }
@@ -187,7 +187,7 @@ function rerunSummary(first: TestRun, rerun: TestRerun): string {
 }
 
 /** Runs the tests, and after a failure that is not a timeout runs them again up to `reruns` times. */
-async function runTestsWithReruns(command: string, cwd: string, reruns: number, run: ProcRunner): Promise<TestOutcome> {
+export async function runTestsWithReruns(command: string, cwd: string, reruns: number, run: ProcRunner): Promise<TestOutcome> {
   const first = await runTestCommand(command, cwd, run);
   if (first.passed || first.timedOut || reruns === 0) return { tests: first };
   let tests = first;
