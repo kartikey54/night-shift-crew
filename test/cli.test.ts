@@ -17,6 +17,7 @@ function runCli(args: string[]): { status: number | null; stdout: string; stderr
 
 test("parseArgs reads the command and --config", () => {
   assert.deepEqual(parseArgs(["start"]), { command: "start", configPath: "nightshift.config.json" });
+  assert.deepEqual(parseArgs(["run"]), { command: "run", configPath: "nightshift.config.json" });
   assert.deepEqual(parseArgs(["--config", "x.json", "status"]), { command: "status", configPath: "x.json" });
   assert.throws(() => parseArgs(["fly"]), UsageError);
   assert.throws(() => parseArgs([]), UsageError);

@@ -367,6 +367,12 @@ export async function resumeShift(env: ShiftEnv): Promise<number> {
   return shift.finish();
 }
 
+/** What a supervisor calls: resume the unfinished shift if there is one, otherwise start a new one. */
+export async function runShift(env: ShiftEnv): Promise<number> {
+  const existing = await loadShift(env.cfg.stateDir);
+  return existing !== undefined && !existing.finished ? resumeShift(env) : startShift(env);
+}
+
 export function installSignalHandlers(controller: AbortController, log: (text: string) => void): void {
   const stop = (signal: NodeJS.Signals) => {
     log(`received ${signal}, finishing the current write and stopping`);

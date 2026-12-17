@@ -18,6 +18,7 @@ upgrade pull request per outdated npm package (the dependency night watch). See 
 ## Commands
 
 ```
+node src/cli.ts run      # resume the unfinished shift, else start a new one (what a supervisor calls)
 node src/cli.ts start    # scout, triage, then work through the queue until the shift ends
 node src/cli.ts resume   # continue an interrupted shift from its checkpoints
 node src/cli.ts status   # print the current shift summary

@@ -15,6 +15,7 @@ import {
   nextWork,
   resumeShift,
   retryItem,
+  runShift,
   saveShift,
   shouldStop,
   startShift,
@@ -202,6 +203,22 @@ test("resume logs where it picked up and resumes the chore from its checkpoint",
   const after = await loadShift(h.cfg.stateDir);
   assert.deepEqual(after?.restarts.map((r) => [r.choreId, r.step]), [["sq-x", "fix"]]);
   assert.equal(after?.outcomes.length, 1);
+});
+
+test("run starts a shift when none is unfinished and resumes one that is", async () => {
+  const fresh = await harness(["merged"], ["lib/a.js"]);
+  assert.equal(await runShift(fresh.env), 0);
+  assert.ok(fresh.lines.some((l) => l.includes("started, ends at")));
+  const again = await harness(["merged"], ["lib/a.js"]);
+  const state = newShift(START, 6.5);
+  state.queue = [item("sq-x")];
+  state.known = ["sq-x"];
+  state.scans = [{ at: START.toISOString(), open: 1, added: 1, fallback: false }];
+  await saveShift(again.cfg.stateDir, state);
+  assert.equal(await runShift(again.env), 0);
+  assert.ok(again.lines.some((l) => l.includes("process restarted")));
+  assert.equal((await loadShift(again.cfg.stateDir))?.shiftId, state.shiftId);
+  assert.equal(await runShift(again.env), 0, "a finished shift is followed by a new one");
 });
 
 test("resume refuses when there is no unfinished shift", async () => {

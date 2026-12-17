@@ -10,11 +10,11 @@ import { createGitHub } from "./github.ts";
 import { ensureInstalled } from "./install.ts";
 import { createRunLog, formatLine, maskSecrets, type RunLog } from "./log.ts";
 import { writeReport } from "./report.ts";
-import { abortableSleep, installSignalHandlers, loadShift, resumeShift, runDirOf, scout, startShift, type ShiftCrew, type ShiftEnv, type ShiftState } from "./shift.ts";
+import { abortableSleep, installSignalHandlers, loadShift, resumeShift, runDirOf, runShift, scout, startShift, type ShiftCrew, type ShiftEnv, type ShiftState } from "./shift.ts";
 import { createSonarClient } from "./sonar.ts";
 import { createTirionWorker } from "./tirion.ts";
 
-export const COMMANDS = ["start", "resume", "status", "report", "scan"] as const;
+export const COMMANDS = ["run", "start", "resume", "status", "report", "scan"] as const;
 export type Command = (typeof COMMANDS)[number];
 
 export interface CliArgs {
@@ -24,7 +24,7 @@ export interface CliArgs {
 
 export class UsageError extends Error {}
 
-export const USAGE = "usage: node src/cli.ts <start|resume|status|report|scan> [--config nightshift.config.json]";
+export const USAGE = "usage: node src/cli.ts <run|start|resume|status|report|scan> [--config nightshift.config.json]";
 
 export function parseArgs(argv: readonly string[]): CliArgs {
   let configPath = "nightshift.config.json";
@@ -131,6 +131,8 @@ async function reportOnly(cfg: Config): Promise<number> {
 
 async function dispatch(args: CliArgs, cfg: Config): Promise<number> {
   switch (args.command) {
+    case "run":
+      return runShift(shiftEnv(cfg));
     case "start":
       return startShift(shiftEnv(cfg));
     case "resume":

@@ -29,7 +29,7 @@ open pull request for a human, never merged.
 
 ```
 src/
-  cli.ts            entry: `node src/cli.ts <start|resume|status|report|scan>`
+  cli.ts            entry: `node src/cli.ts <run|start|resume|status|report|scan>`
   config.ts         load + validate nightshift.config.json (see below)
   log.ts            run log: one human line + one JSONL event per call
   store.ts          atomic JSON read/write (write tmp, rename), file locks not needed
