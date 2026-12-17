@@ -1,0 +1,32 @@
+^D[33m$ node src/cli.ts run --config plug.config.json[39m
+2026-12-17 17:13:35  system     shift shift-20261217-1713 started, ends at 2026-12-17T22:49:35.111Z
+2026-12-17 17:13:35  system     Tirion permission mode: auto-approve-ask
+2026-12-17 17:13:35  checker    testing main where the crew runs tests: npm test --silent -- --exit
+2026-12-17 17:13:47  checker    baseline on main: tests passed: 1290 passing
+2026-12-17 17:14:48  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 41 new, 27 queued
+2026-12-17 17:14:49  system     sq-s1848-test-view: error (prepare: git worktree add /Users/zach/income-2027/hackathons/night-shift/plug-state/worktrees/sq-s1848-test-view-a1 nightshift/sq-s1848-test-view-a1 failed: Preparing worktree (checking out 'nightshift/sq-s1848-test-view-a1')
+fatal: 'nightshift/sq-s1848-test-view-a1' is already used by worktree at '/Users/zach/income-2027/hackathons/night-shift/nightshift-state/worktrees/sq-s1848-test-view-a1')
+2026-12-17 17:14:59  system     sq-s5332-test-res-redirect-4: attempt 1 started on nightshift/sq-s5332-test-res-redirect-4-a1
+2026-12-17 17:15:01  system     sq-s5332-test-res-redirect-4: install finished
+2026-12-17 17:15:20  fixer      sq-s5332-test-res-redirect-4: Tirion succeeded in 18s, 3 tool calls, $0.14
+2026-12-17 17:15:23  checker    sq-s5332-test-res-redirect-4: checks passed: tests passed: 1290 passing
+2026-12-17 17:15:29  gatekeeper sq-s5332-test-res-redirect-4: pull request #28 https://github.com/kartikey54/nightshift-express/pull/28
+[33m$ kill -9 18454    # pull the plug in the middle of the job[39m
+
+[33m$ node src/cli.ts status --config plug.config.json[39m
+Shift shift-20261217-1713: unfinished
+Started 2026-12-17T22:13:35.111Z, ends 2026-12-17T22:49:35.111Z
+Queue: 26 waiting
+Outcomes: error 1
+Restarts: 0
+
+[33m$ node src/cli.ts run --config plug.config.json    # start it again[39m
+2026-12-17 17:15:41  system     process restarted after 6s down, picked up again at chore sq-s5332-test-res-redirect-4 (step gate, 6 of 9); finished steps are not repeated
+2026-12-17 17:16:11  sonarqube  sq-s5332-test-res-redirect-4: quality gate on #28 is OK
+2026-12-17 17:16:15  reviewer   sq-s5332-test-res-redirect-4: approved (low risk): Changes the test's redirect target and its matching Location assertion from http://google.com to https://google.com in the same way, which clears S5332 at line 207 without changing what the test checks.
+2026-12-17 17:16:21  merger     sq-s5332-test-res-redirect-4: merged #28
+2026-12-17 17:16:21  system     sq-s5332-test-res-redirect-4: merged (checks passed, gate OK, reviewer approved, low risk)
+[33m$ kill -TERM (crew)    # demo over, stop the shift cleanly[39m
+received SIGTERM, finishing the current write and stopping
+2026-12-17 17:16:27  system     stopping on signal, state saved; run resume to continue
+done
