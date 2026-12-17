@@ -1,5 +1,6 @@
 import type { SonarChore } from "./chores.ts";
 import type { SonarConfig } from "./config.ts";
+import { trimChar } from "./text.ts";
 
 export interface SonarIssue {
   key: string;
@@ -91,10 +92,7 @@ export function isScoutable(issue: SonarIssue): boolean {
 }
 
 export function slug(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return trimChar(text.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "-");
 }
 
 export function choreId(rule: string, file: string): string {

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Bump, DependencyChore, DependencySection } from "./chores.ts";
 import { isRecord } from "./json.ts";
 import { runProcess, type ProcRunner } from "./proc.ts";
+import { trimChar } from "./text.ts";
 
 export interface PackageJson {
   dependencies?: Record<string, string>;
@@ -40,7 +41,7 @@ export function bumpOf(current: string, latest: string): Bump {
 }
 
 export function dependencyChoreId(name: string, latest: string): string {
-  const safeName = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const safeName = trimChar(name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "-");
   return `dep-${safeName}-${latest.replace(/[^0-9A-Za-z.-]/g, "-")}`;
 }
 

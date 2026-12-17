@@ -52,6 +52,6 @@ export function runShell(run: ProcRunner, commandLine: string, options: ProcOpti
 }
 
 export function tail(text: string, lines = 60): string {
-  const all = text.replace(/\s+$/, "").split("\n");
+  const all = text.trimEnd().split("\n");
   return all.slice(-lines).join("\n");
 }

@@ -26,4 +26,6 @@ test("runShell runs a command line", async () => {
 
 test("tail keeps the last lines", () => {
   assert.equal(tail("1\n2\n3\n4\n", 2), "3\n4");
+  assert.equal(tail("1\n2 \t\r\n\n", 2), "1\n2");
+  assert.equal(tail("   "), "");
 });

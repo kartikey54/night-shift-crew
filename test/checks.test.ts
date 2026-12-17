@@ -61,6 +61,21 @@ test("summarizeTests reads mocha and node:test counts", () => {
   assert.equal(summarizeTests({ code: 1, stdout: "", stderr: "", timedOut: true }), "tests timed out");
 });
 
+test("summarizeTests reads jest counts and skips words without a number in front", () => {
+  const jest = "Tests: passing soon\nTests:       2 failed, 1 skipped, 40 passed, 43 total\n";
+  assert.equal(summarizeTests({ code: 1, stdout: jest, stderr: "", timedOut: false }), "tests failed (exit 1): 40 passing, 2 failing");
+  assert.equal(summarizeTests({ code: 0, stdout: "Tests:7 passed", stderr: "x passed\n", timedOut: false }), "tests passed: 7 passing");
+  assert.equal(summarizeTests({ code: 0, stdout: "Tests: none\n5 passed", stderr: "", timedOut: false }), "tests passed");
+  assert.equal(summarizeTests({ code: 0, stdout: "all passing, 12 passing", stderr: "3 failing", timedOut: false }), "tests passed: 12 passing, 3 failing");
+});
+
+test("summarizeTests stays fast on long digit runs and long Tests: lines", () => {
+  const stdout = `${"1".repeat(50_000)}x\nTests:${" 1".repeat(50_000)}`;
+  const started = Date.now();
+  assert.equal(summarizeTests({ code: 0, stdout, stderr: "", timedOut: false }), "tests passed");
+  assert.ok(Date.now() - started < 1000);
+});
+
 test("runChecks skips commands when the guard fails", async () => {
   const { run, calls } = fakeProc();
   const result = await runChecks({ worktree: "/wt", rows: [], chore: sampleChore(), cfg: sampleConfig(), run });
