@@ -4,6 +4,7 @@ import { createCrew, runTriage } from "./agents.ts";
 import { runChecks } from "./checks.ts";
 import { createChoreMachine, type ChoreDeps } from "./chore-workflow.ts";
 import { ConfigError, loadConfig, type Config } from "./config.ts";
+import { scoutDependencies } from "./deps.ts";
 import { createGit } from "./git.ts";
 import { createGitHub } from "./github.ts";
 import { ensureInstalled } from "./install.ts";
@@ -74,6 +75,7 @@ function makeCrew(cfg: Config, log: RunLog): ShiftCrew {
   return {
     sonar: deps.sonar,
     fileExists: deps.git.fileExists,
+    dependencies: () => scoutDependencies(cfg.target.repoDir),
     triage: crew.call,
     machine: createChoreMachine({ deps, providers: crew.providers, reviewer: crew.reviewer }),
     writeReport: (state, runDir) => writeReport({ runDir, state, log, call: crew.call }),
@@ -111,8 +113,9 @@ async function scanOnly(cfg: Config): Promise<number> {
   const log = consoleLog();
   const deps = buildDeps(cfg, log);
   const found = await scout(deps.sonar, cfg);
-  const triage = await runTriage(createCrew(cfg.models).call, found.chores, deps.git.fileExists, log);
-  await log.line("scout", `${found.open} open issues in ${found.chores.length} chores`);
+  const upgrades = await scoutDependencies(cfg.target.repoDir);
+  const triage = await runTriage(createCrew(cfg.models).call, [...found.chores, ...upgrades], deps.git.fileExists, log);
+  await log.line("scout", `${found.open} open issues in ${found.chores.length} Sonar chores, ${upgrades.length} outdated packages`);
   for (const d of triage.decisions) await log.line("triage", `${d.id}: ${d.decision} (${d.risk}) ${d.reason}`);
   await log.line("triage", `order: ${triage.order.join(", ") || "(empty)"}`);
   return 0;

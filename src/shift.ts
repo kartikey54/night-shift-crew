@@ -4,7 +4,8 @@ import { runTriage, type AgentCaller, type FileExists, type TriageDecision, type
 import { choreWorkDir, createCheckpointSaver, stepPosition, type ChoreMachine, type ChoreOutcome } from "./chore-workflow.ts";
 import type { Config } from "./config.ts";
 import type { RunLog } from "./log.ts";
-import { groupIntoChores, isScoutable, type Chore, type GateStatus, type SonarClient } from "./sonar.ts";
+import type { Chore, DependencyChore, SonarChore } from "./chores.ts";
+import { groupIntoChores, isScoutable, type GateStatus, type SonarClient } from "./sonar.ts";
 import { readJson, writeJsonAtomic } from "./store.ts";
 
 export interface QueueItem {
@@ -48,6 +49,7 @@ export interface ShiftState {
 export interface ShiftCrew {
   sonar: SonarClient;
   fileExists: FileExists;
+  dependencies: () => Promise<DependencyChore[]>;
   triage: AgentCaller;
   machine: ChoreMachine;
   writeReport(state: ShiftState, runDir: string): Promise<void>;
@@ -156,7 +158,7 @@ export function shouldStop(state: ShiftState, now: Date, maxChores: number): str
 }
 
 export interface ScoutResult {
-  chores: Chore[];
+  chores: SonarChore[];
   open: number;
 }
 
@@ -199,9 +201,20 @@ class Shift {
     return readJson<AgentWorkflowCheckpoint>(join(this.workDir(item), "checkpoint.json"));
   }
 
+  async outdated(): Promise<DependencyChore[]> {
+    try {
+      return await this.crew.dependencies();
+    } catch (error) {
+      await this.log.line("scout", `npm outdated failed, no dependency chores this scan: ${(error as Error).message}`, { event: "scan.outdated_failed" });
+      return [];
+    }
+  }
+
   async scan(): Promise<void> {
     const found = await scout(this.crew.sonar, this.env.cfg);
-    const fresh = found.chores.filter((c) => !this.state.known.includes(c.id));
+    const upgrades = await this.outdated();
+    const all: Chore[] = [...found.chores, ...upgrades];
+    const fresh = all.filter((c) => !this.state.known.includes(c.id));
     const triage = await runTriage(this.crew.triage, fresh, this.crew.fileExists, this.log);
     const before = this.state.queue.length;
     mergeScan(this.state, fresh, triage);
@@ -210,7 +223,8 @@ class Shift {
     this.lastScanAt = at.getTime();
     this.state.scans.push({ at: at.toISOString(), open: found.open, added, fallback: triage.fallback });
     await this.save();
-    await this.log.line("scout", `${found.open} open issues, ${found.chores.length} chores, ${fresh.length} new, ${added} queued`, { event: "scan.finished", data: { open: found.open, added } });
+    const counts = `${found.open} open issues in ${found.chores.length} Sonar chores, ${upgrades.length} outdated packages`;
+    await this.log.line("scout", `${counts}, ${fresh.length} new, ${added} queued`, { event: "scan.finished", data: { open: found.open, outdated: upgrades.length, added } });
   }
 
   rescanDue(): boolean {

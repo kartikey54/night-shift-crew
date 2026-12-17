@@ -2,10 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { choreWorkDir, commitMessage, createCheckpointSaver, createChoreMachine, mergeDecision, stepPosition, type ChoreInput, type MergeFacts } from "../src/chore-workflow.ts";
+import { choreTitle } from "../src/chores.ts";
+import { choreWorkDir, createCheckpointSaver, createChoreMachine, mergeDecision, stepPosition, type ChoreInput, type MergeFacts } from "../src/chore-workflow.ts";
 import type { ReviewVerdict } from "../src/agents.ts";
 import { fakeWorld, reviewerModel, reviewerSetup, type FakeOptions } from "./helpers/fake-deps.ts";
-import { sampleChore, sampleIssue } from "./helpers/fixtures.ts";
+import { sampleChore, sampleDependency, sampleIssue } from "./helpers/fixtures.ts";
 
 const APPROVE = '{"approve":true,"risk":"low","summary":"clean fix","concerns":[]}';
 const approved: ReviewVerdict = { approve: true, risk: "low", summary: "ok", concerns: [] };
@@ -43,8 +44,20 @@ test("mergeDecision table", () => {
   }
 });
 
-test("commitMessage names the rule, file and issue count", () => {
-  assert.equal(commitMessage(sampleChore()), "nightshift: fix javascript:S3504 in lib/router/index.js (2 issues)");
+test("choreTitle names the rule, file and issue count, or the upgrade", () => {
+  assert.equal(choreTitle(sampleChore()), "nightshift: fix javascript:S3504 in lib/router/index.js (2 issues)");
+  assert.equal(choreTitle(sampleDependency()), "nightshift: upgrade debug 2.6.9 -> 4.4.1");
+});
+
+test("a dependency chore runs the same workflow and records its kind and what", async () => {
+  const { world, machine } = setup();
+  const chore = sampleDependency();
+  const outcome = await machine.run({ choreId: chore.id, attempt: 1, chore, triageRisk: "low" });
+  assert.equal(outcome?.status, "merged");
+  assert.equal(outcome?.kind, "dependency");
+  assert.equal(outcome?.what, "upgrade debug 2.6.9 -> 4.4.1");
+  assert.equal(outcome?.rule, undefined);
+  assert.ok(world.lines.some((l) => l.startsWith("system: dep-debug-4.4.1: attempt 1 started on nightshift/dep-debug-4.4.1-a1")));
 });
 
 test("happy path merges, pulls the base and saves a checkpoint after each superstep", async () => {

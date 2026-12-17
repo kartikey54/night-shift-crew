@@ -1,3 +1,4 @@
+import type { SonarChore } from "./chores.ts";
 import type { SonarConfig } from "./config.ts";
 
 export interface SonarIssue {
@@ -12,17 +13,6 @@ export interface SonarIssue {
   effort?: string;
   tags: string[];
   creationDate?: string;
-}
-
-export interface Chore {
-  id: string;
-  rule: string;
-  ruleName: string;
-  file: string;
-  issues: SonarIssue[];
-  severity: string;
-  types: string[];
-  oldest: string;
 }
 
 export type GateStatus = "OK" | "ERROR" | "WARN" | "NONE" | "PENDING";
@@ -124,10 +114,11 @@ function byPosition(a: SonarIssue, b: SonarIssue): number {
   return (a.line ?? 0) - (b.line ?? 0) || a.key.localeCompare(b.key);
 }
 
-function makeChore(id: string, issues: SonarIssue[], ruleNames: ReadonlyMap<string, string>): Chore {
+function makeChore(id: string, issues: SonarIssue[], ruleNames: ReadonlyMap<string, string>): SonarChore {
   const first = issues[0] as SonarIssue;
   const dates = issues.map((i) => i.creationDate ?? "").filter((d) => d !== "").sort();
   return {
+    kind: "sonar",
     id,
     rule: first.rule,
     ruleName: ruleNames.get(first.rule) ?? first.rule,
@@ -139,13 +130,13 @@ function makeChore(id: string, issues: SonarIssue[], ruleNames: ReadonlyMap<stri
   };
 }
 
-export function groupIntoChores(issues: SonarIssue[], ruleNames: ReadonlyMap<string, string>, perChore: number): Chore[] {
+export function groupIntoChores(issues: SonarIssue[], ruleNames: ReadonlyMap<string, string>, perChore: number): SonarChore[] {
   const groups = new Map<string, SonarIssue[]>();
   for (const issue of issues.filter(isScoutable)) {
     const key = choreId(issue.rule, issue.file);
     groups.set(key, [...(groups.get(key) ?? []), issue]);
   }
-  const chores: Chore[] = [];
+  const chores: SonarChore[] = [];
   for (const key of [...groups.keys()].sort()) {
     const sorted = (groups.get(key) ?? []).sort(byPosition);
     for (let start = 0; start < sorted.length; start += perChore) {

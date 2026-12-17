@@ -4,7 +4,7 @@
   "endsAt": "2026-12-17T05:30:00.000Z",
   "finishedAt": "2026-12-17T05:30:00.000Z",
   "queue": [],
-  "known": ["sq-s3504-lib-router-index", "sq-s1481-lib-response", "sq-s1128-lib-utils"],
+  "known": ["sq-s3504-lib-router-index", "sq-s1481-lib-response", "sq-s1128-lib-utils", "dep-debug-4.4.1"],
   "skipped": [],
   "scans": [
     { "at": "2026-12-16T23:00:10.000Z", "open": 42, "added": 3, "fallback": false },
@@ -17,7 +17,8 @@
   "issuesAfter": 36,
   "outcomes": [
     {
-      "choreId": "sq-s3504-lib-router-index", "attempt": 1, "rule": "javascript:S3504", "file": "lib/router/index.js", "issues": 4,
+      "choreId": "sq-s3504-lib-router-index", "attempt": 1, "kind": "sonar", "what": "fix javascript:S3504 in lib/router/index.js (4 issues)",
+      "rule": "javascript:S3504", "file": "lib/router/index.js", "issues": 4,
       "status": "merged", "why": "checks passed, gate OK, reviewer approved, low risk",
       "pr": { "number": 12, "url": "https://github.com/kartikey54/nightshift-express/pull/12" },
       "gate": "OK",
@@ -42,6 +43,16 @@
       "review": { "approve": true, "risk": "medium", "summary": "ok but touches send()", "concerns": [] },
       "tirion": { "status": "timed_out", "exitCode": 1, "durationMs": 1500000, "streamPath": "x", "finalText": "", "toolCalls": 5, "inputTokens": 30000, "outputTokens": 500, "costUsd": 0.3, "evidence": [] },
       "startedAt": "2026-12-17T01:10:00.000Z", "finishedAt": "2026-12-17T01:50:00.000Z"
+    },
+    {
+      "choreId": "dep-debug-4.4.1", "attempt": 1, "kind": "dependency", "what": "upgrade debug 2.6.9 -> 4.4.1",
+      "status": "merged", "why": "checks passed, gate OK, reviewer approved, low risk",
+      "pr": { "number": 14, "url": "https://github.com/kartikey54/nightshift-express/pull/14" },
+      "gate": "OK",
+      "checks": { "passed": true, "reasons": [], "testSummary": "tests passed: 1200 passing", "lintSummary": "lint skipped: no lintable files", "files": ["package.json"], "added": 1, "removed": 1, "testTail": "", "lintTail": "" },
+      "review": { "approve": true, "risk": "low", "summary": "Only the debug range changed", "concerns": [] },
+      "tirion": { "status": "succeeded", "exitCode": 0, "durationMs": 90000, "streamPath": "x", "finalText": "", "toolCalls": 4, "inputTokens": 10000, "outputTokens": 100, "costUsd": 0.09, "evidence": [] },
+      "startedAt": "2026-12-17T02:00:00.000Z", "finishedAt": "2026-12-17T02:30:00.000Z"
     }
   ]
 }

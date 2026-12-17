@@ -11,12 +11,13 @@ import {
   riskAtMost,
   runTriage,
   skipAwareProvider,
+  triagePrompt,
   trimDiff,
   type AgentCaller,
 } from "../src/agents.ts";
 import { extractJson } from "../src/json.ts";
 import type { RunLog } from "../src/log.ts";
-import { sampleChore, sampleIssue } from "./helpers/fixtures.ts";
+import { sampleChore, sampleDependency, sampleIssue } from "./helpers/fixtures.ts";
 import type { CheckResult } from "../src/checks.ts";
 
 function memoryLog(): RunLog & { lines: string[] } {
@@ -55,6 +56,33 @@ test("guardTriage forces high risk, drops unknown ids and missing files, and fil
     ["c", "fix", "high"],
   ]);
   assert.deepEqual(result.order, ["c", "a", "b"]);
+});
+
+test("guardTriage: a major runtime upgrade is at least medium, a dev upgrade keeps its risk, a package at latest is dropped", () => {
+  const runtime = sampleDependency();
+  const dev = sampleDependency({ id: "dep-mocha-11.0.0", name: "mocha", section: "devDependencies" });
+  const minor = sampleDependency({ id: "dep-qs-6.14.0", name: "qs", bump: "minor", current: "6.13.0", latest: "6.14.0" });
+  const atLatest = sampleDependency({ id: "dep-ms-2.1.3", name: "ms", current: "2.1.3", latest: "2.1.3" });
+  const ids = [runtime, dev, minor, atLatest].map((c) => c.id);
+  const raw = { decisions: ids.map((id) => ({ id, decision: "fix", risk: "low", reason: "" })), order: ids };
+  const result = guardTriage(raw, [runtime, dev, minor, atLatest], exists);
+  assert.deepEqual(result?.decisions.map((d) => [d.id, d.risk]), [
+    ["dep-debug-4.4.1", "medium"],
+    ["dep-mocha-11.0.0", "low"],
+    ["dep-qs-6.14.0", "low"],
+  ]);
+  assert.deepEqual(guardTriage({ decisions: [{ id: runtime.id, decision: "fix", risk: "high" }] }, [runtime], exists)?.decisions[0]?.risk, "high");
+  assert.deepEqual(fallbackTriage([runtime, a, atLatest], exists).decisions.map((d) => [d.id, d.risk]), [
+    ["a", "medium"],
+    ["dep-debug-4.4.1", "medium"],
+  ]);
+});
+
+test("triagePrompt lists both kinds in one list", () => {
+  const prompt = triagePrompt([a, sampleDependency()]);
+  assert.match(prompt, /"kind": "sonar"/);
+  assert.match(prompt, /"kind": "dependency",\s+"package": "debug"/);
+  assert.match(prompt, /"bump": "major"/);
 });
 
 test("guardTriage skips chores the model left out and rejects replies without decisions", () => {

@@ -9,15 +9,14 @@ export interface NeedsYouRow {
   pr: string;
   url: string;
   choreId: string;
+  what: string;
   why: string;
 }
 
 export interface MergedRow {
   pr: string;
   url: string;
-  rule: string;
-  file: string;
-  issues: number;
+  what: string;
   lines: string;
   tests: string;
   gate: string;
@@ -51,6 +50,8 @@ export interface ReportFacts {
   timeline: string[];
 }
 
+const TABLE_HEAD = ["PR", "What", "Lines", "Tests", "Gate", "Reviewer note"];
+
 const REJECTED: ReadonlySet<ChoreStatus> = new Set(["rejected_checks", "gate_failed", "review_rejected"]);
 
 const STATUS_WORDS: Record<ChoreStatus, string> = {
@@ -77,13 +78,16 @@ function sum(outcomes: readonly ChoreOutcome[], pick: (o: ChoreOutcome) => numbe
   return outcomes.reduce((total, o) => total + pick(o), 0);
 }
 
+/** What the chore did; ledgers written before chore kinds existed have no `what`. */
+export function whatOf(o: ChoreOutcome): string {
+  return o.what || `fix ${o.rule ?? "?"} in ${o.file ?? "?"}`;
+}
+
 function mergedRow(o: ChoreOutcome): MergedRow {
   return {
     pr: o.pr ? `#${o.pr.number}` : "-",
     url: o.pr?.url ?? "",
-    rule: o.rule,
-    file: o.file,
-    issues: o.issues,
+    what: whatOf(o),
     lines: o.checks ? `+${o.checks.added} -${o.checks.removed}` : "-",
     tests: o.checks?.testSummary ?? "-",
     gate: o.gate ?? "-",
@@ -122,7 +126,7 @@ export function computeFacts(state: ShiftState, timeline: readonly string[]): Re
     inputTokens: sum(state.outcomes, (o) => o.tirion?.inputTokens ?? 0),
     outputTokens: sum(state.outcomes, (o) => o.tirion?.outputTokens ?? 0),
     restarts: state.restarts.length,
-    needsYou: waiting.map((o) => ({ pr: `#${o.pr?.number}`, url: o.pr?.url ?? "", choreId: o.choreId, why: o.why })),
+    needsYou: waiting.map((o) => ({ pr: `#${o.pr?.number}`, url: o.pr?.url ?? "", choreId: o.choreId, what: whatOf(o), why: o.why })),
     mergedRows: latest.filter((o) => o.status === "merged").map(mergedRow),
     failures: failureRows(state),
     timeline: [...timeline],
@@ -172,7 +176,7 @@ function orNone(lines: string[]): string[] {
 }
 
 export function renderMarkdown(f: ReportFacts, greeting: string): string {
-  const merged = f.mergedRows.map((r) => `| ${mdLink(r.pr, r.url)} | ${mdCell(r.rule)} | ${mdCell(r.file)} | ${r.issues} | ${r.lines} | ${mdCell(r.tests)} | ${r.gate} | ${mdCell(r.reviewer)} |`);
+  const merged = f.mergedRows.map((r) => `| ${mdLink(r.pr, r.url)} | ${mdCell(r.what)} | ${r.lines} | ${mdCell(r.tests)} | ${r.gate} | ${mdCell(r.reviewer)} |`);
   return [
     `# Morning report: ${f.shiftId}`,
     ``,
@@ -184,11 +188,11 @@ export function renderMarkdown(f: ReportFacts, greeting: string): string {
     ``,
     `## Needs you`,
     ``,
-    ...orNone(f.needsYou.map((n) => `- ${mdLink(n.pr, n.url)} ${n.choreId}: ${n.why}`)),
+    ...orNone(f.needsYou.map((n) => `- ${mdLink(n.pr, n.url)} ${n.what} (${n.choreId}): ${n.why}`)),
     ``,
     `## Merged while you slept`,
     ``,
-    ...(merged.length === 0 ? ["Nothing."] : ["| PR | Rule | File | Issues fixed | Lines | Tests | Gate | Reviewer note |", "|---|---|---|---|---|---|---|---|", ...merged]),
+    ...(merged.length === 0 ? ["Nothing."] : [`| ${TABLE_HEAD.join(" | ")} |`, `|${"---|".repeat(TABLE_HEAD.length)}`, ...merged]),
     ``,
     `## What went wrong`,
     ``,
@@ -225,8 +229,8 @@ const STYLE = [
 
 export function renderHtml(f: ReportFacts, greeting: string): string {
   const numbers = numberLines(f).map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("");
-  const rows = f.mergedRows.map((r) => `<tr><td>${htmlLink(r.pr, r.url)}</td>${[r.rule, r.file, String(r.issues), r.lines, r.tests, r.gate, r.reviewer].map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`);
-  const head = ["PR", "Rule", "File", "Issues fixed", "Lines", "Tests", "Gate", "Reviewer note"].map((h) => `<th>${h}</th>`).join("");
+  const rows = f.mergedRows.map((r) => `<tr><td>${htmlLink(r.pr, r.url)}</td>${[r.what, r.lines, r.tests, r.gate, r.reviewer].map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`);
+  const head = TABLE_HEAD.map((h) => `<th>${h}</th>`).join("");
   const table = rows.length === 0 ? "<p>Nothing.</p>" : `<div class="scroll"><table><tr>${head}</tr>${rows.join("")}</table></div>`;
   return [
     "<!doctype html>",
@@ -235,7 +239,7 @@ export function renderHtml(f: ReportFacts, greeting: string): string {
     `<h1>Morning report: ${escapeHtml(f.shiftId)}</h1>`,
     `<p>${escapeHtml(greeting)}</p>`,
     `<h2>The numbers</h2><dl>${numbers}</dl>`,
-    `<h2>Needs you</h2>${htmlList(f.needsYou.map((n) => `${htmlLink(n.pr, n.url)} ${escapeHtml(n.choreId)}: ${escapeHtml(n.why)}`))}`,
+    `<h2>Needs you</h2>${htmlList(f.needsYou.map((n) => `${htmlLink(n.pr, n.url)} ${escapeHtml(n.what)} (${escapeHtml(n.choreId)}): ${escapeHtml(n.why)}`))}`,
     `<h2>Merged while you slept</h2>${table}`,
     `<h2>What went wrong</h2>${htmlList(f.failures.map((x) => `${escapeHtml(x.at)} ${escapeHtml(x.text)}`))}`,
     `<h2>Timeline</h2><pre>${escapeHtml(f.timeline.join("\n"))}</pre>`,

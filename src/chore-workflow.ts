@@ -26,7 +26,8 @@ import type { Git } from "./git.ts";
 import type { GitHub } from "./github.ts";
 import type { InstallResult } from "./install.ts";
 import { formatDuration, type RunLog } from "./log.ts";
-import { waitForGate, type Chore, type GateStatus, type SonarClient, type SonarIssue, type WaitOptions } from "./sonar.ts";
+import { choreTitle, choreWhat, plural, type Chore, type ChoreKind } from "./chores.ts";
+import { waitForGate, type GateStatus, type SonarClient, type SonarIssue, type WaitOptions } from "./sonar.ts";
 import { appendJsonLine, writeJsonAtomic } from "./store.ts";
 import type { TirionResult, TirionWorker } from "./tirion.ts";
 
@@ -49,9 +50,11 @@ export interface PrRef {
 export interface ChoreOutcome {
   choreId: string;
   attempt: number;
-  rule: string;
-  file: string;
-  issues: number;
+  kind: ChoreKind;
+  what: string;
+  rule?: string;
+  file?: string;
+  issues?: number;
   status: ChoreStatus;
   why: string;
   pr?: PrRef;
@@ -128,19 +131,17 @@ export function choreWorkDir(stateDir: string, choreId: string, attempt: number)
   return join(stateDir, "chores", choreId, `a${attempt}`);
 }
 
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
-}
-
-export function commitMessage(chore: Chore): string {
-  return `nightshift: fix ${chore.rule} in ${chore.file} (${plural(chore.issues.length, "issue")})`;
+function prIntro(chore: Chore): string {
+  if (chore.kind === "dependency") {
+    return `Night Shift upgraded \`${chore.name}\` (${chore.section}) from ${chore.current} to ${chore.latest}, a ${chore.bump} bump.`;
+  }
+  const issues = chore.issues.map((i) => `- \`${i.file}:${i.line ?? "?"}\` ${i.message} (${i.key})`).join("\n");
+  return `Night Shift fixed ${plural(chore.issues.length, "SonarQube issue")} for rule \`${chore.rule}\` (${chore.ruleName}).\n\n### Issues\n${issues}`;
 }
 
 export function prBody(chore: Chore, check: CheckResult): string {
-  const issues = chore.issues.map((i) => `- \`${i.file}:${i.line ?? "?"}\` ${i.message} (${i.key})`).join("\n");
   return [
-    `Night Shift fixed ${plural(chore.issues.length, "SonarQube issue")} for rule \`${chore.rule}\` (${chore.ruleName}).`,
-    `### Issues\n${issues}`,
+    prIntro(chore),
     `### Checks\n- ${check.testSummary}\n- ${check.lintSummary}\n- ${check.files.length} file(s), +${check.added} -${check.removed}`,
     `The change was made by Tirion and checked by the Night Shift crew.`,
   ].join("\n\n");
@@ -201,7 +202,7 @@ function prepareStep(deps: ChoreDeps): ToolDefinition {
 function fixStep(deps: ChoreDeps): ToolDefinition {
   return step<"input" | "prepare">("fix", "Run Tirion on the chore", async ({ input, prepare }) => {
     const resume = existsSync(join(prepare.workDir, "tirion.jsonl"));
-    const request = { chore: input.chore, attempt: input.attempt, worktree: prepare.worktree, workDir: prepare.workDir, resume };
+    const request = { chore: input.chore, attempt: input.attempt, worktree: prepare.worktree, workDir: prepare.workDir, installCommand: deps.cfg.target.install, resume };
     const result = await deps.tirion.fix(input.priorFailure === undefined ? request : { ...request, priorFailure: input.priorFailure });
     const message = `${input.choreId}: Tirion ${result.status} in ${formatDuration(result.durationMs)}, ${plural(result.toolCalls, "tool call")}, $${result.costUsd.toFixed(2)}`;
     await deps.log.line("fixer", message, { event: "tirion.finished", chore: input.choreId, data: { status: result.status, sessionId: result.sessionId, resume } });
@@ -218,7 +219,8 @@ function checkStep(deps: ChoreDeps): ToolDefinition {
     let result: CheckResult;
     if (fix.status === "succeeded") {
       const rows = await deps.git.diffNumstat(prepare.worktree);
-      result = await deps.checks({ worktree: prepare.worktree, rows, choreFiles: [input.chore.file], cfg: deps.cfg });
+      const reinstall = () => deps.install(prepare.worktree, prepare.workDir);
+      result = await deps.checks({ worktree: prepare.worktree, rows, chore: input.chore, cfg: deps.cfg, reinstall });
     } else {
       result = failedCheck(`Tirion ${fix.status} (exit ${fix.exitCode})`);
     }
@@ -231,9 +233,9 @@ function checkStep(deps: ChoreDeps): ToolDefinition {
 function publishStep(deps: ChoreDeps): ToolDefinition {
   return step<"input" | "prepare" | "check">("publish", "Commit, push and open the pull request", async ({ input, prepare, check }) => {
     if (!check.passed) return { skipped: true, reason: "checks failed" } satisfies Skipped;
-    const sha = await deps.git.commitAll(prepare.worktree, commitMessage(input.chore));
+    const sha = await deps.git.commitAll(prepare.worktree, choreTitle(input.chore));
     if ((await deps.git.remoteSha(prepare.branch)) !== sha) await deps.git.push(prepare.worktree, prepare.branch);
-    const pr = await deps.github.ensurePr({ branch: prepare.branch, title: commitMessage(input.chore), body: prBody(input.chore, check) });
+    const pr = await deps.github.ensurePr({ branch: prepare.branch, title: choreTitle(input.chore), body: prBody(input.chore, check) });
     await deps.log.line("gatekeeper", `${input.choreId}: pull request #${pr.number} ${pr.url}`, { event: "pr.ready", chore: input.choreId, data: { pr: pr.number } });
     return { pr: { number: pr.number, url: pr.url }, sha } satisfies Published;
   });
@@ -254,8 +256,12 @@ function gateStep(deps: ChoreDeps): ToolDefinition {
   });
 }
 
-function outcomeBase(input: ChoreInput): Pick<ChoreOutcome, "choreId" | "attempt" | "rule" | "file" | "issues"> {
-  return { choreId: input.choreId, attempt: input.attempt, rule: input.chore.rule, file: input.chore.file, issues: input.chore.issues.length };
+type OutcomeBase = Pick<ChoreOutcome, "choreId" | "attempt" | "kind" | "what" | "rule" | "file" | "issues">;
+
+function outcomeBase(input: ChoreInput): OutcomeBase {
+  const { chore } = input;
+  const base: OutcomeBase = { choreId: input.choreId, attempt: input.attempt, kind: chore.kind, what: choreWhat(chore) };
+  return chore.kind === "sonar" ? { ...base, rule: chore.rule, file: chore.file, issues: chore.issues.length } : base;
 }
 
 async function act(deps: ChoreDeps, input: ChoreInput, pr: PrRef | undefined, verdict: MergeVerdict): Promise<void> {

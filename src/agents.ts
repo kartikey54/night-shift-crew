@@ -13,7 +13,8 @@ import type { CheckResult } from "./checks.ts";
 import { RISKS, type ModelsConfig, type Risk } from "./config.ts";
 import { extractJson, isRecord } from "./json.ts";
 import type { RunLog } from "./log.ts";
-import type { Chore, GateStatus } from "./sonar.ts";
+import { choreBrief, type Chore } from "./chores.ts";
+import type { GateStatus } from "./sonar.ts";
 
 export type { Risk } from "./config.ts";
 
@@ -54,9 +55,10 @@ export function triageSpec(model: string): AgentSpec {
     model,
     temperature: 0,
     instructions: [
-      "You triage SonarQube issues for an overnight bot that fixes them with small pull requests.",
-      "For each candidate chore decide fix or skip, and rate the risk that the fix changes behaviour: low, medium or high.",
-      "Skip chores that need design decisions, public API changes or big rewrites.",
+      "You triage chores for an overnight bot that does them with small pull requests.",
+      "A chore either fixes SonarQube issues in one file or upgrades one npm dependency.",
+      "For each candidate chore decide fix or skip, and rate the risk that the change alters behaviour: low, medium or high.",
+      "Skip chores that need design decisions, public API changes or big rewrites. A major upgrade of a runtime dependency is never low risk.",
       'Return {"decisions":[{"id":"...","decision":"fix"|"skip","risk":"low"|"medium"|"high","reason":"..."}],"order":["id", ...]}.',
       "order lists the chores to fix, safest and most valuable first. Use only the ids you were given.",
       JSON_ONLY,
@@ -71,8 +73,9 @@ export function reviewerSpec(model: string): AgentSpec {
     model,
     temperature: 0,
     instructions: [
-      "You review a small pull request made by a bot to fix SonarQube issues. Be strict.",
-      "Approve only if the diff fixes the listed issues, keeps behaviour the same and touches nothing else.",
+      "You review a small pull request made by a bot that fixes SonarQube issues or upgrades one npm dependency. Be strict.",
+      "Approve only if the diff does exactly what the chore says, keeps behaviour the same and touches nothing else.",
+      "For an upgrade, only that one package may change in package.json; code or test changes must be needed by the new version.",
       'Return {"approve":true|false,"risk":"low"|"medium"|"high","summary":"one sentence","concerns":["..."]}.',
       JSON_ONLY,
     ].join("\n"),
@@ -93,17 +96,24 @@ export function reporterSpec(model: string): AgentSpec {
   };
 }
 
-export function triagePrompt(chores: readonly Chore[]): string {
-  const list = chores.map((c) => ({
+function triageItem(c: Chore): Record<string, unknown> {
+  if (c.kind === "dependency") {
+    return { id: c.id, kind: c.kind, package: c.name, section: c.section, current: c.current, latest: c.latest, bump: c.bump };
+  }
+  return {
     id: c.id,
+    kind: c.kind,
     rule: c.rule,
     ruleName: c.ruleName,
     file: c.file,
     severity: c.severity,
     types: c.types,
     issues: c.issues.map((i) => ({ line: i.line ?? null, message: i.message })),
-  }));
-  return `Candidate chores:\n${JSON.stringify(list, null, 2)}`;
+  };
+}
+
+export function triagePrompt(chores: readonly Chore[]): string {
+  return `Candidate chores (kind "sonar" fixes SonarQube issues, kind "dependency" upgrades one npm package):\n${JSON.stringify(chores.map(triageItem), null, 2)}`;
 }
 
 export function trimDiff(diff: string, maxLines = DIFF_LINE_LIMIT): string {
@@ -120,10 +130,8 @@ export interface ReviewInput {
 }
 
 export function reviewPrompt(input: ReviewInput): string {
-  const issues = input.chore.issues.map((i) => `- ${i.file}:${i.line ?? "?"} ${i.message}`).join("\n");
   return [
-    `Rule: ${input.chore.rule} (${input.chore.ruleName})`,
-    `Issues:\n${issues}`,
+    choreBrief(input.chore),
     `Checks: ${input.checks.passed ? "passed" : "failed"}. ${input.checks.testSummary}. ${input.checks.lintSummary}.`,
     `Changed: ${input.checks.files.join(", ")} (+${input.checks.added} -${input.checks.removed})`,
     `SonarQube quality gate on the pull request: ${input.gate}`,
@@ -139,13 +147,24 @@ export function riskAtMost(risk: Risk, limit: Risk): boolean {
   return RISKS.indexOf(risk) <= RISKS.indexOf(limit);
 }
 
-function forcedHigh(chore: Chore): boolean {
-  return chore.types.includes("VULNERABILITY") || chore.severity === "BLOCKER";
+function atLeast(risk: Risk, floor: Risk): Risk {
+  return riskAtMost(floor, risk) ? risk : floor;
+}
+
+/** The deterministic risk floor: VULNERABILITY or BLOCKER issues are high, a major bump of a runtime dependency is at least medium. */
+export function guardRisk(chore: Chore, risk: Risk): Risk {
+  if (chore.kind === "sonar") return chore.types.includes("VULNERABILITY") || chore.severity === "BLOCKER" ? "high" : risk;
+  return chore.bump === "major" && chore.section === "dependencies" ? atLeast(risk, "medium") : risk;
+}
+
+/** Drops chores that cannot be worked: a Sonar chore whose file is gone, a dependency already at latest. */
+export function isWorkable(chore: Chore, fileExists: FileExists): boolean {
+  return chore.kind === "sonar" ? fileExists(chore.file) : chore.current !== chore.latest;
 }
 
 function decide(chore: Chore, raw: Record<string, unknown> | undefined): TriageDecision {
   if (raw === undefined) return { id: chore.id, decision: "skip", risk: "medium", reason: "not triaged by the model" };
-  const risk = forcedHigh(chore) ? "high" : isRisk(raw.risk) ? raw.risk : "medium";
+  const risk = guardRisk(chore, isRisk(raw.risk) ? raw.risk : "medium");
   const decision = raw.decision === "fix" ? "fix" : "skip";
   return { id: chore.id, decision, risk, reason: typeof raw.reason === "string" ? raw.reason : "" };
 }
@@ -164,14 +183,24 @@ export function guardTriage(raw: unknown, chores: readonly Chore[], fileExists: 
   for (const item of raw.decisions) {
     if (isRecord(item) && typeof item.id === "string") byId.set(item.id, item);
   }
-  const decisions = chores.filter((c) => fileExists(c.file)).map((c) => decide(c, byId.get(c.id)));
+  const decisions = chores.filter((c) => isWorkable(c, fileExists)).map((c) => decide(c, byId.get(c.id)));
   return { decisions, order: orderOf(decisions, raw.order), fallback: false };
 }
 
+/** Plain code-point order, so the "~" placeholder sorts after every date (localeCompare puts it first). */
+function byCodePoint(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
+function oldestOf(chore: Chore): string {
+  return chore.kind === "sonar" && chore.oldest !== "" ? chore.oldest : "~";
+}
+
 export function fallbackTriage(chores: readonly Chore[], fileExists: FileExists): TriageResult {
-  const kept = chores.filter((c) => fileExists(c.file));
-  const sorted = [...kept].sort((a, b) => (a.oldest || "~").localeCompare(b.oldest || "~") || a.id.localeCompare(b.id));
-  const decisions = sorted.map((c): TriageDecision => ({ id: c.id, decision: "fix", risk: forcedHigh(c) ? "high" : "medium", reason: "fallback: triage reply unusable" }));
+  const kept = chores.filter((c) => isWorkable(c, fileExists));
+  const sorted = [...kept].sort((a, b) => byCodePoint(oldestOf(a), oldestOf(b)) || byCodePoint(a.id, b.id));
+  const decisions = sorted.map((c): TriageDecision => ({ id: c.id, decision: "fix", risk: guardRisk(c, "medium"), reason: "fallback: triage reply unusable" }));
   return { decisions, order: decisions.map((d) => d.id), fallback: true };
 }
 

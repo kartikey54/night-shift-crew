@@ -10,7 +10,8 @@ import {
   type SubagentRunStatus,
 } from "@future-agi/omega-core";
 import type { TirionConfig } from "./config.ts";
-import type { Chore } from "./sonar.ts";
+import type { Chore, DependencyChore, SonarChore } from "./chores.ts";
+import { targetRange } from "./deps.ts";
 
 export interface TirionStreamFacts {
   sessionId?: string;
@@ -113,27 +114,48 @@ export function parseTirionStream(jsonl: string): TirionStreamFacts {
   return facts;
 }
 
-function issueLines(chore: Chore): string {
-  return chore.issues.map((i) => `- ${i.file}:${i.line ?? "?"} ${i.message} (${i.key})`).join("\n");
-}
+const FINISH_RULES = [
+  `- Run the test suite and make sure it passes before you finish.`,
+  `- Do not commit or push. Leave the changes in the working tree.`,
+  `- Finish with a short summary of what you changed.`,
+];
 
-export function buildFixPrompt(chore: Chore, priorFailure?: string): string {
-  const parts = [
+function sonarPrompt(chore: SonarChore): string[] {
+  return [
     `Fix these SonarQube issues in this repository.`,
     ``,
     `Rule: ${chore.rule} (${chore.ruleName})`,
     `Issues:`,
-    issueLines(chore),
+    chore.issues.map((i) => `- ${i.file}:${i.line ?? "?"} ${i.message} (${i.key})`).join("\n"),
     ``,
     `House rules:`,
     `- Fix only these issues. Do not refactor anything else.`,
     `- Keep behaviour exactly the same.`,
     `- Do not add dependencies and do not touch lockfiles.`,
     `- Do not touch tests unless an issue is in a test file.`,
-    `- Run the test suite and make sure it passes before you finish.`,
-    `- Do not commit or push. Leave the changes in the working tree.`,
-    `- Finish with a short summary of what you changed.`,
+    `- Dependencies are already installed. Do not run npm install or npm ci.`,
+    ...FINISH_RULES,
   ];
+}
+
+function dependencyPrompt(chore: DependencyChore, installCommand: string): string[] {
+  return [
+    `Upgrade the npm package ${chore.name} from ${chore.current} to ${chore.latest} (${chore.bump} bump) in this repository.`,
+    ``,
+    `Steps:`,
+    `- In package.json, change only the ${chore.section} entry for ${chore.name}, from "${chore.range}" to "${targetRange(chore.range, chore.latest)}". Keep the range style the file already uses.`,
+    `- Run \`${installCommand}\` to install it.`,
+    `- Adapt code or tests only if the new version requires it. Keep behaviour the same.`,
+    ``,
+    `House rules:`,
+    `- Do not change, add or remove any other dependency.`,
+    `- Do not create or touch lockfiles.`,
+    ...FINISH_RULES,
+  ];
+}
+
+export function buildFixPrompt(chore: Chore, installCommand: string, priorFailure?: string): string {
+  const parts = chore.kind === "dependency" ? dependencyPrompt(chore, installCommand) : sonarPrompt(chore);
   if (priorFailure !== undefined && priorFailure.trim() !== "") {
     parts.push(``, `A previous attempt failed. Fix the cause too:`, priorFailure.trim());
   }
@@ -166,6 +188,7 @@ export interface FixRequest {
   attempt: number;
   worktree: string;
   workDir: string;
+  installCommand: string;
   priorFailure?: string;
   resume: boolean;
 }
@@ -209,7 +232,7 @@ export function createTirionWorker(cfg: TirionConfig, runner: SubagentRunnerLike
   return {
     async fix(request) {
       await mkdir(request.workDir, { recursive: true });
-      await writeFile(join(request.workDir, "prompt.md"), buildFixPrompt(request.chore, request.priorFailure));
+      await writeFile(join(request.workDir, "prompt.md"), buildFixPrompt(request.chore, request.installCommand, request.priorFailure));
       const first = await runOnce(cfg, runner, request, request.resume);
       const noSession = request.resume && first.status === "failed" && first.sessionId === undefined;
       return noSession ? runOnce(cfg, runner, request, false) : first;

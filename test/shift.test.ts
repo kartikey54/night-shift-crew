@@ -4,6 +4,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TriageResult } from "../src/agents.ts";
+import type { DependencyChore } from "../src/chores.ts";
 import { choreWorkDir, type ChoreInput, type ChoreMachine, type ChoreOutcome, type ChoreRunOptions, type ChoreStatus } from "../src/chore-workflow.ts";
 import type { Config } from "../src/config.ts";
 import { parseIssuesPage, type SonarClient } from "../src/sonar.ts";
@@ -23,13 +24,13 @@ import {
 } from "../src/shift.ts";
 import { writeJsonAtomic } from "../src/store.ts";
 import { memoryLog, passingChecks } from "./helpers/fake-deps.ts";
-import { sampleChore, sampleConfig } from "./helpers/fixtures.ts";
+import { sampleChore, sampleConfig, sampleDependency } from "./helpers/fixtures.ts";
 
 const START = new Date("2026-12-16T23:00:00Z");
 
 function outcome(input: ChoreInput, status: ChoreStatus): ChoreOutcome {
   const checks = passingChecks(status !== "rejected_checks");
-  return { choreId: input.choreId, attempt: input.attempt, rule: "javascript:S3504", file: "lib/a.js", issues: 1, status, why: status, checks, tirion: null, startedAt: "", finishedAt: "" };
+  return { choreId: input.choreId, attempt: input.attempt, kind: input.chore?.kind ?? "sonar", what: input.choreId, status, why: status, checks, tirion: null, startedAt: "", finishedAt: "" };
 }
 
 interface Harness {
@@ -48,7 +49,7 @@ function sonarWith(files: string[]): SonarClient {
   return { openIssues: async () => parseIssuesPage({ issues: raw }).issues, prIssues: async () => [], ruleName: async () => "Use let or const", gate: async () => "OK" };
 }
 
-async function harness(statuses: ChoreStatus[], files = ["lib/a.js", "lib/b.js"], onRun?: (h: Harness) => void): Promise<Harness> {
+async function harness(statuses: ChoreStatus[], files = ["lib/a.js", "lib/b.js"], onRun?: (h: Harness) => void, upgrades: () => Promise<DependencyChore[]> = async () => []): Promise<Harness> {
   const dir = await mkdtemp(join(tmpdir(), "ns-shift-"));
   const base = sampleConfig();
   const cfg: Config = { ...base, stateDir: join(dir, "state"), runsDir: join(dir, "runs"), shift: { ...base.shift, maxChores: statuses.length } };
@@ -75,7 +76,7 @@ async function harness(statuses: ChoreStatus[], files = ["lib/a.js", "lib/b.js"]
     sleep: async (ms) => void (clock.t += ms),
     signal: controller.signal,
     makeLog: () => memoryLog(h.lines),
-    makeCrew: () => ({ sonar: sonarWith(files), fileExists: () => true, triage, machine, writeReport: async (s) => void h.reports.push(s) }),
+    makeCrew: () => ({ sonar: sonarWith(files), fileExists: () => true, dependencies: upgrades, triage, machine, writeReport: async (s) => void h.reports.push(s) }),
     say: (t) => void h.said.push(t),
   };
   return h;
@@ -105,6 +106,18 @@ test("a shift scouts, triages, runs chores, retries a failed one with its failur
   assert.equal(h.reports.length, 1);
   assert.ok(h.lines.some((l) => l.includes("sq-s3504-lib-a: rejected checks") && l.includes("queued attempt 2")));
   assert.equal(h.lines.filter((l) => l === "system: Tirion permission mode: auto-approve-ask").length, 1);
+});
+
+test("a scan queues dependency chores next to Sonar chores, and survives npm outdated failing", async () => {
+  const h = await harness(["merged", "merged"], ["lib/a.js"], undefined, async () => [sampleDependency()]);
+  assert.equal(await startShift(h.env), 0);
+  assert.deepEqual(h.runs.map((r) => [r.input.choreId, r.input.chore.kind]), [["sq-s3504-lib-a", "sonar"], ["dep-debug-4.4.1", "dependency"]]);
+  assert.equal(h.runs[1]?.input.triageRisk, "medium", "a major runtime upgrade is at least medium");
+  assert.ok(h.lines.includes("scout: 1 open issues in 1 Sonar chores, 1 outdated packages, 2 new, 2 queued"));
+  const broken = await harness(["merged"], ["lib/a.js"], undefined, async () => Promise.reject(new Error("npm outdated failed (exit 254)")));
+  assert.equal(await startShift(broken.env), 0);
+  assert.equal(broken.runs.length, 1);
+  assert.ok(broken.lines.some((l) => l.includes("npm outdated failed, no dependency chores this scan")));
 });
 
 test("an idle shift logs a heartbeat, rescans and ends at the end time", async () => {

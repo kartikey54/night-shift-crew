@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { validateConfig, type Config } from "../../src/config.ts";
-import type { Chore, SonarIssue } from "../../src/sonar.ts";
+import type { DependencyChore, SonarChore } from "../../src/chores.ts";
+import type { SonarIssue } from "../../src/sonar.ts";
 
 const examplePath = new URL("../../nightshift.config.example.json", import.meta.url);
 
@@ -24,8 +25,24 @@ export function sampleIssue(key: string, line: number, extra: Partial<SonarIssue
   };
 }
 
-export function sampleChore(extra: Partial<Chore> = {}): Chore {
+export function sampleDependency(extra: Partial<DependencyChore> = {}): DependencyChore {
   return {
+    kind: "dependency",
+    id: "dep-debug-4.4.1",
+    name: "debug",
+    current: "2.6.9",
+    wanted: "2.6.9",
+    latest: "4.4.1",
+    bump: "major",
+    section: "dependencies",
+    range: "^2.6.9",
+    ...extra,
+  };
+}
+
+export function sampleChore(extra: Partial<SonarChore> = {}): SonarChore {
+  return {
+    kind: "sonar",
     id: "sq-s3504-lib-router-index",
     rule: "javascript:S3504",
     ruleName: "Variables should be declared with let or const",

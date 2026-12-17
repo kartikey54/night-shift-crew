@@ -46,7 +46,7 @@ test("status prints the shift summary", async () => {
   const r = runCli(["status", "--config", join(dir, "c.json")]);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /Shift shift-20261216-2300: finished/);
-  assert.match(r.stdout, /Outcomes: merged 1, rejected_checks 1, needs_human 1/);
+  assert.match(r.stdout, /Outcomes: merged 2, rejected_checks 1, needs_human 1/);
   assert.equal(statusText(undefined), "No shift yet.");
 });
 

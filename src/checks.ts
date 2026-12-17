@@ -1,5 +1,7 @@
+import type { Chore } from "./chores.ts";
 import type { Config } from "./config.ts";
 import type { NumstatRow } from "./git.ts";
+import type { InstallResult } from "./install.ts";
 import { runProcess, runShell, tail, type ProcResult, type ProcRunner } from "./proc.ts";
 
 export interface CheckResult {
@@ -29,21 +31,41 @@ export function isTestFile(file: string): boolean {
   return /(^|\/)(test|tests|__tests__)\//.test(file) || /\.(test|spec)\.[cm]?[jt]sx?$/.test(file);
 }
 
-function fileReason(row: NumstatRow, allowed: ReadonlySet<string>): string | undefined {
+type RowRule = (row: NumstatRow) => string | undefined;
+
+const DEPENDENCY_DIRS = ["lib/", "test/", "examples/"];
+
+function sharedReason(row: NumstatRow): string | undefined {
   if (isLockfile(row.file)) return `lockfile changed: ${row.file}`;
   if (row.status === "D" && isTestFile(row.file)) return `test file deleted: ${row.file}`;
-  if (!allowed.has(row.file) && !isTestFile(row.file)) return `file outside the chore changed: ${row.file}`;
   return undefined;
 }
 
-/** Returns the reasons a diff breaks the guard rules; an empty list means it passes. */
-export function guardDiff(rows: readonly NumstatRow[], choreFiles: readonly string[], maxLines: number): string[] {
+function applyGuard(rows: readonly NumstatRow[], rule: RowRule, maxLines: number): string[] {
   if (rows.length === 0) return ["no file changed"];
-  const allowed = new Set(choreFiles);
-  const reasons = rows.map((row) => fileReason(row, allowed)).filter((r): r is string => r !== undefined);
+  const reasons = rows.map((row) => sharedReason(row) ?? rule(row)).filter((r): r is string => r !== undefined);
   const total = rows.reduce((sum, row) => sum + row.added + row.removed, 0);
   if (total > maxLines) reasons.push(`${total} changed lines is over the limit of ${maxLines}`);
   return reasons;
+}
+
+/** Guard rules for a Sonar chore; an empty list means the diff passes. */
+export function guardDiff(rows: readonly NumstatRow[], choreFiles: readonly string[], maxLines: number): string[] {
+  const allowed = new Set(choreFiles);
+  return applyGuard(rows, (row) => (allowed.has(row.file) || isTestFile(row.file) ? undefined : `file outside the chore changed: ${row.file}`), maxLines);
+}
+
+/** Guard rules for a dependency chore: package.json must change, other files only under lib/, test/ and examples/. */
+export function guardDependencyDiff(rows: readonly NumstatRow[], maxLines: number): string[] {
+  const allowed: RowRule = (row) =>
+    row.file === "package.json" || DEPENDENCY_DIRS.some((dir) => row.file.startsWith(dir)) ? undefined : `file outside package.json, lib/, test/ and examples/ changed: ${row.file}`;
+  const reasons = applyGuard(rows, allowed, maxLines);
+  if (rows.length > 0 && !rows.some((row) => row.file === "package.json")) reasons.unshift("package.json did not change");
+  return reasons;
+}
+
+export function guardChore(chore: Chore, rows: readonly NumstatRow[], maxLines: number): string[] {
+  return chore.kind === "dependency" ? guardDependencyDiff(rows, maxLines) : guardDiff(rows, [chore.file], maxLines);
 }
 
 function shellQuote(value: string): string {
@@ -75,8 +97,10 @@ export function summarizeTests(result: ProcResult): string {
 export interface RunChecksInput {
   worktree: string;
   rows: readonly NumstatRow[];
-  choreFiles: readonly string[];
+  chore: Chore;
   cfg: Config;
+  /** Reinstalls dependencies after a dependency chore changed package.json. Not used for Sonar chores. */
+  reinstall?: () => Promise<InstallResult>;
   run?: ProcRunner;
 }
 
@@ -114,8 +138,17 @@ async function runLint(input: RunChecksInput, run: ProcRunner, result: CheckResu
 
 export async function runChecks(input: RunChecksInput): Promise<CheckResult> {
   const run = input.run ?? runProcess;
-  const result = emptyResult(input.rows, guardDiff(input.rows, input.choreFiles, input.cfg.shift.maxChangedLines));
+  const result = emptyResult(input.rows, guardChore(input.chore, input.rows, input.cfg.shift.maxChangedLines));
   if (result.reasons.length > 0) return result;
+  if (input.chore.kind === "dependency" && input.reinstall !== undefined) {
+    const install = await input.reinstall();
+    if (!install.ok) {
+      result.reasons.push(install.summary);
+      result.testTail = install.tail;
+      result.passed = false;
+      return result;
+    }
+  }
   await runLint(input, run, result);
   const tests = await runShell(run, input.cfg.target.test, { cwd: input.worktree, timeoutMs: COMMAND_TIMEOUT_MS });
   result.testSummary = summarizeTests(tests);
