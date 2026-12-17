@@ -92,6 +92,8 @@ export interface GitHub {
   label(pr: number, label: string): Promise<void>;
   squashMerge(pr: number): Promise<"merged" | "already_merged">;
   prState(pr: number): Promise<PullRequest>;
+  /** Closes the still-open PRs of `branches` with "Superseded by #by". Returns the closed PR numbers. */
+  closeSuperseded(branches: readonly string[], by: number): Promise<number[]>;
 }
 
 const PR_FIELDS = "number,url,state,headRefName";
@@ -174,5 +176,15 @@ export function createGitHub(
       return "merged";
     },
     prState: (pr) => view(String(pr)),
+    async closeSuperseded(branches, by) {
+      const closed: number[] = [];
+      for (const branch of branches) {
+        const pr = await findPr(branch);
+        if (pr?.state !== "OPEN" || pr.number === by) continue;
+        await gh(["pr", "close", String(pr.number), "--comment", `Superseded by #${by}`]);
+        closed.push(pr.number);
+      }
+      return closed;
+    },
   };
 }

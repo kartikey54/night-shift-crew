@@ -13,7 +13,7 @@ import {
   type SubagentRunStatus,
 } from "@future-agi/omega-core";
 import type { TirionConfig, TirionModel } from "./config.ts";
-import type { Chore, DependencyChore, SonarChore } from "./chores.ts";
+import { conditionText, gateDetails, type Chore, type DependencyChore, type GateChore, type SonarChore } from "./chores.ts";
 import { targetRange } from "./deps.ts";
 import { rateLimitDelay } from "./rate-limit.ts";
 import { readJson, writeJsonAtomic } from "./store.ts";
@@ -163,8 +163,34 @@ function dependencyPrompt(chore: DependencyChore, installCommand: string, testCo
   ];
 }
 
+function gatePrompt(chore: GateChore, testCommand: string): string[] {
+  return [
+    `The SonarQube quality gate on ${chore.branch} is failing. Bring this condition back under its threshold.`,
+    ``,
+    `Failing condition: ${conditionText(chore.condition)}`,
+    ``,
+    ...gateDetails(chore),
+    ``,
+    `You may change only these files: ${chore.files.join(", ")}`,
+    ``,
+    `House rules:`,
+    `- Make the smallest change that brings the condition back under the threshold.`,
+    `- Keep behaviour exactly the same.`,
+    `- Do not change any test assertion.`,
+    `- Do not weaken any setting: no SonarQube exclusions, no lint, compiler, test or coverage settings, no thresholds.`,
+    `- Do not add dependencies and do not touch lockfiles.`,
+    `- Dependencies are already installed. Do not run npm install or npm ci.`,
+    ...finishRules(testCommand),
+  ];
+}
+
+function promptParts(chore: Chore, installCommand: string, testCommand: string): string[] {
+  if (chore.kind === "dependency") return dependencyPrompt(chore, installCommand, testCommand);
+  return chore.kind === "gate" ? gatePrompt(chore, testCommand) : sonarPrompt(chore, testCommand);
+}
+
 export function buildFixPrompt(chore: Chore, installCommand: string, testCommand: string, priorFailure?: string): string {
-  const parts = chore.kind === "dependency" ? dependencyPrompt(chore, installCommand, testCommand) : sonarPrompt(chore, testCommand);
+  const parts = promptParts(chore, installCommand, testCommand);
   if (priorFailure !== undefined && priorFailure.trim() !== "") {
     parts.push(``, `A previous attempt failed. Fix the cause too:`, priorFailure.trim());
   }

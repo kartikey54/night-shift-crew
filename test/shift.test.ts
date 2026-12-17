@@ -9,7 +9,7 @@ import type { BaselineResult } from "../src/baseline.ts";
 import type { DependencyChore } from "../src/chores.ts";
 import { choreWorkDir, type ChoreInput, type ChoreMachine, type ChoreOutcome, type ChoreRunOptions, type ChoreStatus } from "../src/chore-workflow.ts";
 import type { Config } from "../src/config.ts";
-import { parseIssuesPage, type SonarClient } from "../src/sonar.ts";
+import { parseIssuesPage, type GateReport, type SonarClient } from "../src/sonar.ts";
 import {
   loadShift,
   mergeScan,
@@ -54,7 +54,14 @@ const RED: BaselineResult = { at: START.toISOString(), status: "timed_out", test
 
 function sonarWith(files: string[]): SonarClient {
   const raw = files.map((file, i) => ({ key: `K${i}`, rule: "javascript:S3504", severity: "MAJOR", type: "CODE_SMELL", message: "var", component: `p:${file}`, line: i + 1 }));
-  return { openIssues: async () => parseIssuesPage({ issues: raw }).issues, prIssues: async () => [], ruleName: async () => "Use let or const", gate: async () => "OK" };
+  return {
+    openIssues: async () => parseIssuesPage({ issues: raw }).issues,
+    prIssues: async () => [],
+    ruleName: async () => "Use let or const",
+    gate: async () => "OK",
+    gateReport: async () => ({ status: "OK", failing: [] }),
+    newDuplications: async () => [],
+  };
 }
 
 async function harness(statuses: ChoreStatus[], files = ["lib/a.js", "lib/b.js"], onRun?: (h: Harness) => void, upgrades: () => Promise<DependencyChore[]> = async () => []): Promise<Harness> {
@@ -163,6 +170,54 @@ test("a scan queues dependency chores next to Sonar chores, and survives npm out
   assert.equal(await startShift(broken.env), 0);
   assert.equal(broken.runs.length, 1);
   assert.ok(broken.lines.some((l) => l.includes("npm outdated failed, no dependency chores this scan")));
+});
+
+const RED_GATE: GateReport = {
+  status: "ERROR",
+  failing: [
+    { metric: "new_duplicated_lines_density", comparator: "GT", threshold: "3", actual: "4.2" },
+    { metric: "new_reliability_rating", comparator: "GT", threshold: "1", actual: "3" },
+  ],
+};
+
+/** Answers the gate on main from `reports` in order, repeating the last one. */
+function withGateReports(h: Harness, reports: GateReport[]): void {
+  let i = 0;
+  const makeCrew = h.env.makeCrew;
+  h.env.makeCrew = (log, pause) => {
+    const crew = makeCrew(log, pause);
+    const sonar: SonarClient = {
+      ...crew.sonar,
+      gateReport: async () => reports[Math.min(i++, reports.length - 1)] ?? { status: "OK", failing: [] },
+      newDuplications: async () => [{ file: "lib/router/index.js", newLines: 24, duplications: [[{ file: "lib/router/index.js", from: 40, size: 12 }, { file: "lib/router/route.js", from: 60, size: 12 }]] }],
+    };
+    return { ...crew, sonar };
+  };
+}
+
+test("a red gate on main at a rescan queues one gate chore per failing metric, at the front, once per shift", async () => {
+  const h = await harness(["merged", "merged", "merged", "merged"], ["lib/a.js"]);
+  withGateReports(h, [{ status: "OK", failing: [] }, RED_GATE]);
+  assert.equal(await startShift(h.env), 0);
+  assert.deepEqual(h.runs.map((r) => r.input.choreId), ["sq-s3504-lib-a", "gate-main-new_duplicated_lines_density", "gate-main-new_reliability_rating"]);
+  assert.deepEqual(h.runs.slice(1).map((r) => [r.input.chore.kind, r.input.triageRisk]), [["gate", "medium"], ["gate", "medium"]]);
+  const dup = h.runs[1]?.input.chore;
+  assert.deepEqual(dup?.kind === "gate" ? dup.files : [], ["lib/router/index.js", "lib/router/route.js"]);
+  const state = await loadShift(h.cfg.stateDir);
+  assert.deepEqual(state?.baseGateChecks?.slice(0, 3).map((c) => c.status), ["OK", "ERROR", "ERROR"]);
+  assert.deepEqual(state?.baseGateChecks?.[1]?.failing, RED_GATE.failing);
+  assert.ok(h.lines.includes("sonarqube: quality gate on main is ERROR: new_duplicated_lines_density 4.2 (threshold 3); new_reliability_rating 3 (threshold 1)"));
+  assert.deepEqual(h.lines.filter((l) => l.startsWith("scout: queued")), ["scout: queued 2 gate chore(s) at the front of the queue"]);
+});
+
+test("a green gate on main queues no gate chore and records the check", async () => {
+  const h = await harness(["merged"], ["lib/a.js"]);
+  assert.equal(await startShift(h.env), 0);
+  assert.deepEqual(h.runs.map((r) => r.input.choreId), ["sq-s3504-lib-a"]);
+  const state = await loadShift(h.cfg.stateDir);
+  assert.deepEqual(state?.baseGateChecks?.map((c) => c.status), ["OK"]);
+  assert.ok(!state?.known.some((id) => id.startsWith("gate-")));
+  assert.ok(!h.lines.some((l) => l.includes("is ERROR")));
 });
 
 test("repeated prepare errors stop the shift without draining the queue, and recovery retries the third chore", async () => {

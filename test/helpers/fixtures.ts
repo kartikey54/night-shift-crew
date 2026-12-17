@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { validateConfig, type Config } from "../../src/config.ts";
-import type { DependencyChore, SonarChore } from "../../src/chores.ts";
+import type { DependencyChore, GateChore, SonarChore } from "../../src/chores.ts";
 import type { SonarIssue } from "../../src/sonar.ts";
 
 const examplePath = new URL("../../nightshift.config.example.json", import.meta.url);
@@ -36,6 +36,19 @@ export function sampleDependency(extra: Partial<DependencyChore> = {}): Dependen
     bump: "major",
     section: "dependencies",
     range: "^2.6.9",
+    ...extra,
+  };
+}
+
+export function sampleGateChore(extra: Partial<GateChore> = {}): GateChore {
+  return {
+    kind: "gate",
+    id: "gate-main-new_duplicated_lines_density",
+    branch: "main",
+    condition: { metric: "new_duplicated_lines_density", comparator: "GT", threshold: "3", actual: "4.2" },
+    duplications: [{ file: "lib/router/index.js", newLines: 24, duplications: [[{ file: "lib/router/index.js", from: 40, size: 12 }, { file: "lib/router/route.js", from: 60, size: 12 }]] }],
+    issues: [],
+    files: ["lib/router/index.js", "lib/router/route.js"],
     ...extra,
   };
 }

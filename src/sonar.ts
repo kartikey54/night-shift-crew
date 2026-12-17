@@ -81,6 +81,74 @@ export function parseGateStatus(json: unknown): GateStatus {
   return (GATE_STATUSES as readonly string[]).includes(status) ? (status as GateStatus) : "PENDING";
 }
 
+export interface GateCondition {
+  metric: string;
+  comparator: string;
+  threshold: string;
+  actual: string;
+}
+
+export interface GateReport {
+  status: GateStatus;
+  /** The conditions with status ERROR. */
+  failing: GateCondition[];
+}
+
+function parseCondition(raw: Obj): GateCondition {
+  return { metric: str(raw.metricKey), comparator: str(raw.comparator), threshold: str(raw.errorThreshold), actual: str(raw.actualValue) };
+}
+
+export function parseGateReport(json: unknown): GateReport {
+  const conditions = obj(obj(json).projectStatus).conditions;
+  const failing = Array.isArray(conditions) ? conditions.map(obj).filter((c) => c.status === "ERROR").map(parseCondition) : [];
+  return { status: parseGateStatus(json), failing };
+}
+
+export interface DuplicatedBlock {
+  file: string;
+  from: number;
+  size: number;
+}
+
+export interface DuplicatedFile {
+  file: string;
+  newLines: number;
+  /** Each group is one duplication: blocks with the same code. */
+  duplications: DuplicatedBlock[][];
+}
+
+function measureValue(measure: Obj): number {
+  const periods = Array.isArray(measure.periods) ? obj(measure.periods[0]) : {};
+  const value = Number(str(measure.value, str(obj(measure.period).value, str(periods.value, "0"))));
+  return Number.isFinite(value) ? value : 0;
+}
+
+/** Files with new duplicated lines from `/api/measures/component_tree`, most first. */
+export function parseNewDuplicatedLines(json: unknown): Pick<DuplicatedFile, "file" | "newLines">[] {
+  const components = obj(json).components;
+  if (!Array.isArray(components)) return [];
+  return components
+    .map(obj)
+    .map((c) => {
+      const measure = Array.isArray(c.measures) ? c.measures.map(obj).find((m) => m.metric === "new_duplicated_lines") : undefined;
+      return { file: str(c.path, fileOfComponent(str(c.key))), newLines: measure === undefined ? 0 : measureValue(measure) };
+    })
+    .filter((f) => f.newLines > 0)
+    .sort((a, b) => b.newLines - a.newLines || a.file.localeCompare(b.file));
+}
+
+/** The duplication groups of one file from `/api/duplications/show`. */
+export function parseDuplications(json: unknown): DuplicatedBlock[][] {
+  const o = obj(json);
+  const files = obj(o.files);
+  const fileOf = (ref: string): string => {
+    const file = obj(files[ref]);
+    return fileOfComponent(str(file.key, str(file.name, ref)));
+  };
+  const groups = Array.isArray(o.duplications) ? o.duplications.map(obj) : [];
+  return groups.map((d) => (Array.isArray(d.blocks) ? d.blocks.map(obj) : []).map((b) => ({ file: fileOf(str(b._ref)), from: num(b.from) ?? 0, size: num(b.size) ?? 0 })));
+}
+
 export function parseRuleName(json: unknown): string {
   const rule = obj(obj(json).rule);
   return str(rule.name, str(rule.key));
@@ -160,13 +228,18 @@ export interface GateQuery {
 }
 
 export interface SonarClient {
-  openIssues(branch: string): Promise<SonarIssue[]>;
+  /** `newCodeOnly` limits the issues to the new code period. */
+  openIssues(branch: string, newCodeOnly?: boolean): Promise<SonarIssue[]>;
   prIssues(pullRequest: number): Promise<SonarIssue[]>;
   ruleName(key: string): Promise<string>;
   gate(query: GateQuery): Promise<GateStatus>;
+  gateReport(query: GateQuery): Promise<GateReport>;
+  /** Files with new duplicated lines on the branch, with their duplicated blocks. */
+  newDuplications(branch: string): Promise<DuplicatedFile[]>;
 }
 
 const ISSUE_FIELDS = "key,rule,severity,type,message,component,line,effort,tags,creationDate";
+const MAX_DUPLICATED_FILES = 10;
 
 export function createSonarClient(cfg: SonarConfig, token: string, fetchFn: typeof fetch = fetch): SonarClient {
   const ruleCache = new Map<string, string>();
@@ -189,8 +262,15 @@ export function createSonarClient(cfg: SonarConfig, token: string, fetchFn: type
     }
   }
 
+  async function gateReport(query: GateQuery): Promise<GateReport> {
+    const params: Record<string, string> = { projectKey: cfg.projectKey };
+    if (query.pullRequest !== undefined) params.pullRequest = String(query.pullRequest);
+    if (query.branch !== undefined) params.branch = query.branch;
+    return parseGateReport(await get("/api/qualitygates/project_status", params, true));
+  }
+
   return {
-    openIssues: (branch) => allIssues({ branch }),
+    openIssues: (branch, newCodeOnly = false) => allIssues(newCodeOnly ? { branch, inNewCodePeriod: "true" } : { branch }),
     prIssues: (pullRequest) => allIssues({ pullRequest: String(pullRequest) }),
     async ruleName(key) {
       const cached = ruleCache.get(key);
@@ -199,11 +279,16 @@ export function createSonarClient(cfg: SonarConfig, token: string, fetchFn: type
       ruleCache.set(key, name);
       return name;
     },
-    async gate(query) {
-      const params: Record<string, string> = { projectKey: cfg.projectKey };
-      if (query.pullRequest !== undefined) params.pullRequest = String(query.pullRequest);
-      if (query.branch !== undefined) params.branch = query.branch;
-      return parseGateStatus(await get("/api/qualitygates/project_status", params, true));
+    gate: async (query) => (await gateReport(query)).status,
+    gateReport,
+    async newDuplications(branch) {
+      const tree = await get("/api/measures/component_tree", { component: cfg.projectKey, branch, metricKeys: "new_duplicated_lines", qualifiers: "FIL", ps: "500" });
+      const files: DuplicatedFile[] = [];
+      for (const file of parseNewDuplicatedLines(tree).slice(0, MAX_DUPLICATED_FILES)) {
+        const shown = await get("/api/duplications/show", { key: `${cfg.projectKey}:${file.file}`, branch });
+        files.push({ ...file, duplications: parseDuplications(shown) });
+      }
+      return files;
     },
   };
 }
