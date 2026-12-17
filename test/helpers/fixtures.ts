@@ -1,4 +1,13 @@
+import { readFileSync } from "node:fs";
+import { validateConfig, type Config } from "../../src/config.ts";
 import type { Chore, SonarIssue } from "../../src/sonar.ts";
+
+const examplePath = new URL("../../nightshift.config.example.json", import.meta.url);
+
+/** The example config, with paths resolved under `dir` (default /cfg). */
+export function sampleConfig(dir = "/cfg"): Config {
+  return validateConfig(JSON.parse(readFileSync(examplePath, "utf8")), dir);
+}
 
 export function sampleIssue(key: string, line: number, extra: Partial<SonarIssue> = {}): SonarIssue {
   return {
