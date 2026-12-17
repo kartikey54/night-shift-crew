@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { guardDependencyDiff, guardDiff, isTestFile, lintCommand, runChecks, summarizeTests } from "../src/checks.ts";
+import { failingTests, guardDependencyDiff, guardDiff, isTestFile, lintCommand, runChecks, summarizeTests } from "../src/checks.ts";
+import type { Config } from "../src/config.ts";
 import type { NumstatRow } from "../src/git.ts";
-import { fakeProc } from "./helpers/fake-proc.ts";
+import type { ProcResult } from "../src/proc.ts";
+import { fakeProc, type Call } from "./helpers/fake-proc.ts";
 import { sampleChore, sampleConfig, sampleDependency } from "./helpers/fixtures.ts";
 
 const FILE = "lib/router/index.js";
@@ -90,12 +92,71 @@ test("runChecks runs lint on changed files and tests without installing, keeping
   const reinstall = async () => (reinstalls++, { ran: true, ok: true, summary: "install finished", tail: "" });
   const result = await runChecks({ worktree: "/wt", rows: [row(FILE)], chore: sampleChore(), cfg: sampleConfig(), reinstall, run });
   assert.equal(reinstalls, 0, "a Sonar chore never reinstalls");
-  assert.deepEqual(calls.map((c) => c.args[1]), [`npx eslint '${FILE}'`, "npm test --silent"]);
+  assert.deepEqual(calls.map((c) => c.args[1]), [`npx eslint '${FILE}'`, "npm test --silent", "npm test --silent"], "a red test run is rerun once by default");
   assert.equal(result.passed, false);
   assert.deepEqual(result.reasons, ["tests failed (exit 1): 3 passing, 1 failing"]);
   assert.equal(result.lintSummary, "lint passed on 1 file(s)");
   assert.equal(result.testTail.split("\n").length, 60);
   assert.equal(result.added, 1);
+});
+
+const FLAKY_RUN = { code: 1, stdout: "  1289 passing\n  1 failing\n\n  1) app.router\n       should 404:\n     Error: expected 404, got 401\n" };
+const GREEN_RUN = { code: 0, stdout: "  1290 passing\n" };
+
+/** A fake whose test command answers from `runs` in order, repeating the last one. */
+function testRuns(...runs: Partial<ProcResult>[]): ReturnType<typeof fakeProc> {
+  let next = 0;
+  return fakeProc((c) => (c.args[1]?.startsWith("npm test") ? runs[Math.min(next++, runs.length - 1)] : undefined));
+}
+
+function withReruns(testReruns: number): Config {
+  const cfg = sampleConfig();
+  cfg.shift.testReruns = testReruns;
+  return cfg;
+}
+
+function testCalls(calls: readonly Call[]): number {
+  return calls.filter((c) => c.args[1]?.startsWith("npm test")).length;
+}
+
+test("runChecks passes when a rerun of a failing test run passes, keeping the first run's failures", async () => {
+  const { run, calls } = testRuns(FLAKY_RUN, GREEN_RUN);
+  const result = await runChecks({ worktree: "/wt", rows: [row(FILE)], chore: sampleChore(), cfg: sampleConfig(), run });
+  assert.equal(testCalls(calls), 2);
+  assert.equal(result.passed, true);
+  assert.equal(result.testSummary, "tests passed on rerun 1 of 1 (first run: 1289 passing, 1 failing)");
+  assert.deepEqual(result.rerun?.flakyTests, ["app.router"]);
+  assert.equal(result.rerun?.passed, true);
+  assert.match(result.rerun?.firstTail ?? "", /expected 404, got 401/);
+});
+
+test("runChecks fails with the last run when every rerun fails", async () => {
+  const { run, calls } = testRuns(FLAKY_RUN, { code: 1, stdout: "  1288 passing\n  2 failing\n" });
+  const result = await runChecks({ worktree: "/wt", rows: [row(FILE)], chore: sampleChore(), cfg: withReruns(2), run });
+  assert.equal(testCalls(calls), 3);
+  assert.equal(result.passed, false);
+  assert.deepEqual(result.reasons, ["tests failed (exit 1): 1288 passing, 2 failing"]);
+  assert.deepEqual([result.rerun?.reruns, result.rerun?.passed], [2, false]);
+});
+
+test("runChecks does not rerun a test run that timed out", async () => {
+  const { run, calls } = testRuns({ code: 1, timedOut: true }, GREEN_RUN);
+  const result = await runChecks({ worktree: "/wt", rows: [row(FILE)], chore: sampleChore(), cfg: sampleConfig(), run });
+  assert.equal(testCalls(calls), 1);
+  assert.deepEqual([result.passed, result.reasons, result.rerun], [false, ["tests timed out"], undefined]);
+});
+
+test("runChecks with testReruns 0 rejects on the first failing run", async () => {
+  const { run, calls } = testRuns(FLAKY_RUN, GREEN_RUN);
+  const result = await runChecks({ worktree: "/wt", rows: [row(FILE)], chore: sampleChore(), cfg: withReruns(0), run });
+  assert.equal(testCalls(calls), 1);
+  assert.deepEqual([result.passed, result.reasons, result.rerun], [false, ["tests failed (exit 1): 1289 passing, 1 failing"], undefined]);
+});
+
+test("failingTests reads mocha titles once per number and keeps at most 5", () => {
+  const inline = Array.from({ length: 7 }, (_, i) => `      ${i + 1}) test ${i + 1}`).join("\n");
+  assert.deepEqual(failingTests(`${inline}\n\n  1) suite\n       test 1:\n`), ["test 1", "test 2", "test 3", "test 4", "test 5"]);
+  assert.deepEqual(failingTests("# fail 1\nnot ok 1 - x\n"), []);
 });
 
 test("runChecks treats a missing linter as skipped, not failed", async () => {

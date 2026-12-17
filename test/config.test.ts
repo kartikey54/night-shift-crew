@@ -93,6 +93,18 @@ test("shift.maxDependencyChores defaults to 12 and must be a positive integer", 
   assert.deepEqual(problemsOf(raw), ["shift.maxDependencyChores: must be a positive integer"]);
 });
 
+test("shift.testReruns defaults to 1 and must be an integer of 0 or more", async () => {
+  const raw = await example();
+  delete raw.shift.testReruns;
+  assert.equal(validateConfig(raw, "/cfg").shift.testReruns, 1);
+  raw.shift.testReruns = 0;
+  assert.equal(validateConfig(raw, "/cfg").shift.testReruns, 0);
+  raw.shift.testReruns = 1.5;
+  assert.deepEqual(problemsOf(raw), ["shift.testReruns: must be an integer of 0 or more"]);
+  raw.shift.testReruns = -1;
+  assert.deepEqual(problemsOf(raw), ["shift.testReruns: must be an integer of 0 or more"]);
+});
+
 test("shift.chaosKillAfterMinutes defaults to null and must be positive when set", async () => {
   const raw = await example();
   assert.equal(validateConfig(raw, "/cfg").shift.chaosKillAfterMinutes, null);

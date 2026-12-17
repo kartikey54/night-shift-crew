@@ -14,6 +14,20 @@ export interface CheckResult {
   removed: number;
   testTail: string;
   lintTail: string;
+  /** Set when the first test run failed and the checker ran the tests again. */
+  rerun?: TestRerun;
+}
+
+export interface TestRerun {
+  /** Reruns done after the first failing run. */
+  reruns: number;
+  /** The configured `shift.testReruns`. */
+  allowed: number;
+  passed: boolean;
+  firstSummary: string;
+  firstTail: string;
+  /** Failing test titles from the first run, at most 5. */
+  flakyTests: string[];
 }
 
 const LOCKFILES = new Set(["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb"]);
@@ -115,27 +129,75 @@ function jestCount(text: string, word: string): string | undefined {
   return undefined;
 }
 
-/** Reads counts from common test runner summaries (node:test, mocha, jest), else reports the exit code. */
-export function summarizeTests(result: ProcResult): string {
-  const out = `${result.stdout}\n${result.stderr}`;
+/** Counts from common test runner summaries (node:test, mocha, jest), like "3 passing, 1 failing". */
+function testCounts(out: string): string | undefined {
   const passing = digitsBefore(out, " passing") ?? /# pass (\d+)/.exec(out)?.[1] ?? jestCount(out, " passed");
   const failing = digitsBefore(out, " failing") ?? /# fail (\d+)/.exec(out)?.[1] ?? jestCount(out, " failed");
+  if (passing === undefined) return undefined;
+  return `${passing} passing${failing === undefined ? "" : `, ${failing} failing`}`;
+}
+
+/** Reads counts from common test runner summaries (node:test, mocha, jest), else reports the exit code. */
+export function summarizeTests(result: ProcResult): string {
+  const counts = testCounts(`${result.stdout}\n${result.stderr}`);
   const verdict = result.timedOut ? "tests timed out" : result.code === 0 ? "tests passed" : `tests failed (exit ${result.code})`;
-  if (passing === undefined) return verdict;
-  return `${verdict}: ${passing} passing${failing === undefined ? "" : `, ${failing} failing`}`;
+  return counts === undefined ? verdict : `${verdict}: ${counts}`;
+}
+
+const MAX_FAILING_TITLES = 5;
+const MOCHA_FAILURE = /^\s*(\d+)\) (\S.*)$/;
+
+/** Failing test titles from mocha "  1) title" lines, the first line per number, at most 5. */
+export function failingTests(output: string): string[] {
+  const titles = new Map<string, string>();
+  for (const line of output.split(LINE_BREAK)) {
+    const match = MOCHA_FAILURE.exec(line);
+    if (match?.[1] !== undefined && match[2] !== undefined && !titles.has(match[1])) titles.set(match[1], match[2].trim());
+  }
+  return [...titles.values()].slice(0, MAX_FAILING_TITLES);
 }
 
 export interface TestRun {
   passed: boolean;
   timedOut: boolean;
   summary: string;
+  /** Counts like "3 passing, 1 failing" when the runner printed them. */
+  counts?: string;
+  /** Failing test titles when the runner printed them, at most 5. */
+  failures: string[];
   tail: string;
 }
 
 /** Runs the configured test command the way the checker always does, with the same timeout. */
 export async function runTestCommand(command: string, cwd: string, run: ProcRunner = runProcess): Promise<TestRun> {
   const tests = await runShell(run, command, { cwd, timeoutMs: COMMAND_TIMEOUT_MS });
-  return { passed: tests.code === 0 && !tests.timedOut, timedOut: tests.timedOut, summary: summarizeTests(tests), tail: tail(`${tests.stdout}\n${tests.stderr}`) };
+  const out = `${tests.stdout}\n${tests.stderr}`;
+  const counts = testCounts(out);
+  const passed = tests.code === 0 && !tests.timedOut;
+  return { passed, timedOut: tests.timedOut, summary: summarizeTests(tests), ...(counts === undefined ? {} : { counts }), failures: passed ? [] : failingTests(out), tail: tail(out) };
+}
+
+interface TestOutcome {
+  tests: TestRun;
+  rerun?: TestRerun;
+}
+
+function rerunSummary(first: TestRun, rerun: TestRerun): string {
+  return `tests passed on rerun ${rerun.reruns} of ${rerun.allowed} (first run: ${first.counts ?? first.summary})`;
+}
+
+/** Runs the tests, and after a failure that is not a timeout runs them again up to `reruns` times. */
+async function runTestsWithReruns(command: string, cwd: string, reruns: number, run: ProcRunner): Promise<TestOutcome> {
+  const first = await runTestCommand(command, cwd, run);
+  if (first.passed || first.timedOut || reruns === 0) return { tests: first };
+  let tests = first;
+  let done = 0;
+  while (!tests.passed && !tests.timedOut && done < reruns) {
+    done++;
+    tests = await runTestCommand(command, cwd, run);
+  }
+  const rerun: TestRerun = { reruns: done, allowed: reruns, passed: tests.passed, firstSummary: first.summary, firstTail: first.tail, flakyTests: first.failures };
+  return { tests: tests.passed ? { ...tests, summary: rerunSummary(first, rerun) } : tests, rerun };
 }
 
 export interface RunChecksInput {
@@ -194,7 +256,8 @@ export async function runChecks(input: RunChecksInput): Promise<CheckResult> {
     }
   }
   await runLint(input, run, result);
-  const tests = await runTestCommand(input.cfg.target.test, input.worktree, run);
+  const { tests, rerun } = await runTestsWithReruns(input.cfg.target.test, input.worktree, input.cfg.shift.testReruns, run);
+  if (rerun !== undefined) result.rerun = rerun;
   result.testSummary = tests.summary;
   result.testTail = tests.tail;
   if (!tests.passed) result.reasons.push(tests.summary);
