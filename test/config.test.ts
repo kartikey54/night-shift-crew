@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { ConfigError, loadConfig, validateConfig } from "../src/config.ts";
+
+const examplePath = new URL("../nightshift.config.example.json", import.meta.url).pathname;
+
+async function example(): Promise<Record<string, any>> {
+  return JSON.parse(await readFile(examplePath, "utf8"));
+}
+
+function problemsOf(raw: unknown): string[] {
+  try {
+    validateConfig(raw, "/cfg");
+  } catch (error) {
+    assert.ok(error instanceof ConfigError);
+    return error.problems;
+  }
+  return [];
+}
+
+test("the example config loads and paths resolve against the config folder", async () => {
+  const config = await loadConfig(examplePath);
+  const dir = examplePath.replace(/\/[^/]+$/, "");
+  assert.equal(config.target.repoDir, dir.replace(/\/[^/]+$/, "") + "/target");
+  assert.equal(config.stateDir, `${dir}/.nightshift`);
+  assert.equal(config.shift.autoMergeRisk, "low");
+  assert.equal(config.models.reviewer, "anthropic:claude-opus-5-5");
+});
+
+test("each bad field gets a clear message and all problems are reported at once", async () => {
+  const raw = await example();
+  raw.target.githubRepo = "not a repo";
+  raw.target.lint = "npx eslint";
+  raw.models.triage = "claude";
+  raw.shift.maxChores = -1;
+  raw.shift.autoMergeRisk = "tiny";
+  delete raw.sonar.projectKey;
+  const problems = problemsOf(raw);
+  assert.deepEqual(problems, [
+    'target.githubRepo: must look like owner/name (got "not a repo")',
+    'target.lint: must contain {files} (got "npx eslint")',
+    "sonar.projectKey: must be a non-empty string",
+    'models.triage: must be a vendor:model string like anthropic:claude-sonnet-5-5 (got "claude")',
+    "shift.maxChores: must be a positive integer",
+    "shift.autoMergeRisk: must be one of low, medium, high",
+  ]);
+});
+
+test("a missing section and a non-object config are reported", () => {
+  assert.ok(problemsOf(null).includes("config: must be a JSON object"));
+  assert.ok(problemsOf({}).includes("tirion: must be an object"));
+});
+
+test("loadConfig reports unreadable JSON", async () => {
+  await assert.rejects(loadConfig("/nonexistent/nightshift.json"), ConfigError);
+});
