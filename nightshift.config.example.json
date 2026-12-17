@@ -3,7 +3,7 @@
     "repoDir": "../target",
     "githubRepo": "kartikey54/nightshift-express",
     "baseBranch": "main",
-    "install": "npm ci --no-audit --no-fund --silent",
+    "install": "npm install --no-audit --no-fund --no-package-lock --silent",
     "test": "npm test --silent",
     "lint": "npx eslint {files}"
   },

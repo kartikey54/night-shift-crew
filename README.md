@@ -2,7 +2,8 @@
 
 An overnight crew of Omega agents that works through a repo's SonarQube backlog. Tirion makes every
 code change. Nothing is merged until the tests pass, SonarQube passes the pull request and a reviewer
-agent signs off. Anything risky stays open for a human. See `docs/SPEC.md`.
+agent signs off. Anything risky stays open for a human. Besides SonarQube issues, it also opens one
+upgrade pull request per outdated npm package (the dependency night watch). See `docs/SPEC.md`.
 
 ## Setup
 
@@ -30,7 +31,7 @@ Add `--config <path>` to use another config file. Each shift writes `runs/<shift
 ## Tests
 
 ```
-node --test test/
+npm test    # node --test "test/**/*.test.ts"
 ```
 
 All tests are offline. git, gh, SonarQube, Tirion and the models are faked. The pull-the-plug test

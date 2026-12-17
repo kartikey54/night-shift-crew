@@ -6,6 +6,9 @@ Every repo collects SonarQube issues that nobody has time to fix. Each one is sm
 backlog that never moves. The Night Shift crew works through that backlog overnight on a real codebase
 (a copy of Express 5 at `kartikey54/nightshift-express`) and leaves a morning report.
 
+A second kind of chore is the dependency night watch: one small pull request per outdated npm
+package, so upgrades do not pile up either. Every chore has a `kind`: `"sonar"` or `"dependency"`.
+
 The rule the crew lives by: **every code change is made by Tirion, and nothing is merged until the tests
 pass, SonarQube passes the pull request, and a reviewer agent signs off.** Anything risky is left as an
 open pull request for a human, never merged.
@@ -31,6 +34,9 @@ src/
   log.ts            run log: one human line + one JSONL event per call
   store.ts          atomic JSON read/write (write tmp, rename), file locks not needed
   sonar.ts          SonarQube Cloud client (fetch); pure parsing functions exported for tests
+  chores.ts         the Chore tagged union (sonar | dependency) and its titles and descriptions
+  deps.ts           dependency scout: `npm outdated --json` into dependency chores
+  install.ts        idempotent dependency install in a worktree (stamp file in the chore work dir)
   github.ts         gh wrapper locked to ONE repo from config; refuses any other repo
   git.ts            worktrees and branches in the target checkout
   tirion.ts         Tirion worker: Omega CommandSubagentRunner profile + JSONL result parser
@@ -52,13 +58,13 @@ nightshift.config.json
     "repoDir": "../target",
     "githubRepo": "kartikey54/nightshift-express",
     "baseBranch": "main",
-    "install": "npm ci --no-audit --no-fund --silent",
+    "install": "npm install --no-audit --no-fund --no-package-lock --silent",
     "test": "npm test --silent",
     "lint": "npx eslint {files}"
   },
   "sonar": { "url": "https://sonarcloud.io", "organization": "kartikey54", "projectKey": "kartikey54_nightshift-express" },
   "models": { "triage": "anthropic:claude-sonnet-5-5", "reviewer": "anthropic:claude-opus-5-5", "reporter": "anthropic:claude-sonnet-5-5" },
-  "tirion": { "command": "tirion", "mode": "build", "access": "workspace", "timeoutMinutes": 25 },
+  "tirion": { "command": "tirion", "mode": "build", "access": "workspace", "timeoutMinutes": 25, "permissionMode": "auto-approve-ask" },
   "shift": {
     "hours": 6.5,
     "maxChores": 30,
@@ -68,46 +74,69 @@ nightshift.config.json
     "gateTimeoutMinutes": 20,
     "maxChangedLines": 120,
     "issuesPerChore": 5,
-    "autoMergeRisk": "low"
+    "autoMergeRisk": "low",
+    "maxDependencyChores": 12
   },
   "runsDir": "runs",
   "stateDir": ".nightshift"
 }
 ```
 Validate every field with clear error messages. Paths are relative to the config file.
+`tirion.permissionMode` is one of `fail-on-ask`, `allow-and-record`, `auto-approve-ask` (default
+`auto-approve-ask`) and is passed to Tirion as `--prompt-permission-mode`. `shift.maxDependencyChores`
+(default 12) caps how many dependency chores one shift queues, so the night is not only upgrades.
 
 ## Roles (each is a separate, named unit with one job)
 
 1. **Scout** (code, no model). Pulls open issues from SonarQube for the base branch
    (`/api/issues/search?componentKeys=...&resolved=false&ps=500&p=N`, paginate; fields: key, rule,
    severity, type, message, component, line, effort, tags) and rule names (`/api/rules/show?key=`,
-   cached). Skips security hotspots and anything under `test/` or `node_modules`. Groups issues into
+   cached). Skips security hotspots and anything under `node_modules`; issues in test files are
+   included. Groups issues into
    candidate chores: same rule + same file, at most `issuesPerChore` issues per chore. Chore id is
    stable: `sq-<rule-slug>-<file-slug>` (so a re-scan after a restart produces the same ids).
-2. **Triage** (Omega agent, model `models.triage`). Gets the candidate list (rule, rule name, message,
-   file, lines, severity) and returns JSON only: for each chore `{id, decision: "fix"|"skip", risk:
+   It also runs `npm outdated --json` in the base checkout (exit code 1 is normal) and makes one
+   dependency chore per direct dependency: id `dep-<name>-<latest>`, fields kind `"dependency"`, name,
+   current, wanted, latest, bump `"major"|"minor"|"patch"`, section `"dependencies"|"devDependencies"`
+   and the current package.json range. If `npm outdated` fails, the scan logs it and goes on with
+   Sonar chores only.
+2. **Triage** (Omega agent, model `models.triage`). Gets one candidate list with both kinds (Sonar:
+   rule, rule name, message, file, lines, severity; dependency: package, section, current, latest,
+   bump) and returns JSON only: for each chore `{id, decision: "fix"|"skip", risk:
    "low"|"medium"|"high", reason}` plus an ordered list. Deterministic guard after the model: anything
-   of type VULNERABILITY or severity BLOCKER is forced to `risk: high`; a chore whose file is not in the
-   repo is dropped; the model cannot add ids it was not given. Parse with a tolerant JSON extractor
+   of type VULNERABILITY or severity BLOCKER is forced to `risk: high`; a major bump of a runtime
+   dependency (`dependencies`) is at least `risk: medium`; a Sonar chore whose file is not in the
+   repo is dropped; a package already at latest is dropped; the model cannot add ids it was not given. Parse with a tolerant JSON extractor
    (first `{` to last `}`), and fall back to "fix everything as medium, oldest first" if parsing fails
    twice, logging that it did.
 3. **Fixer** (Tirion, through Omega's `CommandSubagentRunner`). Runs in a fresh git worktree for the
-   chore. The prompt (written to a file, passed as `--prompt @file`) names the rule, its name, each
+   chore, whose dependencies the `prepare` step already installed. For a Sonar chore the prompt
+   (written to a file, passed as `--prompt @file`) names the rule, its name, each
    issue's file:line and message, and the house rules: fix only these issues, keep behaviour the same,
-   no new dependencies, do not touch tests unless an issue is in a test, run the tests. Command:
+   no new dependencies, do not touch tests unless an issue is in a test, dependencies are already
+   installed, run the tests. For a dependency chore it says: bump only that package in package.json to
+   the exact latest version in the range style the file already uses (`^x.y.z` stays `^`), run the
+   install command, adapt code or tests only if the new version requires it, run the tests, no other
+   dependency changes, no lockfiles. Command:
    `tirion -C <worktree> --prompt @<file> --format jsonl --mode build --access workspace
-   --prompt-permission-mode fail-on-ask --session-id <ns-choreId-aN>` and, when resuming a chore whose
+   --prompt-permission-mode <tirion.permissionMode> --session-id <ns-choreId-aN>` and, when resuming a chore whose
    fix step was interrupted, `--resume-existing` so Tirion continues the same session instead of
    starting over. Parse the JSONL stream: final answer text, session id, cost, input/output tokens,
    tool-call count, and any Vortex/SonarQube verification lines (keep them as evidence). The sandbox
    must pass through only PATH, HOME, TMPDIR and the env vars Tirion needs (`CLIPROXY_API_KEY`,
    `SONAR_TOKEN`), nothing else.
-4. **Checker** (code). In the worktree: `git diff --numstat` against the base; guard rules: at least one
+4. **Checker** (code). In the worktree: `git diff --numstat` against the base; guard rules for a Sonar
+   chore: at least one
    file changed; no file outside the chore's files changed except a test file that the fix needs, and
-   lockfiles never; no test file deleted; total changed lines <= `maxChangedLines`. Then run lint on
+   lockfiles never; no test file deleted; total changed lines <= `maxChangedLines`. For a dependency
+   chore: package.json must change; lockfiles never (the target has none); other files only under
+   `lib/`, `test/` and `examples/`; no test file deleted; total changed lines <= `maxChangedLines`.
+   The checker does not install, except for a dependency chore, where it reinstalls after package.json
+   changed (a failed reinstall fails the checks). Then run lint on
    the changed files and the full test command. Result `{passed, reasons[], testSummary, lintSummary,
    files[], added, removed}` with output tails (last 60 lines) kept for the report.
-5. **Gatekeeper** (code). Commits as "nightshift: fix <rule> in <file> (<n> issues)", pushes the
+5. **Gatekeeper** (code). Commits as "nightshift: fix <rule> in <file> (<n> issues)", or for a
+   dependency chore "nightshift: upgrade <name> <current> -> <latest>" (also the PR title), pushes the
    branch, opens a pull request through `github.ts` (title, body with the issues and the check
    results). Idempotent: if a PR for the branch exists, reuse it; if the branch is already pushed at the
    same commit, do not push again. Then waits for SonarQube's pull request analysis
@@ -134,15 +163,21 @@ the reviewer (`agentStep`) so each one is its own superstep and gets its own che
 
 `input -> prepare -> fix -> check -> publish -> gate -> review -> merge -> output`
 
+- `prepare` creates the worktree and runs `target.install` in it. It is idempotent: it skips the
+  install when `node_modules` exists and package.json has not changed since the last install, using a
+  stamp file (`install-stamp.json`, the package.json hash and the command) in the chore work dir. A
+  failed install ends the chore with status `error` before Tirion runs.
+
 - Conditional work is done inside the tools: if `check` failed, `publish`, `gate`, `review` and `merge`
   return `{skipped: true, reason}` quickly (no side effects) and the outcome is "rejected by checks".
   If gate is ERROR, review and merge skip and the outcome is "gate failed".
 - Every checkpoint is saved by an `onEvent` handler to `<stateDir>/chores/<choreId>/a<N>/checkpoint.json`
   (write tmp, rename) BEFORE the next step starts, plus a line in `checkpoints.jsonl`.
 - The runner is built the same way in every process (same tools, same agents, same providers).
-- The workflow output is the chore outcome: `{choreId, attempt, status: "merged"|"needs_human"|
+- The workflow output is the chore outcome: `{choreId, attempt, kind, what, status: "merged"|"needs_human"|
   "rejected_checks"|"gate_failed"|"review_rejected"|"error", pr?, gate?, checks, review?, tirion,
-  startedAt, finishedAt}`.
+  startedAt, finishedAt}`, plus `rule`, `file` and `issues` for a Sonar chore. `what` is one line such
+  as "fix javascript:S3504 in lib/router/index.js (4 issues)" or "upgrade debug 2.6.9 -> 4.4.1".
 
 ## The shift (night loop) and the pull-the-plug promise
 
@@ -162,7 +197,8 @@ triage, save, then loop. `resume`: load the shift, log a `system` line
 Loop rules: one chore at a time. After each outcome, append it to the ledger. If a chore failed with
 gate_failed or rejected_checks and attempts < maxAttempts, queue a new attempt whose Tirion prompt
 includes the failure (test tail, or the new SonarQube issues). Stop starting new chores at `ends at`
-or `maxChores`. Every `rescanMinutes`, re-scout and add new candidates (dedupe by id). When the queue is
+or `maxChores`. Every `rescanMinutes`, re-scout and add new candidates (dedupe by id); at most
+`maxDependencyChores` dependency chores are queued per shift, the rest are recorded as skipped. When the queue is
 empty but time remains, wait (sleep with a heartbeat log line every 10 minutes, "nothing to do,
 SonarQube rescan in N min") until the next rescan. At the end, check the base branch gate
 (`/api/qualitygates/project_status?projectKey=&branch=main`), write the report, and exit 0.
@@ -174,7 +210,7 @@ SIGINT/SIGTERM: finish writing state and exit; SIGKILL: state on disk is always 
 `2026-12-17 02:41:07  fixer      sq-s3504-lib-router-index: Tirion finished in 3m12s, 4 files, $0.41`
 (timestamp, role padded to 10, message) and to `events.jsonl` (ts, role, event, chore, data). Also echo
 the human line to stdout. Roles: system, scout, triage, fixer, checker, gatekeeper, sonarqube,
-reviewer, merger, reporter.
+reviewer, merger, reporter. At shift start a `system` line records the Tirion permission mode once.
 
 ## Report (`runs/<shiftId>/MORNING-REPORT.md` and `.html`)
 
@@ -182,8 +218,9 @@ Plain, honest, a little warm. Sections:
 1. Good morning paragraph (model-written from given facts only).
 2. The numbers: hours on shift, chores tried, merged, waiting for you, rejected, SonarQube issues closed
    on main (before vs after from scout counts), quality gate on main now, Tirion cost and tokens, restarts.
-3. Needs you: each open PR with link, why it was not merged.
-4. Merged while you slept: table (PR, rule, file, issues fixed, lines, tests, gate, reviewer note).
+3. Needs you: each open PR with link, what it does, why it was not merged.
+4. Merged while you slept: table (PR, what, lines, tests, gate, reviewer note). The "what" column
+   covers both kinds: a Sonar fix or a dependency upgrade.
 5. What went wrong: every failure, retry, gate failure, timeout and restart, in plain words, with times.
 6. Timeline: the key log lines.
 The HTML version is one self-contained file, no external assets, readable on a phone.
