@@ -20,6 +20,7 @@ export interface FakeOptions {
   gate?: GateStatus;
   prIssues?: SonarIssue[];
   tirionStatus?: TirionResult["status"];
+  installOk?: boolean;
   stateDir?: string;
   fix?: () => Promise<void>;
 }
@@ -99,6 +100,7 @@ export function fakeWorld(o: FakeOptions = {}): FakeWorld {
     sonar: fakeSonar(o),
     tirion: fakeTirion(o, counts),
     checks: async () => (bump(counts, "checks"), passingChecks(o.checksPass ?? true)),
+    install: async () => (bump(counts, "install"), { ran: true, ok: o.installOk ?? true, summary: o.installOk === false ? "install failed (exit 1)" : "install finished", tail: "npm ERR! boom" }),
     cfg,
     log: memoryLog(lines),
     now: () => new Date("2026-12-17T02:00:00Z"),

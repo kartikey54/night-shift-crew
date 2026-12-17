@@ -25,11 +25,15 @@ export interface ModelsConfig {
   reporter: string;
 }
 
+export type PermissionMode = "fail-on-ask" | "allow-and-record" | "auto-approve-ask";
+export const PERMISSION_MODES: readonly PermissionMode[] = ["fail-on-ask", "allow-and-record", "auto-approve-ask"];
+
 export interface TirionConfig {
   command: string;
   mode: string;
   access: string;
   timeoutMinutes: number;
+  permissionMode: PermissionMode;
 }
 
 export interface ShiftConfig {
@@ -98,11 +102,12 @@ class Reader {
     return ok ? value : 0;
   }
 
-  risk(obj: Obj, path: string, key: string): Risk {
+  oneOf<T extends string>(obj: Obj, path: string, key: string, allowed: readonly T[], fallback?: T): T {
     const value = obj[key];
-    if (typeof value === "string" && (RISKS as readonly string[]).includes(value)) return value as Risk;
-    this.problems.push(`${path}.${key}: must be one of ${RISKS.join(", ")}`);
-    return "low";
+    if (value === undefined && fallback !== undefined) return fallback;
+    if (typeof value === "string" && (allowed as readonly string[]).includes(value)) return value as T;
+    this.problems.push(`${path}.${key}: must be one of ${allowed.join(", ")}`);
+    return fallback ?? (allowed[0] as T);
   }
 }
 
@@ -146,6 +151,7 @@ function readTirion(r: Reader, root: Obj): TirionConfig {
     mode: r.text(t, "tirion", "mode"),
     access: r.text(t, "tirion", "access"),
     timeoutMinutes: r.num(t, "tirion", "timeoutMinutes", false),
+    permissionMode: r.oneOf(t, "tirion", "permissionMode", PERMISSION_MODES, "auto-approve-ask"),
   };
 }
 
@@ -160,7 +166,7 @@ function readShift(r: Reader, root: Obj): ShiftConfig {
     gateTimeoutMinutes: r.num(s, "shift", "gateTimeoutMinutes", false),
     maxChangedLines: r.num(s, "shift", "maxChangedLines"),
     issuesPerChore: r.num(s, "shift", "issuesPerChore"),
-    autoMergeRisk: r.risk(s, "shift", "autoMergeRisk"),
+    autoMergeRisk: r.oneOf(s, "shift", "autoMergeRisk", RISKS),
   };
 }
 

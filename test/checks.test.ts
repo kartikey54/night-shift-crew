@@ -43,11 +43,11 @@ test("runChecks skips commands when the guard fails", async () => {
   assert.equal(calls.length, 0);
 });
 
-test("runChecks runs install, lint on changed files and tests, keeping output tails", async () => {
+test("runChecks runs lint on changed files and tests without installing, keeping output tails", async () => {
   const longOutput = Array.from({ length: 100 }, (_, i) => `line ${i}`).join("\n");
   const { run, calls } = fakeProc((c) => (c.args[1]?.startsWith("npm test") ? { code: 1, stdout: `${longOutput}\n  3 passing\n  1 failing\n` } : undefined));
   const result = await runChecks({ worktree: "/wt", rows: [row(FILE)], choreFiles: [FILE], cfg: sampleConfig(), run });
-  assert.deepEqual(calls.map((c) => c.args[1]), ["npm ci --no-audit --no-fund --silent", `npx eslint '${FILE}'`, "npm test --silent"]);
+  assert.deepEqual(calls.map((c) => c.args[1]), [`npx eslint '${FILE}'`, "npm test --silent"]);
   assert.equal(result.passed, false);
   assert.deepEqual(result.reasons, ["tests failed (exit 1): 3 passing, 1 failing"]);
   assert.equal(result.lintSummary, "lint passed on 1 file(s)");

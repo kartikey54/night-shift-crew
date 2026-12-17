@@ -24,6 +24,7 @@ import type { CheckResult, RunChecksInput } from "./checks.ts";
 import type { Config } from "./config.ts";
 import type { Git } from "./git.ts";
 import type { GitHub } from "./github.ts";
+import type { InstallResult } from "./install.ts";
 import { formatDuration, type RunLog } from "./log.ts";
 import { waitForGate, type Chore, type GateStatus, type SonarClient, type SonarIssue, type WaitOptions } from "./sonar.ts";
 import { appendJsonLine, writeJsonAtomic } from "./store.ts";
@@ -70,6 +71,7 @@ export interface ChoreDeps {
   sonar: SonarClient;
   tirion: TirionWorker;
   checks: (input: RunChecksInput) => Promise<CheckResult>;
+  install: (worktree: string, workDir: string) => Promise<InstallResult>;
   cfg: Config;
   log: RunLog;
   now: () => Date;
@@ -189,6 +191,9 @@ function prepareStep(deps: ChoreDeps): ToolDefinition {
     const wt = await deps.git.ensureWorktree(input.choreId, input.attempt);
     const workDir = choreWorkDir(deps.cfg.stateDir, input.choreId, input.attempt);
     await deps.log.line("system", `${input.choreId}: attempt ${input.attempt} started on ${wt.branch}`, { event: "chore.started", chore: input.choreId });
+    const install = await deps.install(wt.path, workDir);
+    if (!install.ok) throw new Error(`${install.summary} in the worktree:\n${install.tail}`);
+    await deps.log.line("system", `${input.choreId}: ${install.summary}`, { event: "install.finished", chore: input.choreId, data: { ran: install.ran } });
     return { worktree: wt.path, branch: wt.branch, workDir, startedAt: deps.now().toISOString() } satisfies Prepared;
   });
 }

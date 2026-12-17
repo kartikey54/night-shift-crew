@@ -9,7 +9,7 @@
   },
   "sonar": { "url": "https://sonarcloud.io", "organization": "kartikey54", "projectKey": "kartikey54_nightshift-express" },
   "models": { "triage": "anthropic:claude-sonnet-5-5", "reviewer": "anthropic:claude-opus-5-5", "reporter": "anthropic:claude-sonnet-5-5" },
-  "tirion": { "command": "tirion", "mode": "build", "access": "workspace", "timeoutMinutes": 25 },
+  "tirion": { "command": "tirion", "mode": "build", "access": "workspace", "timeoutMinutes": 25, "permissionMode": "auto-approve-ask" },
   "shift": {
     "hours": 6.5,
     "maxChores": 30,

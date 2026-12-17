@@ -308,6 +308,7 @@ export async function startShift(env: ShiftEnv): Promise<number> {
   const shift = new Shift(env, newShift(env.now(), env.cfg.shift.hours));
   await shift.save();
   await shift.log.line("system", `shift ${shift.state.shiftId} started, ends at ${shift.state.endsAt}`, { event: "shift.started" });
+  await shift.log.line("system", `Tirion permission mode: ${env.cfg.tirion.permissionMode}`, { event: "shift.permission_mode" });
   await shift.loop();
   return shift.finish();
 }

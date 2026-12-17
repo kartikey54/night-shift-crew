@@ -150,12 +150,13 @@ export interface TirionArgsInput {
   sessionId: string;
   mode: string;
   access: string;
+  permissionMode: string;
   resume: boolean;
 }
 
 export function tirionArgs(o: TirionArgsInput): string[] {
   const args = ["-C", o.worktree, "--prompt", `@${o.promptFile}`, "--format", "jsonl", "--mode", o.mode, "--access", o.access];
-  args.push("--prompt-permission-mode", "fail-on-ask", "--session-id", o.sessionId);
+  args.push("--prompt-permission-mode", o.permissionMode, "--session-id", o.sessionId);
   if (o.resume) args.push("--resume-existing");
   return args;
 }
@@ -181,7 +182,7 @@ async function runOnce(cfg: TirionConfig, runner: SubagentRunnerLike, request: F
   const promptFile = join(request.workDir, "prompt.md");
   const streamPath = join(request.workDir, "tirion.jsonl");
   const sessionId = tirionSessionId(request.chore.id, request.attempt);
-  const args = tirionArgs({ worktree: request.worktree, promptFile, sessionId, mode: cfg.mode, access: cfg.access, resume });
+  const args = tirionArgs({ worktree: request.worktree, promptFile, sessionId, mode: cfg.mode, access: cfg.access, permissionMode: cfg.permissionMode, resume });
   const timeoutMs = Math.round(cfg.timeoutMinutes * 60_000);
   const profile = createShellSubagentProfile({ id: "tirion", name: "Tirion", command: cfg.command, args, timeoutMs });
   const sandbox = new LocalSandbox({ mode: "local", root: request.worktree, inheritEnv: false, secretEnv: [...TIRION_ENV] });

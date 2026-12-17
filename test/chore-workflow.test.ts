@@ -101,6 +101,18 @@ test("a reviewer rejection labels the PR needs-human and leaves it open", async 
   assert.equal(world.counts.merge, undefined);
 });
 
+test("prepare installs dependencies in the worktree and a failed install stops the chore before Tirion", async () => {
+  const ok = setup();
+  await ok.machine.run(input());
+  assert.equal(ok.world.counts.install, 1);
+  assert.ok(ok.world.lines.includes("system: sq-s3504-lib-router-index: install finished"));
+  const bad = setup({ installOk: false });
+  const outcome = await bad.machine.run(input());
+  assert.equal(outcome?.status, "error");
+  assert.match(outcome?.error ?? "", /prepare: .*install failed \(exit 1\)/);
+  assert.equal(bad.world.counts.fix, undefined);
+});
+
 test("a tool failure becomes an error outcome", async () => {
   const { machine } = setup({ fix: async () => Promise.reject(new Error("tirion not installed")) });
   const outcome = await machine.run(input());

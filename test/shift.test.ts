@@ -104,6 +104,7 @@ test("a shift scouts, triages, runs chores, retries a failed one with its failur
   assert.equal(state?.scans[0]?.open, 2);
   assert.equal(h.reports.length, 1);
   assert.ok(h.lines.some((l) => l.includes("sq-s3504-lib-a: rejected checks") && l.includes("queued attempt 2")));
+  assert.equal(h.lines.filter((l) => l === "system: Tirion permission mode: auto-approve-ask").length, 1);
 });
 
 test("an idle shift logs a heartbeat, rescans and ends at the end time", async () => {

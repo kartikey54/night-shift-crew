@@ -6,6 +6,7 @@ import { createChoreMachine, type ChoreDeps } from "./chore-workflow.ts";
 import { ConfigError, loadConfig, type Config } from "./config.ts";
 import { createGit } from "./git.ts";
 import { createGitHub } from "./github.ts";
+import { ensureInstalled } from "./install.ts";
 import { createRunLog, formatLine, maskSecrets, type RunLog } from "./log.ts";
 import { writeReport } from "./report.ts";
 import { abortableSleep, installSignalHandlers, loadShift, resumeShift, runDirOf, scout, startShift, type ShiftCrew, type ShiftEnv, type ShiftState } from "./shift.ts";
@@ -60,6 +61,7 @@ function buildDeps(cfg: Config, log: RunLog): ChoreDeps {
     sonar: createSonarClient(cfg.sonar, sonarToken()),
     tirion: createTirionWorker(cfg.tirion),
     checks: runChecks,
+    install: (worktree, workDir) => ensureInstalled({ worktree, workDir, command: cfg.target.install }),
     cfg,
     log,
     now: () => new Date(),

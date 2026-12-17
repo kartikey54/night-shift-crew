@@ -116,16 +116,8 @@ export async function runChecks(input: RunChecksInput): Promise<CheckResult> {
   const run = input.run ?? runProcess;
   const result = emptyResult(input.rows, guardDiff(input.rows, input.choreFiles, input.cfg.shift.maxChangedLines));
   if (result.reasons.length > 0) return result;
-  const options = { cwd: input.worktree, timeoutMs: COMMAND_TIMEOUT_MS };
-  const install = await runShell(run, input.cfg.target.install, options);
-  if (install.code !== 0) {
-    result.reasons.push(`install failed (exit ${install.code})`);
-    result.testTail = tail(`${install.stdout}\n${install.stderr}`);
-    result.passed = false;
-    return result;
-  }
   await runLint(input, run, result);
-  const tests = await runShell(run, input.cfg.target.test, options);
+  const tests = await runShell(run, input.cfg.target.test, { cwd: input.worktree, timeoutMs: COMMAND_TIMEOUT_MS });
   result.testSummary = summarizeTests(tests);
   result.testTail = tail(`${tests.stdout}\n${tests.stderr}`);
   if (tests.code !== 0 || tests.timedOut) result.reasons.push(result.testSummary);

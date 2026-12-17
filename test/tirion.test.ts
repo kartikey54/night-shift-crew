@@ -29,8 +29,8 @@ test("parseTirionStream skips bad lines, joins text deltas and keeps verificatio
 });
 
 test("tirionArgs with and without --resume-existing", () => {
-  const base = { worktree: "/wt", promptFile: "/w/prompt.md", sessionId: tirionSessionId("sq-a", 2), mode: "build", access: "workspace" };
-  const fresh = ["-C", "/wt", "--prompt", "@/w/prompt.md", "--format", "jsonl", "--mode", "build", "--access", "workspace", "--prompt-permission-mode", "fail-on-ask", "--session-id", "ns-sq-a-a2"];
+  const base = { worktree: "/wt", promptFile: "/w/prompt.md", sessionId: tirionSessionId("sq-a", 2), mode: "build", access: "workspace", permissionMode: "auto-approve-ask" };
+  const fresh = ["-C", "/wt", "--prompt", "@/w/prompt.md", "--format", "jsonl", "--mode", "build", "--access", "workspace", "--prompt-permission-mode", "auto-approve-ask", "--session-id", "ns-sq-a-a2"];
   assert.deepEqual(tirionArgs({ ...base, resume: false }), fresh);
   assert.deepEqual(tirionArgs({ ...base, resume: true }), [...fresh, "--resume-existing"]);
 });
@@ -52,7 +52,7 @@ test("the worker runs Tirion through Omega with an env allowlist and keeps the w
   const dir = await mkdtemp(join(tmpdir(), "ns-tirion-"));
   process.env.SONAR_TOKEN = "sonar-test-token";
   process.env.NS_SHOULD_NOT_LEAK = "leak";
-  const worker = createTirionWorker({ command: fakeTirion, mode: "build", access: "workspace", timeoutMinutes: 1 });
+  const worker = createTirionWorker({ command: fakeTirion, mode: "build", access: "workspace", timeoutMinutes: 1, permissionMode: "allow-and-record" });
   const result = await worker.fix({ chore: sampleChore(), attempt: 1, worktree: dir, workDir: join(dir, "work"), resume: false });
   assert.equal(result.status, "succeeded");
   assert.equal(result.sessionId, "sess_fd758b6233dd1592");
@@ -64,13 +64,14 @@ test("the worker runs Tirion through Omega with an env allowlist and keeps the w
   assert.ok(info.data.env.includes("PATH"));
   assert.ok(!info.data.env.includes("NS_SHOULD_NOT_LEAK"));
   assert.ok(info.data.args.includes("ns-sq-s3504-lib-router-index-a1"));
+  assert.equal(info.data.args[info.data.args.indexOf("--prompt-permission-mode") + 1], "allow-and-record");
   assert.match(await readFile(join(dir, "work", "prompt.md"), "utf8"), /Rule: javascript:S3504/);
 });
 
 test("the worker starts a fresh session when --resume-existing finds none", async () => {
   await chmod(fakeTirion, 0o755);
   const dir = await mkdtemp(join(tmpdir(), "ns-tirion-"));
-  const worker = createTirionWorker({ command: fakeTirion, mode: "build", access: "workspace", timeoutMinutes: 1 });
+  const worker = createTirionWorker({ command: fakeTirion, mode: "build", access: "workspace", timeoutMinutes: 1, permissionMode: "auto-approve-ask" });
   await writeFile(join(dir, ".no-session"), "");
   const result = await worker.fix({ chore: sampleChore(), attempt: 1, worktree: dir, workDir: join(dir, "work"), resume: true });
   assert.equal(result.status, "succeeded");

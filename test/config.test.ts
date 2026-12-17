@@ -47,6 +47,16 @@ test("each bad field gets a clear message and all problems are reported at once"
   ]);
 });
 
+test("tirion.permissionMode defaults to auto-approve-ask and is validated", async () => {
+  const raw = await example();
+  delete raw.tirion.permissionMode;
+  assert.equal(validateConfig(raw, "/cfg").tirion.permissionMode, "auto-approve-ask");
+  raw.tirion.permissionMode = "fail-on-ask";
+  assert.equal(validateConfig(raw, "/cfg").tirion.permissionMode, "fail-on-ask");
+  raw.tirion.permissionMode = "yolo";
+  assert.deepEqual(problemsOf(raw), ["tirion.permissionMode: must be one of fail-on-ask, allow-and-record, auto-approve-ask"]);
+});
+
 test("a missing section and a non-object config are reported", () => {
   assert.ok(problemsOf(null).includes("config: must be a JSON object"));
   assert.ok(problemsOf({}).includes("tirion: must be an object"));
