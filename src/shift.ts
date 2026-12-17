@@ -1,9 +1,10 @@
 import { join } from "node:path";
-import type { AgentWorkflowCheckpoint } from "@future-agi/omega-core";
+import type { AgentWorkflowCheckpoint, AgentWorkflowStreamEventHandler } from "@future-agi/omega-core";
 import { runTriage, type AgentCaller, type FileExists, type TriageDecision, type TriageResult } from "./agents.ts";
 import { choreWorkDir, createCheckpointSaver, stepPosition, type ChoreMachine, type ChoreOutcome } from "./chore-workflow.ts";
 import type { Config } from "./config.ts";
-import type { RunLog } from "./log.ts";
+import { Heartbeat, readLastHeartbeat } from "./heartbeat.ts";
+import { formatDuration, type RunLog } from "./log.ts";
 import type { Chore, DependencyChore, SonarChore } from "./chores.ts";
 import { groupIntoChores, isScoutable, type GateStatus, type SonarClient } from "./sonar.ts";
 import { readJson, writeJsonAtomic } from "./store.ts";
@@ -27,6 +28,10 @@ export interface RestartRecord {
   at: string;
   choreId?: string;
   step?: string;
+  /** When the previous process last proved it was alive. */
+  lastHeartbeatAt?: string;
+  /** How long no process was running: restart time minus the last heartbeat. */
+  downMs?: number;
 }
 
 export interface ShiftState {
@@ -66,7 +71,7 @@ export interface ShiftEnv {
 }
 
 const MINUTE = 60_000;
-const HEARTBEAT_MS = 10 * MINUTE;
+const IDLE_LOG_MS = 10 * MINUTE;
 const RETRY_STATUSES = new Set(["gate_failed", "rejected_checks"]);
 
 export function shiftPath(stateDir: string): string {
@@ -191,6 +196,7 @@ class Shift {
   readonly log: RunLog;
   readonly crew: ShiftCrew;
   readonly runDir: string;
+  readonly heartbeat: Heartbeat;
   private lastScanAt = 0;
   private readonly checkpointFiles = new Set<string>();
 
@@ -200,6 +206,7 @@ class Shift {
     this.runDir = runDirOf(env.cfg, state.shiftId);
     this.log = env.makeLog(this.runDir);
     this.crew = env.makeCrew(this.log);
+    this.heartbeat = new Heartbeat({ runDir: this.runDir, stateDir: env.cfg.stateDir, log: this.log, now: env.now });
     const last = state.scans.at(-1);
     this.lastScanAt = last === undefined ? 0 : Date.parse(last.at);
   }
@@ -251,7 +258,7 @@ class Shift {
     const until = Math.min(nextScan, Date.parse(this.state.endsAt));
     const minutes = Math.max(0, Math.ceil((nextScan - this.env.now().getTime()) / MINUTE));
     await this.log.line("system", `nothing to do, SonarQube rescan in ${minutes} min`, { event: "idle" });
-    const wait = Math.max(1000, Math.min(HEARTBEAT_MS, until - this.env.now().getTime()));
+    const wait = Math.max(1000, Math.min(IDLE_LOG_MS, until - this.env.now().getTime()));
     await this.env.sleep(wait, this.env.signal);
   }
 
@@ -259,8 +266,13 @@ class Shift {
     const { item } = work;
     const checkpoint = work.resumeFrom ? await this.checkpointOf(item) : undefined;
     const input = { choreId: item.choreId, attempt: item.attempt, chore: item.chore, triageRisk: item.triage.risk, ...(item.priorFailure ? { priorFailure: item.priorFailure } : {}) };
-    const options = { onEvent: createCheckpointSaver(this.workDir(item)), signal: this.env.signal, ...(checkpoint ? { checkpoint } : {}) };
-    const outcome = await this.crew.machine.run(input, options);
+    const saveCheckpoint = createCheckpointSaver(this.workDir(item));
+    const onEvent: AgentWorkflowStreamEventHandler = async (event) => {
+      if (event.kind === "workflow.step.started" && event.nodeId !== undefined) this.heartbeat.setActivity(item.choreId, event.nodeId);
+      await saveCheckpoint(event);
+    };
+    const options = { onEvent, signal: this.env.signal, ...(checkpoint ? { checkpoint } : {}) };
+    const outcome = await this.crew.machine.run(input, options).finally(() => this.heartbeat.clearActivity());
     if (outcome === undefined) return false;
     await this.record(item, outcome);
     return true;
@@ -277,6 +289,15 @@ class Shift {
   }
 
   async loop(): Promise<void> {
+    await this.heartbeat.start();
+    try {
+      await this.work();
+    } finally {
+      this.heartbeat.stop();
+    }
+  }
+
+  async work(): Promise<void> {
     while (!this.env.signal.aborted) {
       const stop = shouldStop(this.state, this.env.now(), this.env.cfg.shift.maxChores);
       if (stop !== undefined) {
@@ -351,20 +372,31 @@ export async function resumeShift(env: ShiftEnv): Promise<number> {
   const shift = new Shift(env, state);
   await shift.indexCheckpoints();
   const work = nextWork(state, (id, attempt) => shift.hasCheckpointFile(id, attempt));
-  const restart: RestartRecord = { at: env.now().toISOString() };
-  let where = "the queue is empty";
+  const now = env.now();
+  const restart: RestartRecord = { at: now.toISOString() };
+  const lastBeat = await readLastHeartbeat(env.cfg.stateDir);
+  if (lastBeat !== undefined) {
+    restart.lastHeartbeatAt = lastBeat.toISOString();
+    restart.downMs = Math.max(0, now.getTime() - lastBeat.getTime());
+  }
+  let where = "with an empty queue";
   if (work !== undefined) {
     const cp = work.resumeFrom ? await shift.checkpointOf(work.item) : undefined;
     const pos = cp === undefined ? { name: "prepare", k: 2 } : stepPosition(cp);
     restart.choreId = work.item.choreId;
     restart.step = pos.name;
-    where = `chore ${work.item.choreId} (step ${pos.name}, ${pos.k} of 9)`;
+    where = `at chore ${work.item.choreId} (step ${pos.name}, ${pos.k} of 9)`;
   }
   state.restarts.push(restart);
   await shift.save();
-  await shift.log.line("system", `process restarted, picked up again at ${where}`, { event: "shift.resumed", ...(restart.choreId ? { chore: restart.choreId } : {}) });
+  const message = `process restarted after ${downText(restart.downMs)} down, picked up again ${where}; finished steps are not repeated`;
+  await shift.log.line("system", message, { event: "shift.resumed", ...(restart.choreId ? { chore: restart.choreId } : {}), data: { downMs: restart.downMs ?? null } });
   await shift.loop();
   return shift.finish();
+}
+
+export function downText(downMs: number | undefined): string {
+  return downMs === undefined ? "an unknown time" : formatDuration(downMs);
 }
 
 /** What a supervisor calls: resume the unfinished shift if there is one, otherwise start a new one. */

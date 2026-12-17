@@ -20,7 +20,7 @@ test("computeFacts counts the shift from the ledger", async () => {
   assert.equal(f.waiting, 1);
   assert.equal(f.costUsd, 1);
   assert.equal(f.inputTokens, 110000);
-  assert.equal(f.restarts, 1);
+  assert.equal(f.restarts, 2);
   assert.deepEqual([f.issuesBefore, f.issuesAfter], [42, 36]);
 });
 
@@ -36,7 +36,8 @@ test("the markdown report has the numbers, needs-you links, merged rows of both 
   assert.match(md, /\| \[#12\]\(.*pull\/12\) \| fix javascript:S3504 in lib\/router\/index\.js \(4 issues\) \| \+6 -6 \| tests passed: 1200 passing \| OK \|/);
   assert.match(md, /\| \[#14\]\(.*pull\/14\) \| upgrade debug 2\.6\.9 -> 4\.4\.1 \| \+1 -1 \| tests passed: 1200 passing \| OK \| Only the debug range changed \|/);
   assert.match(md, /- \d\d:\d\d sq-s1481-lib-response attempt 1 was rejected by the checks: checks failed/);
-  assert.match(md, /The process restarted and picked up again at sq-s1481-lib-response \(step fix\)/);
+  assert.match(md, /The process restarted after 12m30s down and picked up again at sq-s1481-lib-response \(step fix\)/);
+  assert.match(md, /The process restarted and picked up again with an empty queue/);
   assert.match(md, /Tirion timed out on sq-s1481-lib-response attempt 2/);
   assert.match(md, /shift over/);
 });

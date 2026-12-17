@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TriageResult } from "../src/agents.ts";
@@ -121,6 +121,27 @@ test("a scan queues dependency chores next to Sonar chores, and survives npm out
   assert.ok(broken.lines.some((l) => l.includes("npm outdated failed, no dependency chores this scan")));
 });
 
+test("a shift touches the heartbeat file and tracks the running step from workflow events", async () => {
+  const seen: (string | undefined)[] = [];
+  const h = await harness(["merged"], ["lib/a.js"]);
+  const crew = h.env.makeCrew;
+  h.env.makeCrew = (log) => {
+    const c = crew(log);
+    const run = c.machine.run;
+    c.machine = {
+      workflow: c.machine.workflow,
+      run: async (input, options = {}) => {
+        await options.onEvent?.({ kind: "workflow.step.started", nodeId: "fix", timestamp: "", workflowId: "w", workflowRunId: "r", traceId: "t" });
+        seen.push((await readFile(join(h.cfg.stateDir, "heartbeat"), "utf8")).trim());
+        return run(input, options);
+      },
+    };
+    return c;
+  };
+  assert.equal(await startShift(h.env), 0);
+  assert.equal(seen[0], START.toISOString());
+});
+
 test("an idle shift logs a heartbeat, rescans and ends at the end time", async () => {
   const h = await harness([], []);
   h.cfg.shift.maxChores = 5;
@@ -197,11 +218,13 @@ test("resume logs where it picked up and resumes the chore from its checkpoint",
   await saveShift(h.cfg.stateDir, state);
   const cp = { id: "c", phase: "after_superstep", superstep: 1, createdAt: "", completedNodeIds: ["input", "prepare"], scheduledNodeIds: [], matchedEdgeIds: [], nextNodeIds: ["fix"], state: {} };
   await writeJsonAtomic(join(choreWorkDir(h.cfg.stateDir, "sq-x", 1), "checkpoint.json"), cp);
+  const lastBeat = new Date(START.getTime() - 125_000).toISOString();
+  await writeFile(join(h.cfg.stateDir, "heartbeat"), `${lastBeat}\n`);
   assert.equal(await resumeShift(h.env), 0);
-  assert.ok(h.lines.includes("system: process restarted, picked up again at chore sq-x (step fix, 3 of 9)"));
+  assert.ok(h.lines.includes("system: process restarted after 2m05s down, picked up again at chore sq-x (step fix, 3 of 9); finished steps are not repeated"));
   assert.deepEqual(h.runs[0]?.options.checkpoint, cp);
   const after = await loadShift(h.cfg.stateDir);
-  assert.deepEqual(after?.restarts.map((r) => [r.choreId, r.step]), [["sq-x", "fix"]]);
+  assert.deepEqual(after?.restarts.map((r) => [r.choreId, r.step, r.downMs, r.lastHeartbeatAt]), [["sq-x", "fix", 125_000, lastBeat]]);
   assert.equal(after?.outcomes.length, 1);
 });
 
@@ -216,7 +239,7 @@ test("run starts a shift when none is unfinished and resumes one that is", async
   state.scans = [{ at: START.toISOString(), open: 1, added: 1, fallback: false }];
   await saveShift(again.cfg.stateDir, state);
   assert.equal(await runShift(again.env), 0);
-  assert.ok(again.lines.some((l) => l.includes("process restarted")));
+  assert.ok(again.lines.some((l) => l.startsWith("system: process restarted after an unknown time down")));
   assert.equal((await loadShift(again.cfg.stateDir))?.shiftId, state.shiftId);
   assert.equal(await runShift(again.env), 0, "a finished shift is followed by a new one");
 });

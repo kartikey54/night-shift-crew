@@ -2,8 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { AgentCaller } from "./agents.ts";
 import type { ChoreOutcome, ChoreStatus } from "./chore-workflow.ts";
-import type { RunLog } from "./log.ts";
-import type { ShiftState } from "./shift.ts";
+import { formatDuration, type RunLog } from "./log.ts";
+import type { RestartRecord, ShiftState } from "./shift.ts";
 
 export interface NeedsYouRow {
   pr: string;
@@ -95,6 +95,12 @@ function mergedRow(o: ChoreOutcome): MergedRow {
   };
 }
 
+export function restartText(r: RestartRecord): string {
+  const gap = r.downMs === undefined ? "" : ` after ${formatDuration(r.downMs)} down`;
+  const where = r.choreId === undefined ? " with an empty queue" : ` at ${r.choreId} (step ${r.step ?? "?"})`;
+  return `The process restarted${gap} and picked up again${where}`;
+}
+
 function failureRows(state: ShiftState): FailureRow[] {
   const fromOutcomes = state.outcomes
     .filter((o) => o.status !== "merged")
@@ -102,7 +108,7 @@ function failureRows(state: ShiftState): FailureRow[] {
   const fromTirion = state.outcomes
     .filter((o) => o.tirion?.status === "timed_out")
     .map((o) => ({ at: o.finishedAt, text: `Tirion timed out on ${o.choreId} attempt ${o.attempt}` }));
-  const fromRestarts = state.restarts.map((r) => ({ at: r.at, text: `The process restarted and picked up again${r.choreId ? ` at ${r.choreId} (step ${r.step ?? "?"})` : ""}` }));
+  const fromRestarts = state.restarts.map((r) => ({ at: r.at, text: restartText(r) }));
   return [...fromOutcomes, ...fromTirion, ...fromRestarts].sort((a, b) => a.at.localeCompare(b.at)).map((f) => ({ at: hhmm(f.at), text: f.text }));
 }
 

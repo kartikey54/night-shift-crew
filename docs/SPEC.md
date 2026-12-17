@@ -187,7 +187,9 @@ history, restarts list. `runs/<shiftId>/` holds the log and report.
 
 `start`: create a shift (refuse if an unfinished one exists, tell the user to `resume`), scout,
 triage, save, then loop. `resume`: load the shift, log a `system` line
-"process restarted, picked up again at chore X (step <name>, <k> of 9)", and continue:
+"process restarted after <gap> down, picked up again at chore X (step <name>, <k> of 9); finished steps
+are not repeated" (the gap is the restart time minus the last heartbeat), record the restart in
+shift.json (time, chore, step, last heartbeat, down time), and continue:
 - a chore with a finished outcome is never run again;
 - a chore with a saved checkpoint and no outcome is resumed with `runner.resume(workflow, input,
   {checkpoint})` so finished steps are not repeated (the step in flight runs again; every tool is
