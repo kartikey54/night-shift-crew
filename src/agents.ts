@@ -1,0 +1,258 @@
+import {
+  createOmega,
+  createProviderFromModel,
+  ProviderRegistry,
+  type AgentSpec,
+  type ContentPart,
+  type ModelProvider,
+  type ModelRequest,
+  type ModelResponse,
+  type OmegaApp,
+} from "@future-agi/omega-core";
+import type { CheckResult } from "./checks.ts";
+import { RISKS, type ModelsConfig, type Risk } from "./config.ts";
+import { extractJson, isRecord } from "./json.ts";
+import type { RunLog } from "./log.ts";
+import type { Chore, GateStatus } from "./sonar.ts";
+
+export type { Risk } from "./config.ts";
+
+export interface TriageDecision {
+  id: string;
+  decision: "fix" | "skip";
+  risk: Risk;
+  reason: string;
+}
+
+export interface TriageResult {
+  decisions: TriageDecision[];
+  order: string[];
+  fallback: boolean;
+}
+
+export interface ReviewVerdict {
+  approve: boolean;
+  risk: Risk;
+  summary: string;
+  concerns: string[];
+  skipped?: boolean;
+}
+
+/** Sent as the review step input when there is nothing to review; the reviewer provider answers it with no model call. */
+export const REVIEW_SKIP = "NIGHTSHIFT_REVIEW_SKIPPED";
+export const DIFF_LINE_LIMIT = 400;
+
+export type AgentCaller = (agentId: string, input: string) => Promise<string>;
+export type FileExists = (file: string) => boolean;
+
+const JSON_ONLY = "Reply with one JSON object only. No prose, no code fences.";
+
+export function triageSpec(model: string): AgentSpec {
+  return {
+    id: "triage",
+    name: "Triage",
+    model,
+    temperature: 0,
+    instructions: [
+      "You triage SonarQube issues for an overnight bot that fixes them with small pull requests.",
+      "For each candidate chore decide fix or skip, and rate the risk that the fix changes behaviour: low, medium or high.",
+      "Skip chores that need design decisions, public API changes or big rewrites.",
+      'Return {"decisions":[{"id":"...","decision":"fix"|"skip","risk":"low"|"medium"|"high","reason":"..."}],"order":["id", ...]}.',
+      "order lists the chores to fix, safest and most valuable first. Use only the ids you were given.",
+      JSON_ONLY,
+    ].join("\n"),
+  };
+}
+
+export function reviewerSpec(model: string): AgentSpec {
+  return {
+    id: "reviewer",
+    name: "Reviewer",
+    model,
+    temperature: 0,
+    instructions: [
+      "You review a small pull request made by a bot to fix SonarQube issues. Be strict.",
+      "Approve only if the diff fixes the listed issues, keeps behaviour the same and touches nothing else.",
+      'Return {"approve":true|false,"risk":"low"|"medium"|"high","summary":"one sentence","concerns":["..."]}.',
+      JSON_ONLY,
+    ].join("\n"),
+  };
+}
+
+export function reporterSpec(model: string): AgentSpec {
+  return {
+    id: "reporter",
+    name: "Reporter",
+    model,
+    temperature: 0.3,
+    instructions: [
+      "You write the opening paragraph of a morning report about an overnight bot shift.",
+      "Plain, honest and a little warm. Three to five short sentences. No em-dashes.",
+      "Use only the numbers and facts you are given. Never invent or round numbers.",
+    ].join("\n"),
+  };
+}
+
+export function triagePrompt(chores: readonly Chore[]): string {
+  const list = chores.map((c) => ({
+    id: c.id,
+    rule: c.rule,
+    ruleName: c.ruleName,
+    file: c.file,
+    severity: c.severity,
+    types: c.types,
+    issues: c.issues.map((i) => ({ line: i.line ?? null, message: i.message })),
+  }));
+  return `Candidate chores:\n${JSON.stringify(list, null, 2)}`;
+}
+
+export function trimDiff(diff: string, maxLines = DIFF_LINE_LIMIT): string {
+  const lines = diff.split("\n");
+  if (lines.length <= maxLines) return diff;
+  return `${lines.slice(0, maxLines).join("\n")}\n... trimmed ${lines.length - maxLines} lines`;
+}
+
+export interface ReviewInput {
+  chore: Chore;
+  diff: string;
+  checks: CheckResult;
+  gate: GateStatus | "TIMEOUT";
+}
+
+export function reviewPrompt(input: ReviewInput): string {
+  const issues = input.chore.issues.map((i) => `- ${i.file}:${i.line ?? "?"} ${i.message}`).join("\n");
+  return [
+    `Rule: ${input.chore.rule} (${input.chore.ruleName})`,
+    `Issues:\n${issues}`,
+    `Checks: ${input.checks.passed ? "passed" : "failed"}. ${input.checks.testSummary}. ${input.checks.lintSummary}.`,
+    `Changed: ${input.checks.files.join(", ")} (+${input.checks.added} -${input.checks.removed})`,
+    `SonarQube quality gate on the pull request: ${input.gate}`,
+    `Diff:\n${trimDiff(input.diff)}`,
+  ].join("\n\n");
+}
+
+function isRisk(value: unknown): value is Risk {
+  return typeof value === "string" && (RISKS as readonly string[]).includes(value);
+}
+
+export function riskAtMost(risk: Risk, limit: Risk): boolean {
+  return RISKS.indexOf(risk) <= RISKS.indexOf(limit);
+}
+
+function forcedHigh(chore: Chore): boolean {
+  return chore.types.includes("VULNERABILITY") || chore.severity === "BLOCKER";
+}
+
+function decide(chore: Chore, raw: Record<string, unknown> | undefined): TriageDecision {
+  if (raw === undefined) return { id: chore.id, decision: "skip", risk: "medium", reason: "not triaged by the model" };
+  const risk = forcedHigh(chore) ? "high" : isRisk(raw.risk) ? raw.risk : "medium";
+  const decision = raw.decision === "fix" ? "fix" : "skip";
+  return { id: chore.id, decision, risk, reason: typeof raw.reason === "string" ? raw.reason : "" };
+}
+
+function orderOf(decisions: readonly TriageDecision[], rawOrder: unknown): string[] {
+  const fixIds = new Set(decisions.filter((d) => d.decision === "fix").map((d) => d.id));
+  const requested = Array.isArray(rawOrder) ? rawOrder.filter((id): id is string => typeof id === "string" && fixIds.has(id)) : [];
+  const unique = [...new Set(requested)];
+  return [...unique, ...[...fixIds].filter((id) => !unique.includes(id))];
+}
+
+/** Applies the deterministic rules to a model reply; undefined means the reply had no usable decisions. */
+export function guardTriage(raw: unknown, chores: readonly Chore[], fileExists: FileExists): TriageResult | undefined {
+  if (!isRecord(raw) || !Array.isArray(raw.decisions)) return undefined;
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const item of raw.decisions) {
+    if (isRecord(item) && typeof item.id === "string") byId.set(item.id, item);
+  }
+  const decisions = chores.filter((c) => fileExists(c.file)).map((c) => decide(c, byId.get(c.id)));
+  return { decisions, order: orderOf(decisions, raw.order), fallback: false };
+}
+
+export function fallbackTriage(chores: readonly Chore[], fileExists: FileExists): TriageResult {
+  const kept = chores.filter((c) => fileExists(c.file));
+  const sorted = [...kept].sort((a, b) => (a.oldest || "~").localeCompare(b.oldest || "~") || a.id.localeCompare(b.id));
+  const decisions = sorted.map((c): TriageDecision => ({ id: c.id, decision: "fix", risk: forcedHigh(c) ? "high" : "medium", reason: "fallback: triage reply unusable" }));
+  return { decisions, order: decisions.map((d) => d.id), fallback: true };
+}
+
+export async function runTriage(call: AgentCaller, chores: readonly Chore[], fileExists: FileExists, log: RunLog): Promise<TriageResult> {
+  if (chores.length === 0) return { decisions: [], order: [], fallback: false };
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const result = guardTriage(extractJson(await call("triage", triagePrompt(chores))), chores, fileExists);
+      if (result !== undefined) return result;
+      await log.line("triage", `reply ${attempt} could not be parsed`, { event: "triage.unparsed" });
+    } catch (error) {
+      await log.line("triage", `model call ${attempt} failed: ${(error as Error).message}`, { event: "triage.error" });
+    }
+  }
+  await log.line("triage", "falling back to fix everything as medium risk, oldest first", { event: "triage.fallback" });
+  return fallbackTriage(chores, fileExists);
+}
+
+const UNPARSED: ReviewVerdict = { approve: false, risk: "high", summary: "reviewer reply could not be parsed", concerns: [] };
+
+export function parseReview(text: string): ReviewVerdict {
+  const raw = extractJson(text);
+  if (!isRecord(raw)) return { ...UNPARSED };
+  if (raw.skipped === true) return { approve: false, risk: "high", summary: "review skipped", concerns: [], skipped: true };
+  if (typeof raw.approve !== "boolean") return { ...UNPARSED };
+  return {
+    approve: raw.approve,
+    risk: isRisk(raw.risk) ? raw.risk : "high",
+    summary: typeof raw.summary === "string" ? raw.summary : "",
+    concerns: Array.isArray(raw.concerns) ? raw.concerns.filter((c): c is string => typeof c === "string") : [],
+  };
+}
+
+export function textOf(content: string | readonly ContentPart[]): string {
+  if (typeof content === "string") return content;
+  return content.map((part) => ("text" in part && typeof part.text === "string" ? part.text : "")).join("");
+}
+
+function lastUserText(request: ModelRequest): string {
+  const user = [...request.messages].reverse().find((m) => m.role === "user");
+  return user === undefined ? "" : textOf(user.content).trim();
+}
+
+/** Wraps the reviewer's provider so a REVIEW_SKIP input is answered locally with no model call. Streaming is hidden so every call goes through generate. */
+export function skipAwareProvider(inner: ModelProvider): ModelProvider {
+  const skipped: ModelResponse = { content: '{"skipped":true}' };
+  const generate = (request: ModelRequest): Promise<ModelResponse> =>
+    lastUserText(request) === REVIEW_SKIP ? Promise.resolve(skipped) : inner.generate(request);
+  return new Proxy(inner, {
+    get(target, prop) {
+      if (prop === "generate") return generate;
+      if (prop === "stream") return undefined;
+      const value: unknown = Reflect.get(target, prop, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+}
+
+export type ProviderFactory = (spec: string) => ModelProvider;
+
+export const defaultProviderFactory: ProviderFactory = (spec) => createProviderFromModel(spec, { providerDefaults: { serverTools: false } });
+
+export function buildProviders(models: ModelsConfig, make: ProviderFactory = defaultProviderFactory): ProviderRegistry {
+  const registry = new ProviderRegistry();
+  for (const spec of new Set([models.triage, models.reporter])) registry.register(make(spec));
+  if (!registry.has(models.reviewer)) registry.register(make(models.reviewer));
+  registry.register(skipAwareProvider(registry.get(models.reviewer)));
+  return registry;
+}
+
+export interface Crew {
+  app: OmegaApp;
+  providers: ProviderRegistry;
+  reviewer: AgentSpec;
+  call: AgentCaller;
+}
+
+export function createCrew(models: ModelsConfig, make: ProviderFactory = defaultProviderFactory): Crew {
+  const providers = buildProviders(models, make);
+  const reviewer = reviewerSpec(models.reviewer);
+  const app = createOmega({ providers, agents: [triageSpec(models.triage), reporterSpec(models.reporter), reviewer], askAgents: false });
+  const call: AgentCaller = async (agentId, input) => textOf((await app.run(agentId, input)).content);
+  return { app, providers, reviewer, call };
+}
