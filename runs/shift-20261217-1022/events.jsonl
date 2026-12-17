@@ -1,0 +1,742 @@
+{"ts":"2026-12-17T15:22:12.238Z","role":"system","event":"shift.started","data":{"message":"shift shift-20261217-1022 started, ends at 2026-12-17T22:07:12.223Z"}}
+{"ts":"2026-12-17T15:22:12.239Z","role":"system","event":"shift.permission_mode","data":{"message":"Tirion permission mode: auto-approve-ask"}}
+{"ts":"2026-12-17T15:22:12.239Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:22:12.240Z","role":"checker","event":"baseline.started","data":{"message":"testing main where the crew runs tests: npm test --silent -- --exit"}}
+{"ts":"2026-12-17T15:22:27.802Z","role":"checker","event":"baseline.finished","data":{"message":"baseline on main: tests passed: 1290 passing","status":"passed","testSummary":"tests passed: 1290 passing"}}
+{"ts":"2026-12-17T15:23:12.238Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:23:33.746Z","role":"scout","event":"scan.finished","data":{"message":"66 open issues in 33 Sonar chores, 18 outdated packages, 51 new, 27 queued","open":66,"outdated":18,"added":27}}
+{"ts":"2026-12-17T15:23:34.483Z","role":"system","event":"chore.started","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: attempt 1 started on nightshift/sq-s1848-test-view-a1"}}
+{"ts":"2026-12-17T15:23:36.293Z","role":"system","event":"install.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: install finished","ran":true}}
+{"ts":"2026-12-17T15:23:51.235Z","role":"fixer","event":"tirion.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: Tirion succeeded in 15s, 3 tool calls, $0.13","status":"succeeded","sessionId":"sess_3241f9b06a553b9f","resume":false}}
+{"ts":"2026-12-17T15:23:55.261Z","role":"checker","event":"checks.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: checks failed: tests failed (exit 1): 1289 passing, 1 failing","passed":false}}
+{"ts":"2026-12-17T15:23:55.312Z","role":"system","event":"chore.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T15:24:12.238Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:24:56.004Z","role":"system","event":"chore.started","chore":"sq-s5332-test-req-get","data":{"message":"sq-s5332-test-req-get: attempt 1 started on nightshift/sq-s5332-test-req-get-a1"}}
+{"ts":"2026-12-17T15:24:57.922Z","role":"system","event":"install.finished","chore":"sq-s5332-test-req-get","data":{"message":"sq-s5332-test-req-get: install finished","ran":true}}
+{"ts":"2026-12-17T15:25:12.236Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":14308},"chore":"sq-s5332-test-req-get"}
+{"ts":"2026-12-17T15:25:14.166Z","role":"fixer","event":"tirion.finished","chore":"sq-s5332-test-req-get","data":{"message":"sq-s5332-test-req-get: Tirion succeeded in 16s, 3 tool calls, $0.13","status":"succeeded","sessionId":"sess_87a43daecedfb9af","resume":false}}
+{"ts":"2026-12-17T15:25:18.251Z","role":"checker","event":"checks.finished","chore":"sq-s5332-test-req-get","data":{"message":"sq-s5332-test-req-get: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:25:23.572Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s5332-test-req-get","data":{"message":"sq-s5332-test-req-get: pull request #7 https://github.com/kartikey54/nightshift-express/pull/7","pr":7}}
+{"ts":"2026-12-17T15:25:54.135Z","role":"sonarqube","event":"gate.finished","chore":"sq-s5332-test-req-get","data":{"message":"sq-s5332-test-req-get: quality gate on #7 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T15:25:57.481Z","role":"reviewer","event":"review.finished","chore":"sq-s5332-test-req-get","data":{"message":"sq-s5332-test-req-get: approved (low risk): Changes the two flagged test fixture URLs in test/req.get.js from http to https. The test still checks that the Referrer header comes back unchanged, nothing else is touched, checks pass and the quality gate is OK.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T15:26:03.756Z","role":"merger","event":"pr.merged","chore":"sq-s5332-test-req-get","data":{"message":"sq-s5332-test-req-get: merged #7"}}
+{"ts":"2026-12-17T15:26:03.786Z","role":"system","event":"chore.finished","chore":"sq-s5332-test-req-get","data":{"message":"sq-s5332-test-req-get: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":1}}
+{"ts":"2026-12-17T15:26:12.237Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:27:04.668Z","role":"system","event":"chore.started","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: attempt 1 started on nightshift/sq-s7773-lib-utils-a1"}}
+{"ts":"2026-12-17T15:27:06.229Z","role":"system","event":"install.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: install finished","ran":true}}
+{"ts":"2026-12-17T15:27:12.235Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":6002},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T15:27:22.528Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: Tirion succeeded in 16s, 3 tool calls, $0.13","status":"succeeded","sessionId":"sess_232118f448e8e86f","resume":false}}
+{"ts":"2026-12-17T15:27:26.767Z","role":"checker","event":"checks.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:27:32.015Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: pull request #8 https://github.com/kartikey54/nightshift-express/pull/8","pr":8}}
+{"ts":"2026-12-17T15:28:02.617Z","role":"sonarqube","event":"gate.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: quality gate on #8 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T15:28:04.724Z","role":"reviewer","event":"review.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: approved (low risk): The diff swaps the global parseFloat for Number.parseFloat at lib/utils.js:111, which fixes the reported S7773 issue without changing behaviour because Number.parseFloat is the same function as the global parseFloat.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T15:28:10.745Z","role":"merger","event":"pr.merged","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: merged #8"}}
+{"ts":"2026-12-17T15:28:10.768Z","role":"system","event":"chore.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":1}}
+{"ts":"2026-12-17T15:28:12.235Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:29:11.729Z","role":"system","event":"chore.started","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: attempt 1 started on nightshift/sq-s7773-test-res-cookie-a1"}}
+{"ts":"2026-12-17T15:29:12.252Z","role":"system","event":"heartbeat","data":{"step":"prepare","elapsedMs":1474},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T15:29:21.741Z","role":"system","event":"install.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: install finished","ran":true}}
+{"ts":"2026-12-17T15:29:35.086Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: Tirion succeeded in 13s, 3 tool calls, $0.13","status":"succeeded","sessionId":"sess_b82d7d4d1a9e50d7","resume":false}}
+{"ts":"2026-12-17T15:29:39.266Z","role":"checker","event":"checks.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:29:45.215Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: pull request #9 https://github.com/kartikey54/nightshift-express/pull/9","pr":9}}
+{"ts":"2026-12-17T15:30:12.249Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":27020},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T15:30:15.798Z","role":"sonarqube","event":"gate.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: quality gate on #9 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T15:30:18.127Z","role":"reviewer","event":"review.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: approved (low risk): Replaces the global NaN with Number.NaN at test/res.cookie.js:74 to fix javascript:S7773; the value is the same, so the test behaves exactly as before, and nothing else changed.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T15:30:23.765Z","role":"merger","event":"pr.merged","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: merged #9"}}
+{"ts":"2026-12-17T15:30:23.789Z","role":"system","event":"chore.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":1}}
+{"ts":"2026-12-17T15:31:12.249Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:31:24.532Z","role":"system","event":"chore.started","chore":"sq-s7773-test-res-status","data":{"message":"sq-s7773-test-res-status: attempt 1 started on nightshift/sq-s7773-test-res-status-a1"}}
+{"ts":"2026-12-17T15:31:26.589Z","role":"system","event":"install.finished","chore":"sq-s7773-test-res-status","data":{"message":"sq-s7773-test-res-status: install finished","ran":true}}
+{"ts":"2026-12-17T15:31:39.483Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-test-res-status","data":{"message":"sq-s7773-test-res-status: Tirion succeeded in 13s, 3 tool calls, $0.13","status":"succeeded","sessionId":"sess_8ec7029e285574f9","resume":false}}
+{"ts":"2026-12-17T15:31:43.571Z","role":"checker","event":"checks.finished","chore":"sq-s7773-test-res-status","data":{"message":"sq-s7773-test-res-status: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:31:48.217Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s7773-test-res-status","data":{"message":"sq-s7773-test-res-status: pull request #10 https://github.com/kartikey54/nightshift-express/pull/10","pr":10}}
+{"ts":"2026-12-17T15:32:12.248Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":24019},"chore":"sq-s7773-test-res-status"}
+{"ts":"2026-12-17T15:32:18.695Z","role":"sonarqube","event":"gate.finished","chore":"sq-s7773-test-res-status","data":{"message":"sq-s7773-test-res-status: quality gate on #10 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T15:32:20.586Z","role":"reviewer","event":"review.finished","chore":"sq-s7773-test-res-status","data":{"message":"sq-s7773-test-res-status: approved (low risk): Replaces the global NaN with Number.NaN in one test, which fixes javascript:S7773 without changing behaviour since both are the same value.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T15:32:26.632Z","role":"merger","event":"pr.merged","chore":"sq-s7773-test-res-status","data":{"message":"sq-s7773-test-res-status: merged #10"}}
+{"ts":"2026-12-17T15:32:26.659Z","role":"system","event":"chore.finished","chore":"sq-s7773-test-res-status","data":{"message":"sq-s7773-test-res-status: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":1}}
+{"ts":"2026-12-17T15:33:12.248Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:33:27.626Z","role":"system","event":"chore.started","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: attempt 1 started on nightshift/sq-s7773-examples-resource-index-a1"}}
+{"ts":"2026-12-17T15:33:29.331Z","role":"system","event":"install.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: install finished","ran":true}}
+{"ts":"2026-12-17T15:33:45.062Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: Tirion succeeded in 16s, 3 tool calls, $0.13","status":"succeeded","sessionId":"sess_8fc7b28e08284ade","resume":false}}
+{"ts":"2026-12-17T15:33:49.456Z","role":"checker","event":"checks.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: checks failed: tests failed (exit 1): 1289 passing, 1 failing","passed":false}}
+{"ts":"2026-12-17T15:33:49.505Z","role":"system","event":"chore.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T15:34:12.270Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:34:50.348Z","role":"system","event":"chore.started","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: attempt 1 started on nightshift/sq-s7773-examples-params-index-a1"}}
+{"ts":"2026-12-17T15:34:58.268Z","role":"system","event":"install.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: install finished","ran":true}}
+{"ts":"2026-12-17T15:35:12.274Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":14000},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T15:35:14.200Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: Tirion succeeded in 16s, 3 tool calls, $0.13","status":"succeeded","sessionId":"sess_f08213a6698f461f","resume":false}}
+{"ts":"2026-12-17T15:35:19.179Z","role":"checker","event":"checks.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:35:24.231Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: pull request #11 https://github.com/kartikey54/nightshift-express/pull/11","pr":11}}
+{"ts":"2026-12-17T15:35:54.862Z","role":"sonarqube","event":"gate.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: quality gate on #11 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T15:35:58.949Z","role":"reviewer","event":"review.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: approved (low risk): The diff swaps parseInt for Number.parseInt and isNaN for Number.isNaN on lines 24-25 of examples/params/index.js; behaviour stays the same because Number.parseInt is the same function as parseInt and the value passed to Number.isNaN is always a number from parseInt.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T15:36:04.109Z","role":"merger","event":"pr.merged","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: merged #11"}}
+{"ts":"2026-12-17T15:36:04.135Z","role":"system","event":"chore.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":1}}
+{"ts":"2026-12-17T15:36:12.274Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:37:04.958Z","role":"system","event":"chore.started","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: attempt 1 started on nightshift/sq-s7773-lib-response-a1"}}
+{"ts":"2026-12-17T15:37:06.711Z","role":"system","event":"install.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: install finished","ran":true}}
+{"ts":"2026-12-17T15:37:12.274Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":5558},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T15:38:12.274Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":65558},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T15:38:51.030Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: Tirion succeeded in 1m44s, 12 tool calls, $0.30","status":"succeeded","sessionId":"sess_c297fe5e5b4f5c06","resume":false}}
+{"ts":"2026-12-17T15:38:56.502Z","role":"checker","event":"checks.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: checks failed: tests failed (exit 1): 1289 passing, 1 failing","passed":false}}
+{"ts":"2026-12-17T15:38:56.551Z","role":"system","event":"chore.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T15:39:12.274Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:39:57.324Z","role":"system","event":"chore.started","chore":"sq-s7773-test-app-param","data":{"message":"sq-s7773-test-app-param: attempt 1 started on nightshift/sq-s7773-test-app-param-a1"}}
+{"ts":"2026-12-17T15:40:05.918Z","role":"system","event":"install.finished","chore":"sq-s7773-test-app-param","data":{"message":"sq-s7773-test-app-param: install finished","ran":true}}
+{"ts":"2026-12-17T15:40:12.274Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":6351},"chore":"sq-s7773-test-app-param"}
+{"ts":"2026-12-17T15:40:22.197Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-test-app-param","data":{"message":"sq-s7773-test-app-param: Tirion succeeded in 16s, 3 tool calls, $0.13","status":"succeeded","sessionId":"sess_bdf740150af4e224","resume":false}}
+{"ts":"2026-12-17T15:40:26.930Z","role":"checker","event":"checks.finished","chore":"sq-s7773-test-app-param","data":{"message":"sq-s7773-test-app-param: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:40:32.013Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s7773-test-app-param","data":{"message":"sq-s7773-test-app-param: pull request #12 https://github.com/kartikey54/nightshift-express/pull/12","pr":12}}
+{"ts":"2026-12-17T15:41:02.526Z","role":"sonarqube","event":"gate.finished","chore":"sq-s7773-test-app-param","data":{"message":"sq-s7773-test-app-param: quality gate on #12 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T15:41:08.320Z","role":"reviewer","event":"review.finished","chore":"sq-s7773-test-app-param","data":{"message":"sq-s7773-test-app-param: approved (low risk): Replaces global isNaN with Number.isNaN in two test param handlers; behaviour stays the same because the value is already converted with Number() first.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T15:41:12.274Z","role":"system","event":"heartbeat","data":{"step":"merge","elapsedMs":3956},"chore":"sq-s7773-test-app-param"}
+{"ts":"2026-12-17T15:41:13.562Z","role":"merger","event":"pr.merged","chore":"sq-s7773-test-app-param","data":{"message":"sq-s7773-test-app-param: merged #12"}}
+{"ts":"2026-12-17T15:41:13.586Z","role":"system","event":"chore.finished","chore":"sq-s7773-test-app-param","data":{"message":"sq-s7773-test-app-param: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":1}}
+{"ts":"2026-12-17T15:42:12.276Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:42:14.349Z","role":"system","event":"chore.started","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: attempt 1 started on nightshift/sq-s6671-test-app-route-a1"}}
+{"ts":"2026-12-17T15:42:15.815Z","role":"system","event":"install.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: install finished","ran":true}}
+{"ts":"2026-12-17T15:42:56.552Z","role":"fixer","event":"tirion.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: Tirion succeeded in 41s, 6 tool calls, $0.20","status":"succeeded","sessionId":"sess_29425da81dc37d1d","resume":false}}
+{"ts":"2026-12-17T15:43:01.114Z","role":"checker","event":"checks.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:43:06.491Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: pull request #13 https://github.com/kartikey54/nightshift-express/pull/13","pr":13}}
+{"ts":"2026-12-17T15:43:12.274Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":5773},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T15:44:12.272Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":65771},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T15:44:22.658Z","role":"sonarqube","event":"gate.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: quality gate on #13 is ERROR","gate":"ERROR","newIssues":2}}
+{"ts":"2026-12-17T15:44:25.028Z","role":"merger","event":"pr.needs_human","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: left #13 open for a human: SonarQube quality gate failed"}}
+{"ts":"2026-12-17T15:44:25.061Z","role":"system","event":"chore.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: gate failed (SonarQube quality gate failed), queued attempt 2","status":"gate_failed","attempt":1}}
+{"ts":"2026-12-17T15:45:12.272Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:45:25.785Z","role":"system","event":"chore.started","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: attempt 1 started on nightshift/sq-s6671-test-app-router-a1"}}
+{"ts":"2026-12-17T15:45:32.571Z","role":"system","event":"install.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: install finished","ran":true}}
+{"ts":"2026-12-17T15:46:12.272Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":39696},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T15:46:16.863Z","role":"fixer","event":"tirion.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: Tirion succeeded in 44s, 6 tool calls, $0.21","status":"succeeded","sessionId":"sess_78d4cf771261bcb8","resume":false}}
+{"ts":"2026-12-17T15:46:21.714Z","role":"checker","event":"checks.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: checks failed: tests failed (exit 2): 1288 passing, 2 failing","passed":false}}
+{"ts":"2026-12-17T15:46:21.769Z","role":"system","event":"chore.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T15:47:12.273Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:47:22.682Z","role":"system","event":"chore.started","chore":"sq-s9383-examples-search-index","data":{"message":"sq-s9383-examples-search-index: attempt 1 started on nightshift/sq-s9383-examples-search-index-a1"}}
+{"ts":"2026-12-17T15:47:24.231Z","role":"system","event":"install.finished","chore":"sq-s9383-examples-search-index","data":{"message":"sq-s9383-examples-search-index: install finished","ran":true}}
+{"ts":"2026-12-17T15:47:40.301Z","role":"fixer","event":"tirion.finished","chore":"sq-s9383-examples-search-index","data":{"message":"sq-s9383-examples-search-index: Tirion succeeded in 16s, 3 tool calls, $0.13","status":"succeeded","sessionId":"sess_8ff1c49ea61e8e7f","resume":false}}
+{"ts":"2026-12-17T15:47:45.242Z","role":"checker","event":"checks.finished","chore":"sq-s9383-examples-search-index","data":{"message":"sq-s9383-examples-search-index: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:47:50.127Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s9383-examples-search-index","data":{"message":"sq-s9383-examples-search-index: pull request #14 https://github.com/kartikey54/nightshift-express/pull/14","pr":14}}
+{"ts":"2026-12-17T15:48:12.274Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":22138},"chore":"sq-s9383-examples-search-index"}
+{"ts":"2026-12-17T15:48:20.620Z","role":"sonarqube","event":"gate.finished","chore":"sq-s9383-examples-search-index","data":{"message":"sq-s9383-examples-search-index: quality gate on #14 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T15:48:25.906Z","role":"reviewer","event":"review.finished","chore":"sq-s9383-examples-search-index","data":{"message":"sq-s9383-examples-search-index: approved (low risk): Adding the void operator in front of the async startup IIFE fixes javascript:S9383 at examples/search/index.js:77 without changing runtime behaviour, and nothing else in the file changes.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T15:48:31.501Z","role":"merger","event":"pr.merged","chore":"sq-s9383-examples-search-index","data":{"message":"sq-s9383-examples-search-index: merged #14"}}
+{"ts":"2026-12-17T15:48:31.524Z","role":"system","event":"chore.finished","chore":"sq-s9383-examples-search-index","data":{"message":"sq-s9383-examples-search-index: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":1}}
+{"ts":"2026-12-17T15:49:12.273Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:49:32.270Z","role":"system","event":"chore.started","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: attempt 1 started on nightshift/sq-s7773-test-router-a1"}}
+{"ts":"2026-12-17T15:49:33.820Z","role":"system","event":"install.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: install finished","ran":true}}
+{"ts":"2026-12-17T15:50:12.272Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":38447},"chore":"sq-s7773-test-router"}
+{"ts":"2026-12-17T15:50:41.517Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: Tirion succeeded in 1m08s, 9 tool calls, $0.24","status":"succeeded","sessionId":"sess_6e02fdda081b403a","resume":false}}
+{"ts":"2026-12-17T15:50:46.262Z","role":"checker","event":"checks.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: checks failed: tests failed (exit 1): 1289 passing, 1 failing","passed":false}}
+{"ts":"2026-12-17T15:50:46.314Z","role":"system","event":"chore.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T15:51:12.273Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:51:47.133Z","role":"system","event":"chore.started","chore":"sq-s8234-github-workflows-scorecard","data":{"message":"sq-s8234-github-workflows-scorecard: attempt 1 started on nightshift/sq-s8234-github-workflows-scorecard-a1"}}
+{"ts":"2026-12-17T15:51:57.494Z","role":"system","event":"install.finished","chore":"sq-s8234-github-workflows-scorecard","data":{"message":"sq-s8234-github-workflows-scorecard: install finished","ran":true}}
+{"ts":"2026-12-17T15:52:12.272Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":14772},"chore":"sq-s8234-github-workflows-scorecard"}
+{"ts":"2026-12-17T15:52:14.114Z","role":"fixer","event":"tirion.finished","chore":"sq-s8234-github-workflows-scorecard","data":{"message":"sq-s8234-github-workflows-scorecard: Tirion succeeded in 17s, 3 tool calls, $0.14","status":"succeeded","sessionId":"sess_62aab687d21f1b15","resume":false}}
+{"ts":"2026-12-17T15:52:18.531Z","role":"checker","event":"checks.finished","chore":"sq-s8234-github-workflows-scorecard","data":{"message":"sq-s8234-github-workflows-scorecard: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:52:23.938Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s8234-github-workflows-scorecard","data":{"message":"sq-s8234-github-workflows-scorecard: pull request #15 https://github.com/kartikey54/nightshift-express/pull/15","pr":15}}
+{"ts":"2026-12-17T15:52:54.455Z","role":"sonarqube","event":"gate.finished","chore":"sq-s8234-github-workflows-scorecard","data":{"message":"sq-s8234-github-workflows-scorecard: quality gate on #15 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T15:53:04.995Z","role":"reviewer","event":"review.finished","chore":"sq-s8234-github-workflows-scorecard","data":{"message":"sq-s8234-github-workflows-scorecard: approved (low risk): Replaces the top-level 'permissions: read-all' in scorecard.yml with 'contents: read', which fixes githubactions:S8234 with a minimal change to that one file.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T15:53:07.626Z","role":"merger","event":"pr.needs_human","chore":"sq-s8234-github-workflows-scorecard","data":{"message":"sq-s8234-github-workflows-scorecard: left #15 open for a human: risk high (triage high, reviewer low) is above low"}}
+{"ts":"2026-12-17T15:53:07.669Z","role":"system","event":"chore.finished","chore":"sq-s8234-github-workflows-scorecard","data":{"message":"sq-s8234-github-workflows-scorecard: needs human (risk high (triage high, reviewer low) is above low)","status":"needs_human","attempt":1}}
+{"ts":"2026-12-17T15:53:12.272Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:54:09.011Z","role":"scout","event":"scan.finished","data":{"message":"56 open issues in 26 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":56,"outdated":18,"added":0}}
+{"ts":"2026-12-17T15:54:09.795Z","role":"system","event":"chore.started","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: attempt 1 started on nightshift/sq-s8786-examples-markdown-index-a1"}}
+{"ts":"2026-12-17T15:54:11.276Z","role":"system","event":"install.finished","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: install finished","ran":true}}
+{"ts":"2026-12-17T15:54:12.272Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":987},"chore":"sq-s8786-examples-markdown-index"}
+{"ts":"2026-12-17T15:54:36.136Z","role":"fixer","event":"tirion.finished","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: Tirion succeeded in 25s, 3 tool calls, $0.16","status":"succeeded","sessionId":"sess_51eda1e903d6e288","resume":false}}
+{"ts":"2026-12-17T15:54:41.061Z","role":"checker","event":"checks.finished","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: checks failed: tests failed (exit 2): 1288 passing, 2 failing","passed":false}}
+{"ts":"2026-12-17T15:54:41.113Z","role":"system","event":"chore.finished","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T15:55:12.271Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:55:41.844Z","role":"system","event":"chore.started","chore":"sq-s8786-examples-view-constructor-index","data":{"message":"sq-s8786-examples-view-constructor-index: attempt 1 started on nightshift/sq-s8786-examples-view-constructor-index-a1"}}
+{"ts":"2026-12-17T15:55:43.306Z","role":"system","event":"install.finished","chore":"sq-s8786-examples-view-constructor-index","data":{"message":"sq-s8786-examples-view-constructor-index: install finished","ran":true}}
+{"ts":"2026-12-17T15:56:12.271Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":28953},"chore":"sq-s8786-examples-view-constructor-index"}
+{"ts":"2026-12-17T15:56:13.223Z","role":"fixer","event":"tirion.finished","chore":"sq-s8786-examples-view-constructor-index","data":{"message":"sq-s8786-examples-view-constructor-index: Tirion succeeded in 30s, 3 tool calls, $0.17","status":"succeeded","sessionId":"sess_438ee4bd3ccb5139","resume":false}}
+{"ts":"2026-12-17T15:56:18.142Z","role":"checker","event":"checks.finished","chore":"sq-s8786-examples-view-constructor-index","data":{"message":"sq-s8786-examples-view-constructor-index: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T15:56:23.648Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s8786-examples-view-constructor-index","data":{"message":"sq-s8786-examples-view-constructor-index: pull request #16 https://github.com/kartikey54/nightshift-express/pull/16","pr":16}}
+{"ts":"2026-12-17T15:56:54.154Z","role":"sonarqube","event":"gate.finished","chore":"sq-s8786-examples-view-constructor-index","data":{"message":"sq-s8786-examples-view-constructor-index: quality gate on #16 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T15:57:02.580Z","role":"reviewer","event":"review.finished","chore":"sq-s8786-examples-view-constructor-index","data":{"message":"sq-s8786-examples-view-constructor-index: approved (low risk): Replaces the flagged /\\{([^}]+)\\}/g placeholder regex in examples/view-constructor/index.js with a linear indexOf scan that gives the same results, including nested '{', empty '{}' and an unclosed '{'.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T15:57:07.995Z","role":"merger","event":"pr.merged","chore":"sq-s8786-examples-view-constructor-index","data":{"message":"sq-s8786-examples-view-constructor-index: merged #16"}}
+{"ts":"2026-12-17T15:57:08.021Z","role":"system","event":"chore.finished","chore":"sq-s8786-examples-view-constructor-index","data":{"message":"sq-s8786-examples-view-constructor-index: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":1}}
+{"ts":"2026-12-17T15:57:12.270Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T15:58:08.781Z","role":"system","event":"chore.started","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: attempt 1 started on nightshift/dep-nyc-18.0.0-a1"}}
+{"ts":"2026-12-17T15:58:12.270Z","role":"system","event":"heartbeat","data":{"step":"prepare","elapsedMs":4239},"chore":"dep-nyc-18.0.0"}
+{"ts":"2026-12-17T15:58:14.412Z","role":"system","event":"install.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: install finished","ran":true}}
+{"ts":"2026-12-17T15:58:55.692Z","role":"fixer","event":"tirion.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: Tirion succeeded in 41s, 7 tool calls, $0.19","status":"succeeded","sessionId":"sess_761624fce19c6d2a","resume":false}}
+{"ts":"2026-12-17T15:59:00.193Z","role":"checker","event":"checks.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: checks failed: tests failed (exit 2): 1288 passing, 2 failing","passed":false}}
+{"ts":"2026-12-17T15:59:00.238Z","role":"system","event":"chore.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T15:59:12.268Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:00:01.060Z","role":"system","event":"chore.started","chore":"dep-mocha-12.0.3","data":{"message":"dep-mocha-12.0.3: attempt 1 started on nightshift/dep-mocha-12.0.3-a1"}}
+{"ts":"2026-12-17T16:00:06.626Z","role":"system","event":"install.finished","chore":"dep-mocha-12.0.3","data":{"message":"dep-mocha-12.0.3: install finished","ran":true}}
+{"ts":"2026-12-17T16:00:12.277Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":5643},"chore":"dep-mocha-12.0.3"}
+{"ts":"2026-12-17T16:00:34.221Z","role":"fixer","event":"tirion.finished","chore":"dep-mocha-12.0.3","data":{"message":"dep-mocha-12.0.3: Tirion succeeded in 27s, 6 tool calls, $0.16","status":"succeeded","sessionId":"sess_25e0f8f54e68ccd6","resume":false}}
+{"ts":"2026-12-17T16:00:39.801Z","role":"checker","event":"checks.finished","chore":"dep-mocha-12.0.3","data":{"message":"dep-mocha-12.0.3: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:00:48.648Z","role":"system","event":"chore.finished","chore":"dep-mocha-12.0.3","data":{"message":"dep-mocha-12.0.3: error (publish: gh pr create failed: pull request create failed: GraphQL: Something went wrong while executing your query on 2026-12-17T16:00:48Z. Please include `ED8A:39C217:3B9DB7B:ABCE792:6B24072C` when reporting this issue.)","status":"error","attempt":1}}
+{"ts":"2026-12-17T16:01:12.286Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:01:49.442Z","role":"system","event":"chore.started","chore":"dep-marked-18.4.1","data":{"message":"dep-marked-18.4.1: attempt 1 started on nightshift/dep-marked-18.4.1-a1"}}
+{"ts":"2026-12-17T16:01:51.070Z","role":"system","event":"install.finished","chore":"dep-marked-18.4.1","data":{"message":"dep-marked-18.4.1: install finished","ran":true}}
+{"ts":"2026-12-17T16:02:12.287Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":21210},"chore":"dep-marked-18.4.1"}
+{"ts":"2026-12-17T16:02:20.477Z","role":"fixer","event":"tirion.finished","chore":"dep-marked-18.4.1","data":{"message":"dep-marked-18.4.1: Tirion succeeded in 29s, 7 tool calls, $0.18","status":"succeeded","sessionId":"sess_3b61b4504a19dded","resume":false}}
+{"ts":"2026-12-17T16:02:25.250Z","role":"checker","event":"checks.finished","chore":"dep-marked-18.4.1","data":{"message":"dep-marked-18.4.1: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:02:36.220Z","role":"system","event":"chore.finished","chore":"dep-marked-18.4.1","data":{"message":"dep-marked-18.4.1: error (publish: gh pr create failed: pull request create failed: GraphQL: Something went wrong while executing your query on 2026-12-17T16:02:36Z. Please include `C078:37402A:15F9FB4:3EF6078:6B240794` when reporting this issue.)","status":"error","attempt":1}}
+{"ts":"2026-12-17T16:03:12.286Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:03:37.078Z","role":"system","event":"chore.started","chore":"dep-ejs-7.0.2","data":{"message":"dep-ejs-7.0.2: attempt 1 started on nightshift/dep-ejs-7.0.2-a1"}}
+{"ts":"2026-12-17T16:03:44.831Z","role":"system","event":"install.finished","chore":"dep-ejs-7.0.2","data":{"message":"dep-ejs-7.0.2: install finished","ran":true}}
+{"ts":"2026-12-17T16:04:12.286Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":27450},"chore":"dep-ejs-7.0.2"}
+{"ts":"2026-12-17T16:04:16.906Z","role":"fixer","event":"tirion.finished","chore":"dep-ejs-7.0.2","data":{"message":"dep-ejs-7.0.2: Tirion succeeded in 32s, 7 tool calls, $0.20","status":"succeeded","sessionId":"sess_d8ab78711764b8cf","resume":false}}
+{"ts":"2026-12-17T16:04:21.878Z","role":"checker","event":"checks.finished","chore":"dep-ejs-7.0.2","data":{"message":"dep-ejs-7.0.2: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:04:27.988Z","role":"system","event":"chore.finished","chore":"dep-ejs-7.0.2","data":{"message":"dep-ejs-7.0.2: error (publish: gh pr create failed: pull request create failed: GraphQL: Something went wrong while executing your query on 2026-12-17T16:04:27Z. Please include `CBD4:1DF46C:3E2849D:B2C124D:6B240809` when reporting this issue.)","status":"error","attempt":1}}
+{"ts":"2026-12-17T16:05:12.285Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:05:28.991Z","role":"system","event":"chore.started","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: attempt 1 started on nightshift/dep-encodeurl-3.0.1-a1"}}
+{"ts":"2026-12-17T16:05:34.240Z","role":"system","event":"install.finished","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: install finished","ran":true}}
+{"ts":"2026-12-17T16:06:12.284Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":38038},"chore":"dep-encodeurl-3.0.1"}
+{"ts":"2026-12-17T16:06:22.635Z","role":"fixer","event":"tirion.finished","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: Tirion succeeded in 48s, 7 tool calls, $0.19","status":"succeeded","sessionId":"sess_013ad2bab44ea0be","resume":false}}
+{"ts":"2026-12-17T16:06:26.911Z","role":"checker","event":"checks.finished","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: checks failed: tests failed (exit 55): 1235 passing, 55 failing","passed":false}}
+{"ts":"2026-12-17T16:06:26.964Z","role":"system","event":"chore.finished","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T16:07:12.288Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:07:27.765Z","role":"system","event":"chore.started","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: attempt 1 started on nightshift/dep-fresh-3.0.0-a1"}}
+{"ts":"2026-12-17T16:07:30.751Z","role":"system","event":"install.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: install finished","ran":true}}
+{"ts":"2026-12-17T16:07:59.738Z","role":"fixer","event":"tirion.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: Tirion succeeded in 28s, 6 tool calls, $0.17","status":"succeeded","sessionId":"sess_9b134e7086873579","resume":false}}
+{"ts":"2026-12-17T16:08:12.286Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":12538},"chore":"dep-fresh-3.0.0"}
+{"ts":"2026-12-17T16:08:14.968Z","role":"checker","event":"checks.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: checks failed: tests failed (exit 255): 974 passing, 316 failing","passed":false}}
+{"ts":"2026-12-17T16:08:15.123Z","role":"system","event":"chore.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T16:09:12.286Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:09:15.990Z","role":"system","event":"chore.started","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: attempt 1 started on nightshift/dep-range-parser-2.0.0-a1"}}
+{"ts":"2026-12-17T16:09:22.132Z","role":"system","event":"install.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: install finished","ran":true}}
+{"ts":"2026-12-17T16:09:46.819Z","role":"fixer","event":"tirion.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: Tirion succeeded in 25s, 5 tool calls, $0.16","status":"succeeded","sessionId":"sess_bf767b7d0d3fa5a5","resume":false}}
+{"ts":"2026-12-17T16:09:51.725Z","role":"checker","event":"checks.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: checks failed: tests failed (exit 6): 1284 passing, 6 failing","passed":false}}
+{"ts":"2026-12-17T16:09:51.772Z","role":"system","event":"chore.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T16:10:12.286Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:10:52.661Z","role":"system","event":"chore.started","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: attempt 1 started on nightshift/dep-etag-2.0.0-a1"}}
+{"ts":"2026-12-17T16:10:57.406Z","role":"system","event":"install.finished","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: install finished","ran":true}}
+{"ts":"2026-12-17T16:11:12.285Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":14872},"chore":"dep-etag-2.0.0"}
+{"ts":"2026-12-17T16:11:48.378Z","role":"fixer","event":"tirion.finished","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: Tirion succeeded in 51s, 8 tool calls, $0.25","status":"succeeded","sessionId":"sess_56a1d6d057aac3b0","resume":false}}
+{"ts":"2026-12-17T16:11:52.796Z","role":"checker","event":"checks.finished","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: checks failed: tests failed (exit 255): 708 passing, 582 failing","passed":false}}
+{"ts":"2026-12-17T16:11:52.843Z","role":"system","event":"chore.finished","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T16:12:12.284Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:12:53.592Z","role":"system","event":"chore.started","chore":"dep-statuses-3.0.0","data":{"message":"dep-statuses-3.0.0: attempt 1 started on nightshift/dep-statuses-3.0.0-a1"}}
+{"ts":"2026-12-17T16:12:55.536Z","role":"system","event":"install.finished","chore":"dep-statuses-3.0.0","data":{"message":"dep-statuses-3.0.0: install finished","ran":true}}
+{"ts":"2026-12-17T16:13:12.283Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":16739},"chore":"dep-statuses-3.0.0"}
+{"ts":"2026-12-17T16:13:18.665Z","role":"fixer","event":"tirion.finished","chore":"dep-statuses-3.0.0","data":{"message":"dep-statuses-3.0.0: Tirion succeeded in 23s, 5 tool calls, $0.15","status":"succeeded","sessionId":"sess_6d4fba16565aadc1","resume":false}}
+{"ts":"2026-12-17T16:13:23.497Z","role":"checker","event":"checks.finished","chore":"dep-statuses-3.0.0","data":{"message":"dep-statuses-3.0.0: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:13:28.855Z","role":"gatekeeper","event":"pr.ready","chore":"dep-statuses-3.0.0","data":{"message":"dep-statuses-3.0.0: pull request #18 https://github.com/kartikey54/nightshift-express/pull/18","pr":18}}
+{"ts":"2026-12-17T16:13:59.450Z","role":"sonarqube","event":"gate.finished","chore":"dep-statuses-3.0.0","data":{"message":"dep-statuses-3.0.0: quality gate on #18 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T16:14:04.755Z","role":"reviewer","event":"review.finished","chore":"dep-statuses-3.0.0","data":{"message":"dep-statuses-3.0.0: approved (medium risk): The diff changes only the statuses range in package.json, from ^2.0.1 to ^3.0.0, which matches the stated major upgrade; the 1290 tests pass and the SonarQube gate is OK.","approve":true,"risk":"medium"}}
+{"ts":"2026-12-17T16:14:07.542Z","role":"merger","event":"pr.needs_human","chore":"dep-statuses-3.0.0","data":{"message":"dep-statuses-3.0.0: left #18 open for a human: risk medium (triage medium, reviewer medium) is above low"}}
+{"ts":"2026-12-17T16:14:07.586Z","role":"system","event":"chore.finished","chore":"dep-statuses-3.0.0","data":{"message":"dep-statuses-3.0.0: needs human (risk medium (triage medium, reviewer medium) is above low)","status":"needs_human","attempt":1}}
+{"ts":"2026-12-17T16:14:12.282Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:15:08.449Z","role":"system","event":"chore.started","chore":"dep-content-type-3.1.1","data":{"message":"dep-content-type-3.1.1: attempt 1 started on nightshift/dep-content-type-3.1.1-a1"}}
+{"ts":"2026-12-17T16:15:12.281Z","role":"system","event":"heartbeat","data":{"step":"prepare","elapsedMs":4684},"chore":"dep-content-type-3.1.1"}
+{"ts":"2026-12-17T16:15:15.021Z","role":"system","event":"install.finished","chore":"dep-content-type-3.1.1","data":{"message":"dep-content-type-3.1.1: install finished","ran":true}}
+{"ts":"2026-12-17T16:15:44.604Z","role":"fixer","event":"tirion.finished","chore":"dep-content-type-3.1.1","data":{"message":"dep-content-type-3.1.1: Tirion succeeded in 29s, 7 tool calls, $0.17","status":"succeeded","sessionId":"sess_025873bb37697581","resume":false}}
+{"ts":"2026-12-17T16:15:50.628Z","role":"checker","event":"checks.finished","chore":"dep-content-type-3.1.1","data":{"message":"dep-content-type-3.1.1: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:15:57.421Z","role":"gatekeeper","event":"pr.ready","chore":"dep-content-type-3.1.1","data":{"message":"dep-content-type-3.1.1: pull request #19 https://github.com/kartikey54/nightshift-express/pull/19","pr":19}}
+{"ts":"2026-12-17T16:16:12.280Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":14800},"chore":"dep-content-type-3.1.1"}
+{"ts":"2026-12-17T16:16:28.051Z","role":"sonarqube","event":"gate.finished","chore":"dep-content-type-3.1.1","data":{"message":"dep-content-type-3.1.1: quality gate on #19 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T16:16:37.623Z","role":"reviewer","event":"review.finished","chore":"dep-content-type-3.1.1","data":{"message":"dep-content-type-3.1.1: approved (medium risk): Only the content-type range in package.json changes, from ^2.0.0 to ^3.1.1, and the 1290 tests and the SonarQube gate pass.","approve":true,"risk":"medium"}}
+{"ts":"2026-12-17T16:16:40.415Z","role":"merger","event":"pr.needs_human","chore":"dep-content-type-3.1.1","data":{"message":"dep-content-type-3.1.1: left #19 open for a human: risk medium (triage medium, reviewer medium) is above low"}}
+{"ts":"2026-12-17T16:16:40.450Z","role":"system","event":"chore.finished","chore":"dep-content-type-3.1.1","data":{"message":"dep-content-type-3.1.1: needs human (risk medium (triage medium, reviewer medium) is above low)","status":"needs_human","attempt":1}}
+{"ts":"2026-12-17T16:17:12.279Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:17:41.404Z","role":"system","event":"chore.started","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: attempt 1 started on nightshift/dep-supertest-7.3.2-a1"}}
+{"ts":"2026-12-17T16:17:45.818Z","role":"system","event":"install.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: install finished","ran":true}}
+{"ts":"2026-12-17T16:18:10.357Z","role":"fixer","event":"tirion.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: Tirion succeeded in 24s, 6 tool calls, $0.16","status":"succeeded","sessionId":"sess_e8056b4a1ee96659","resume":false}}
+{"ts":"2026-12-17T16:18:12.278Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1914},"chore":"dep-supertest-7.3.2"}
+{"ts":"2026-12-17T16:18:15.333Z","role":"checker","event":"checks.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: checks failed: tests failed (exit 2): 1288 passing, 2 failing","passed":false}}
+{"ts":"2026-12-17T16:18:15.382Z","role":"system","event":"chore.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T16:19:12.276Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:19:16.317Z","role":"system","event":"chore.started","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: attempt 2 started on nightshift/sq-s1848-test-view-a2"}}
+{"ts":"2026-12-17T16:19:17.946Z","role":"system","event":"install.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: install finished","ran":true}}
+{"ts":"2026-12-17T16:19:37.819Z","role":"fixer","event":"tirion.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: Tirion succeeded in 20s, 4 tool calls, $0.15","status":"succeeded","sessionId":"sess_8a12404bca729f21","resume":false}}
+{"ts":"2026-12-17T16:19:42.760Z","role":"checker","event":"checks.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: checks failed: tests failed (exit 1): 1289 passing, 1 failing","passed":false}}
+{"ts":"2026-12-17T16:19:42.813Z","role":"system","event":"chore.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: rejected checks (checks failed)","status":"rejected_checks","attempt":2}}
+{"ts":"2026-12-17T16:20:12.276Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:20:43.718Z","role":"system","event":"chore.started","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: attempt 2 started on nightshift/sq-s7773-examples-resource-index-a2"}}
+{"ts":"2026-12-17T16:20:50.296Z","role":"system","event":"install.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: install finished","ran":true}}
+{"ts":"2026-12-17T16:21:12.274Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":21973},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T16:22:06.695Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: Tirion succeeded in 1m16s, 8 tool calls, $0.23","status":"succeeded","sessionId":"sess_355798deb14e7470","resume":false}}
+{"ts":"2026-12-17T16:22:11.892Z","role":"checker","event":"checks.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: checks failed: tests failed (exit 1): 1289 passing, 1 failing","passed":false}}
+{"ts":"2026-12-17T16:22:11.941Z","role":"system","event":"chore.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: rejected checks (checks failed)","status":"rejected_checks","attempt":2}}
+{"ts":"2026-12-17T16:22:12.273Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:23:12.272Z","role":"system","event":"heartbeat","data":{"step":"prepare","elapsedMs":322},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T16:23:12.943Z","role":"system","event":"chore.started","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: attempt 2 started on nightshift/sq-s7773-lib-response-a2"}}
+{"ts":"2026-12-17T16:23:18.174Z","role":"system","event":"install.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: install finished","ran":true}}
+{"ts":"2026-12-17T16:23:39.840Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: Tirion succeeded in 22s, 4 tool calls, $0.15","status":"succeeded","sessionId":"sess_b21c3281f51cebfc","resume":false}}
+{"ts":"2026-12-17T16:23:44.687Z","role":"checker","event":"checks.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:23:49.695Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: pull request #20 https://github.com/kartikey54/nightshift-express/pull/20","pr":20}}
+{"ts":"2026-12-17T16:24:12.272Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":22567},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T16:24:20.322Z","role":"sonarqube","event":"gate.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: quality gate on #20 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T16:24:22.936Z","role":"reviewer","event":"review.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: approved (low risk): Swaps the global isNaN for Number.isNaN on maxAge. maxAge is always a number because `opts.maxAge - 0` turns it into one, so the check behaves exactly as before and nothing else is touched.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T16:24:25.566Z","role":"merger","event":"pr.needs_human","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: left #20 open for a human: risk medium (triage medium, reviewer low) is above low"}}
+{"ts":"2026-12-17T16:24:25.606Z","role":"system","event":"chore.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: needs human (risk medium (triage medium, reviewer low) is above low)","status":"needs_human","attempt":2}}
+{"ts":"2026-12-17T16:25:12.271Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:25:26.728Z","role":"scout","event":"scan.finished","data":{"message":"55 open issues in 25 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":55,"outdated":18,"added":0}}
+{"ts":"2026-12-17T16:25:27.829Z","role":"system","event":"chore.started","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: attempt 2 started on nightshift/sq-s6671-test-app-route-a2"}}
+{"ts":"2026-12-17T16:25:29.579Z","role":"system","event":"install.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: install finished","ran":true}}
+{"ts":"2026-12-17T16:26:12.270Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":42684},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T16:27:12.301Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":102715},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T16:27:37.678Z","role":"fixer","event":"tirion.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: Tirion failed in 2m08s, 12 tool calls, $0.37","status":"failed","sessionId":"sess_b5ed37bb08f08bef","resume":false}}
+{"ts":"2026-12-17T16:27:37.732Z","role":"checker","event":"checks.tirion_incomplete","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: Tirion reported incomplete; the crew's own checks decide"}}
+{"ts":"2026-12-17T16:27:42.388Z","role":"checker","event":"checks.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:27:47.992Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: pull request #21 https://github.com/kartikey54/nightshift-express/pull/21","pr":21}}
+{"ts":"2026-12-17T16:28:12.302Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":24301},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T16:28:18.543Z","role":"sonarqube","event":"gate.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: quality gate on #21 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T16:28:25.529Z","role":"reviewer","event":"review.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: approved (low risk): The diff adds justified NOSONAR comments to two deliberate reason-less Promise.reject() calls in test/app.route.js, so both S6671 issues are cleared without changing behaviour.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T16:28:31.152Z","role":"merger","event":"pr.merged","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: merged #21"}}
+{"ts":"2026-12-17T16:28:31.180Z","role":"system","event":"chore.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":2}}
+{"ts":"2026-12-17T16:29:12.303Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:29:32.073Z","role":"system","event":"chore.started","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: attempt 2 started on nightshift/sq-s6671-test-app-router-a2"}}
+{"ts":"2026-12-17T16:29:38.616Z","role":"system","event":"install.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: install finished","ran":true}}
+{"ts":"2026-12-17T16:30:12.302Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":33679},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T16:31:12.302Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":93679},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T16:31:50.186Z","role":"fixer","event":"tirion.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: Tirion succeeded in 2m11s, 13 tool calls, $0.36","status":"succeeded","sessionId":"sess_5b4c5d5fe84530f4","resume":false}}
+{"ts":"2026-12-17T16:32:03.709Z","role":"checker","event":"checks.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: checks failed: tests failed (exit 2): 1288 passing, 2 failing","passed":false}}
+{"ts":"2026-12-17T16:32:03.844Z","role":"system","event":"chore.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: rejected checks (checks failed)","status":"rejected_checks","attempt":2}}
+{"ts":"2026-12-17T16:32:12.302Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:33:04.777Z","role":"system","event":"chore.started","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: attempt 2 started on nightshift/sq-s7773-test-router-a2"}}
+{"ts":"2026-12-17T16:33:12.331Z","role":"system","event":"heartbeat","data":{"step":"prepare","elapsedMs":8471},"chore":"sq-s7773-test-router"}
+{"ts":"2026-12-17T16:33:28.878Z","role":"system","event":"install.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: install finished","ran":true}}
+{"ts":"2026-12-17T16:34:12.329Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":43442},"chore":"sq-s7773-test-router"}
+{"ts":"2026-12-17T16:34:19.444Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: Tirion succeeded in 50s, 4 tool calls, $0.15","status":"succeeded","sessionId":"sess_851e5848cbeb8b0c","resume":false}}
+{"ts":"2026-12-17T16:34:28.315Z","role":"checker","event":"checks.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:34:33.607Z","role":"gatekeeper","event":"pr.ready","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: pull request #22 https://github.com/kartikey54/nightshift-express/pull/22","pr":22}}
+{"ts":"2026-12-17T16:35:04.450Z","role":"sonarqube","event":"gate.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: quality gate on #22 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T16:35:11.706Z","role":"reviewer","event":"review.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: approved (low risk): Swaps the global parseInt for Number.parseInt in one place in test/Router.js, which fixes javascript:S7773; Number.parseInt is the same function as the global parseInt, so behaviour does not change.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T16:35:12.328Z","role":"system","event":"heartbeat","data":{"step":"merge","elapsedMs":624},"chore":"sq-s7773-test-router"}
+{"ts":"2026-12-17T16:35:19.705Z","role":"merger","event":"pr.merged","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: merged #22"}}
+{"ts":"2026-12-17T16:35:19.758Z","role":"system","event":"chore.finished","chore":"sq-s7773-test-router","data":{"message":"sq-s7773-test-router: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":2}}
+{"ts":"2026-12-17T16:36:12.327Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:36:21.046Z","role":"system","event":"chore.started","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: attempt 2 started on nightshift/sq-s8786-examples-markdown-index-a2"}}
+{"ts":"2026-12-17T16:36:32.296Z","role":"system","event":"install.finished","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: install finished","ran":true}}
+{"ts":"2026-12-17T16:37:12.326Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":40019},"chore":"sq-s8786-examples-markdown-index"}
+{"ts":"2026-12-17T16:38:12.325Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":100018},"chore":"sq-s8786-examples-markdown-index"}
+{"ts":"2026-12-17T16:38:30.778Z","role":"fixer","event":"tirion.finished","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: Tirion succeeded in 1m58s, 8 tool calls, $0.27","status":"succeeded","sessionId":"sess_01205034df7aefd0","resume":false}}
+{"ts":"2026-12-17T16:38:38.150Z","role":"checker","event":"checks.finished","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: checks failed: tests failed (exit 1): 1289 passing, 1 failing","passed":false}}
+{"ts":"2026-12-17T16:38:38.206Z","role":"system","event":"chore.finished","chore":"sq-s8786-examples-markdown-index","data":{"message":"sq-s8786-examples-markdown-index: rejected checks (checks failed)","status":"rejected_checks","attempt":2}}
+{"ts":"2026-12-17T16:39:12.325Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:39:39.067Z","role":"system","event":"chore.started","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: attempt 2 started on nightshift/dep-nyc-18.0.0-a2"}}
+{"ts":"2026-12-17T16:39:45.382Z","role":"system","event":"install.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: install finished","ran":true}}
+{"ts":"2026-12-17T16:40:12.325Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":26938},"chore":"dep-nyc-18.0.0"}
+{"ts":"2026-12-17T16:41:12.325Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":86938},"chore":"dep-nyc-18.0.0"}
+{"ts":"2026-12-17T16:42:12.330Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":146943},"chore":"dep-nyc-18.0.0"}
+{"ts":"2026-12-17T16:43:12.329Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":206942},"chore":"dep-nyc-18.0.0"}
+{"ts":"2026-12-17T16:44:12.329Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":266942},"chore":"dep-nyc-18.0.0"}
+{"ts":"2026-12-17T16:44:51.637Z","role":"fixer","event":"tirion.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: Tirion succeeded in 5m06s, 28 tool calls, $0.67","status":"succeeded","sessionId":"sess_f696ff8b75a055bc","resume":false}}
+{"ts":"2026-12-17T16:44:57.460Z","role":"checker","event":"checks.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:45:02.947Z","role":"gatekeeper","event":"pr.ready","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: pull request #23 https://github.com/kartikey54/nightshift-express/pull/23","pr":23}}
+{"ts":"2026-12-17T16:45:12.329Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":9372},"chore":"dep-nyc-18.0.0"}
+{"ts":"2026-12-17T16:46:12.329Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":69372},"chore":"dep-nyc-18.0.0"}
+{"ts":"2026-12-17T16:46:18.795Z","role":"sonarqube","event":"gate.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: quality gate on #23 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T16:46:23.820Z","role":"reviewer","event":"review.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: not approved (high risk): The nyc bump from ^17.1.0 to ^18.0.0 in package.json is correct, but the PR also adds 47 lines to test/support/env.js that patch supertest's server binding and temporarily replace dns.lookup, which nyc 18 doesn't need.","approve":false,"risk":"high"}}
+{"ts":"2026-12-17T16:46:26.843Z","role":"merger","event":"pr.needs_human","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: left #23 open for a human: reviewer did not approve: The nyc bump from ^17.1.0 to ^18.0.0 in package.json is correct, but the PR also adds 47 lines to test/support/env.js that patch supertest's server binding and temporarily replace dns.lookup, which nyc 18 doesn't need."}}
+{"ts":"2026-12-17T16:46:26.879Z","role":"system","event":"chore.finished","chore":"dep-nyc-18.0.0","data":{"message":"dep-nyc-18.0.0: review rejected (reviewer did not approve: The nyc bump from ^17.1.0 to ^18.0.0 in package.json is correct, but the PR also adds 47 lines to test/support/env.js that patch supertest's server binding and temporarily replace dns.lookup, which nyc 18 doesn't need.)","status":"review_rejected","attempt":2}}
+{"ts":"2026-12-17T16:47:12.329Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:47:27.974Z","role":"system","event":"chore.started","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: attempt 2 started on nightshift/dep-encodeurl-3.0.1-a2"}}
+{"ts":"2026-12-17T16:47:36.241Z","role":"system","event":"install.finished","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: install finished","ran":true}}
+{"ts":"2026-12-17T16:48:09.331Z","role":"fixer","event":"tirion.finished","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: Tirion succeeded in 33s, 8 tool calls, $0.24","status":"succeeded","sessionId":"sess_9c35bbbfbd53da4d","resume":false}}
+{"ts":"2026-12-17T16:48:12.329Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":2992},"chore":"dep-encodeurl-3.0.1"}
+{"ts":"2026-12-17T16:48:13.936Z","role":"checker","event":"checks.finished","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: checks failed: tests failed (exit 4): 1286 passing, 4 failing","passed":false}}
+{"ts":"2026-12-17T16:48:14.007Z","role":"system","event":"chore.finished","chore":"dep-encodeurl-3.0.1","data":{"message":"dep-encodeurl-3.0.1: rejected checks (checks failed)","status":"rejected_checks","attempt":2}}
+{"ts":"2026-12-17T16:49:12.329Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:49:14.848Z","role":"system","event":"chore.started","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: attempt 2 started on nightshift/dep-fresh-3.0.0-a2"}}
+{"ts":"2026-12-17T16:49:16.696Z","role":"system","event":"install.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: install finished","ran":true}}
+{"ts":"2026-12-17T16:50:12.328Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":55627},"chore":"dep-fresh-3.0.0"}
+{"ts":"2026-12-17T16:50:19.302Z","role":"fixer","event":"tirion.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: Tirion succeeded in 1m03s, 14 tool calls, $0.35","status":"succeeded","sessionId":"sess_b4fd2173a2f74884","resume":false}}
+{"ts":"2026-12-17T16:50:24.471Z","role":"checker","event":"checks.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:50:30.045Z","role":"gatekeeper","event":"pr.ready","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: pull request #24 https://github.com/kartikey54/nightshift-express/pull/24","pr":24}}
+{"ts":"2026-12-17T16:51:00.527Z","role":"sonarqube","event":"gate.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: quality gate on #24 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T16:51:10.953Z","role":"reviewer","event":"review.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: not approved (medium risk): The diff bumps only fresh in package.json, but it also changes how lib/request.js calls fresh and copies the library's no-cache check into Express, and nothing in the PR shows that fresh 3.0.0 needs these changes or that behaviour stays the same.","approve":false,"risk":"medium"}}
+{"ts":"2026-12-17T16:51:12.328Z","role":"system","event":"heartbeat","data":{"step":"merge","elapsedMs":1377},"chore":"dep-fresh-3.0.0"}
+{"ts":"2026-12-17T16:51:13.868Z","role":"merger","event":"pr.needs_human","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: left #24 open for a human: reviewer did not approve: The diff bumps only fresh in package.json, but it also changes how lib/request.js calls fresh and copies the library's no-cache check into Express, and nothing in the PR shows that fresh 3.0.0 needs these changes or that behaviour stays the same."}}
+{"ts":"2026-12-17T16:51:13.908Z","role":"system","event":"chore.finished","chore":"dep-fresh-3.0.0","data":{"message":"dep-fresh-3.0.0: review rejected (reviewer did not approve: The diff bumps only fresh in package.json, but it also changes how lib/request.js calls fresh and copies the library's no-cache check into Express, and nothing in the PR shows that fresh 3.0.0 needs these changes or that behaviour stays the same.)","status":"review_rejected","attempt":2}}
+{"ts":"2026-12-17T16:52:12.327Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:52:14.753Z","role":"system","event":"chore.started","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: attempt 2 started on nightshift/dep-range-parser-2.0.0-a2"}}
+{"ts":"2026-12-17T16:52:16.924Z","role":"system","event":"install.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: install finished","ran":true}}
+{"ts":"2026-12-17T16:53:12.328Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":55398},"chore":"dep-range-parser-2.0.0"}
+{"ts":"2026-12-17T16:54:12.368Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":115438},"chore":"dep-range-parser-2.0.0"}
+{"ts":"2026-12-17T16:54:18.663Z","role":"fixer","event":"tirion.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: Tirion failed in 2m02s, 17 tool calls, $0.53","status":"failed","sessionId":"sess_644fc30fc8c8e5f4","resume":false}}
+{"ts":"2026-12-17T16:54:18.713Z","role":"checker","event":"checks.tirion_incomplete","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: Tirion reported incomplete; the crew's own checks decide"}}
+{"ts":"2026-12-17T16:54:23.592Z","role":"checker","event":"checks.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T16:54:28.930Z","role":"gatekeeper","event":"pr.ready","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: pull request #25 https://github.com/kartikey54/nightshift-express/pull/25","pr":25}}
+{"ts":"2026-12-17T16:54:59.408Z","role":"sonarqube","event":"gate.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: quality gate on #25 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T16:55:10.190Z","role":"reviewer","event":"review.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: not approved (high risk): The package.json bump is fine, but the bot also rewrote the public req.range() API by hand to fit a new range-parser 2.0 interface, and I can't confirm that rewrite behaves the same as before.","approve":false,"risk":"high"}}
+{"ts":"2026-12-17T16:55:12.374Z","role":"system","event":"heartbeat","data":{"step":"merge","elapsedMs":2187},"chore":"dep-range-parser-2.0.0"}
+{"ts":"2026-12-17T16:55:13.574Z","role":"merger","event":"pr.needs_human","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: left #25 open for a human: reviewer did not approve: The package.json bump is fine, but the bot also rewrote the public req.range() API by hand to fit a new range-parser 2.0 interface, and I can't confirm that rewrite behaves the same as before."}}
+{"ts":"2026-12-17T16:55:13.627Z","role":"system","event":"chore.finished","chore":"dep-range-parser-2.0.0","data":{"message":"dep-range-parser-2.0.0: review rejected (reviewer did not approve: The package.json bump is fine, but the bot also rewrote the public req.range() API by hand to fit a new range-parser 2.0 interface, and I can't confirm that rewrite behaves the same as before.)","status":"review_rejected","attempt":2}}
+{"ts":"2026-12-17T16:56:12.375Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:56:14.873Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T16:56:15.711Z","role":"system","event":"chore.started","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: attempt 2 started on nightshift/dep-etag-2.0.0-a2"}}
+{"ts":"2026-12-17T16:56:21.359Z","role":"system","event":"install.finished","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: install finished","ran":true}}
+{"ts":"2026-12-17T16:57:12.376Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":51010},"chore":"dep-etag-2.0.0"}
+{"ts":"2026-12-17T16:57:27.360Z","role":"fixer","event":"tirion.finished","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: Tirion succeeded in 1m06s, 15 tool calls, $0.38","status":"succeeded","sessionId":"sess_2368bf7a41ccc138","resume":false}}
+{"ts":"2026-12-17T16:57:32.325Z","role":"checker","event":"checks.finished","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: checks failed: tests failed (exit 4): 1286 passing, 4 failing","passed":false}}
+{"ts":"2026-12-17T16:57:32.382Z","role":"system","event":"chore.finished","chore":"dep-etag-2.0.0","data":{"message":"dep-etag-2.0.0: rejected checks (checks failed)","status":"rejected_checks","attempt":2}}
+{"ts":"2026-12-17T16:58:12.376Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T16:58:33.051Z","role":"system","event":"chore.started","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: attempt 2 started on nightshift/dep-supertest-7.3.2-a2"}}
+{"ts":"2026-12-17T16:58:35.368Z","role":"system","event":"install.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: install finished","ran":true}}
+{"ts":"2026-12-17T16:59:12.376Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":37001},"chore":"dep-supertest-7.3.2"}
+{"ts":"2026-12-17T17:00:12.377Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":97002},"chore":"dep-supertest-7.3.2"}
+{"ts":"2026-12-17T17:01:00.957Z","role":"fixer","event":"tirion.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: Tirion failed in 2m25s, 15 tool calls, $0.40","status":"failed","sessionId":"sess_31b7cc8cda99b894","resume":false}}
+{"ts":"2026-12-17T17:01:01.015Z","role":"checker","event":"checks.tirion_incomplete","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: Tirion reported incomplete; the crew's own checks decide"}}
+{"ts":"2026-12-17T17:01:05.859Z","role":"checker","event":"checks.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: checks passed: tests passed: 1290 passing","passed":true}}
+{"ts":"2026-12-17T17:01:11.354Z","role":"gatekeeper","event":"pr.ready","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: pull request #26 https://github.com/kartikey54/nightshift-express/pull/26","pr":26}}
+{"ts":"2026-12-17T17:01:12.378Z","role":"system","event":"heartbeat","data":{"step":"gate","elapsedMs":1015},"chore":"dep-supertest-7.3.2"}
+{"ts":"2026-12-17T17:01:41.873Z","role":"sonarqube","event":"gate.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: quality gate on #26 is OK","gate":"OK","newIssues":0}}
+{"ts":"2026-12-17T17:01:49.676Z","role":"reviewer","event":"review.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: approved (low risk): This PR bumps only supertest from ^6.3.0 to ^7.3.2 in package.json and changes two tests in test/req.ip.js so they stop reading the test._server internal, which they need for supertest 7, and the tests keep checking the same thing.","approve":true,"risk":"low"}}
+{"ts":"2026-12-17T17:01:55.680Z","role":"merger","event":"pr.merged","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: merged #26"}}
+{"ts":"2026-12-17T17:01:55.704Z","role":"system","event":"chore.finished","chore":"dep-supertest-7.3.2","data":{"message":"dep-supertest-7.3.2: merged (checks passed, gate OK, reviewer approved, low risk)","status":"merged","attempt":2}}
+{"ts":"2026-12-17T17:02:12.378Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:02:55.706Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 24 min"}}
+{"ts":"2026-12-17T17:03:12.379Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:04:12.379Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:05:12.380Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:06:12.380Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:07:12.380Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:08:12.381Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:09:12.382Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:10:12.382Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:11:12.383Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:12:12.384Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:12:55.707Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 14 min"}}
+{"ts":"2026-12-17T17:13:12.384Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:14:12.386Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:15:12.387Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:16:12.395Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:17:12.393Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:18:12.393Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:19:12.394Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:20:12.394Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:21:12.395Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:22:12.428Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:22:55.739Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 4 min"}}
+{"ts":"2026-12-17T17:23:12.432Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:24:12.434Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:25:12.446Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:26:12.446Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:26:15.921Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T17:26:15.921Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T17:27:12.446Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:28:12.447Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:29:12.452Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:30:12.451Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:31:12.452Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:32:12.453Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:33:12.454Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:34:12.456Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:35:12.457Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:36:12.459Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:36:15.924Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 20 min"}}
+{"ts":"2026-12-17T17:37:12.460Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:38:12.461Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:39:12.461Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:40:12.462Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:41:12.464Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:42:12.464Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:43:12.465Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:44:12.466Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:45:12.468Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:46:12.469Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:46:15.929Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 10 min"}}
+{"ts":"2026-12-17T17:47:12.469Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:48:12.470Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:49:12.483Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:50:12.494Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:51:12.496Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:52:12.497Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:53:12.499Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:54:12.500Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:55:12.501Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:56:12.503Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:56:17.032Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T17:56:17.032Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T17:57:12.504Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:58:12.507Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T17:59:12.508Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:00:12.509Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:01:12.510Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:02:12.513Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:03:12.516Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:04:12.517Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:05:12.518Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:06:12.521Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:06:17.039Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 20 min"}}
+{"ts":"2026-12-17T18:07:12.522Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:08:12.525Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:09:12.555Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:10:12.563Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:11:12.651Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:12:12.680Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:13:12.658Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:14:12.659Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:15:12.659Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:16:12.659Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:16:17.050Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 10 min"}}
+{"ts":"2026-12-17T18:17:12.660Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:18:12.662Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:19:12.662Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:20:12.664Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:21:12.666Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:22:12.667Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:23:12.668Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:24:12.669Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:25:12.670Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:26:12.672Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:26:18.300Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T18:26:18.301Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T18:27:12.674Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:28:12.677Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:29:12.679Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:30:12.681Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:31:12.684Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:32:12.686Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:33:12.688Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:34:12.688Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:35:12.691Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:36:12.692Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:36:18.308Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 20 min"}}
+{"ts":"2026-12-17T18:37:12.692Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:38:12.693Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:39:12.695Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:40:12.697Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:41:12.669Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:42:12.671Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:43:12.672Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:44:12.672Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:45:12.673Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:46:12.674Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:46:18.285Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 11 min"}}
+{"ts":"2026-12-17T18:47:12.676Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:48:12.677Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:49:12.678Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:50:12.680Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:51:12.680Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:52:12.681Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:53:12.682Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:54:12.684Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:55:12.685Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:56:12.686Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:56:19.574Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T18:56:19.574Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T18:57:12.687Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:58:12.688Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T18:59:12.689Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:00:12.690Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:01:12.692Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:02:12.692Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:03:12.693Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:04:12.694Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:05:12.695Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:06:12.696Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:06:19.576Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 20 min"}}
+{"ts":"2026-12-17T19:07:12.670Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:08:12.668Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:09:12.669Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:10:12.670Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:11:12.669Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:12:12.670Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:13:12.670Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:14:12.670Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:15:12.671Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:16:12.671Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:16:19.547Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 11 min"}}
+{"ts":"2026-12-17T19:17:12.672Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:18:12.673Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:19:12.673Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:20:12.673Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:21:12.673Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:22:12.674Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:23:12.674Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:24:12.675Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:25:12.675Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:26:12.675Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:26:19.547Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 1 min"}}
+{"ts":"2026-12-17T19:26:21.671Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T19:26:21.672Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T19:27:12.677Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:28:12.678Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:29:12.678Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:30:12.678Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:31:12.680Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:32:12.652Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:33:12.641Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:34:12.639Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:35:12.639Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:36:12.639Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:36:21.627Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 21 min"}}
+{"ts":"2026-12-17T19:37:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:38:12.639Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:39:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:40:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:41:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:42:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:43:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:44:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:45:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:46:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:46:21.620Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 11 min"}}
+{"ts":"2026-12-17T19:47:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:48:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:49:12.637Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:50:12.637Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:51:12.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:52:12.637Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:53:12.637Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:54:12.637Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:55:12.637Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:56:12.636Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:56:21.618Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 1 min"}}
+{"ts":"2026-12-17T19:56:24.177Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T19:56:24.178Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T19:57:12.635Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:58:12.627Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T19:59:12.624Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:00:12.624Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:01:12.624Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:02:12.623Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:03:12.623Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:04:12.623Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:05:12.622Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:06:12.621Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:06:24.157Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 21 min"}}
+{"ts":"2026-12-17T20:07:12.622Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:08:12.621Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:09:12.621Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:10:12.620Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:11:12.620Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:12:12.619Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:13:12.629Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:14:12.628Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:15:12.629Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:16:12.628Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:16:24.151Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 11 min"}}
+{"ts":"2026-12-17T20:17:12.627Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:18:12.627Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:19:12.629Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:20:12.629Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:21:12.629Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:22:12.630Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:23:12.631Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:24:12.623Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:25:12.614Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:26:12.614Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:26:24.128Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 1 min"}}
+{"ts":"2026-12-17T20:26:26.648Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T20:26:26.649Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T20:27:12.614Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:28:12.613Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:29:12.612Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:30:12.612Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:31:12.611Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:32:12.612Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:33:12.612Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:34:12.611Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:35:12.611Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:36:12.610Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:36:26.636Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 21 min"}}
+{"ts":"2026-12-17T20:37:12.610Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:38:12.610Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:39:12.609Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:40:12.608Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:41:12.609Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:42:12.609Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:43:12.608Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:44:12.608Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:45:12.607Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:46:12.606Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:46:26.625Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 11 min"}}
+{"ts":"2026-12-17T20:47:12.606Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:48:12.605Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:49:12.604Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:50:12.603Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:51:12.603Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:52:12.602Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:53:12.601Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:54:12.600Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:55:12.599Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:56:12.599Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:56:26.616Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 1 min"}}
+{"ts":"2026-12-17T20:56:28.747Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T20:56:28.747Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T20:57:12.598Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:58:12.598Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T20:59:12.598Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:00:12.597Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:01:12.597Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:02:12.596Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:03:12.596Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:04:12.588Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:05:12.584Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:06:12.583Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:06:28.723Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 21 min"}}
+{"ts":"2026-12-17T21:07:12.582Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:08:12.582Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:09:12.582Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:10:12.581Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:11:12.580Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:12:12.579Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:13:12.578Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:14:12.579Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:15:12.579Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:16:12.577Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:16:28.711Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 11 min"}}
+{"ts":"2026-12-17T21:17:12.577Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:18:12.577Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:19:12.576Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:20:12.575Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:21:12.574Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:22:12.575Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:23:12.576Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:24:12.575Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:25:12.575Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:26:12.576Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:26:28.699Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 1 min"}}
+{"ts":"2026-12-17T21:26:31.210Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T21:26:31.211Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T21:27:12.576Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:28:12.576Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:29:12.564Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:30:12.562Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:31:12.563Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:32:12.563Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:33:12.562Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:34:12.561Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:35:12.561Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:36:12.559Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:36:31.183Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 21 min"}}
+{"ts":"2026-12-17T21:37:12.560Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:38:12.560Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:39:12.560Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:40:12.560Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:41:12.560Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:42:12.560Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:43:12.561Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:44:12.561Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:45:12.560Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:46:12.560Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:46:31.174Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 11 min"}}
+{"ts":"2026-12-17T21:47:12.559Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:48:12.559Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:49:12.559Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:50:12.558Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:51:12.559Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:52:12.558Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:53:12.557Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:54:12.547Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:55:12.542Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:56:12.541Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:56:31.146Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 1 min"}}
+{"ts":"2026-12-17T21:56:33.752Z","role":"scout","event":"scan.finished","data":{"message":"52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":52,"outdated":18,"added":0}}
+{"ts":"2026-12-17T21:56:33.752Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 30 min"}}
+{"ts":"2026-12-17T21:57:12.540Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:58:12.538Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T21:59:12.538Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T22:00:12.537Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T22:01:12.535Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T22:02:12.535Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T22:03:12.534Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T22:04:12.533Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T22:05:12.532Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T22:06:12.530Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T22:06:33.734Z","role":"system","event":"idle","data":{"message":"nothing to do, SonarQube rescan in 21 min"}}
+{"ts":"2026-12-17T22:07:12.529Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T22:07:13.181Z","role":"system","event":"shift.finished","data":{"message":"shift over: shift time is up. Quality gate on main is ERROR"}}
+{"ts":"2026-12-17T22:07:19.900Z","role":"reporter","event":"report.written","data":{"message":"morning report written to /Users/zach/income-2027/hackathons/night-shift/crew-run/runs/shift-20261217-1022/MORNING-REPORT.md"}}

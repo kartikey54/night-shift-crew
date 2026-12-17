@@ -1,0 +1,336 @@
+2026-12-17 10:22:12  system     shift shift-20261217-1022 started, ends at 2026-12-17T22:07:12.223Z
+2026-12-17 10:22:12  system     Tirion permission mode: auto-approve-ask
+2026-12-17 10:22:12  checker    testing main where the crew runs tests: npm test --silent -- --exit
+2026-12-17 10:22:27  checker    baseline on main: tests passed: 1290 passing
+2026-12-17 10:23:33  scout      66 open issues in 33 Sonar chores, 18 outdated packages, 51 new, 27 queued
+2026-12-17 10:23:34  system     sq-s1848-test-view: attempt 1 started on nightshift/sq-s1848-test-view-a1
+2026-12-17 10:23:36  system     sq-s1848-test-view: install finished
+2026-12-17 10:23:51  fixer      sq-s1848-test-view: Tirion succeeded in 15s, 3 tool calls, $0.13
+2026-12-17 10:23:55  checker    sq-s1848-test-view: checks failed: tests failed (exit 1): 1289 passing, 1 failing
+2026-12-17 10:23:55  system     sq-s1848-test-view: rejected checks (checks failed), queued attempt 2
+2026-12-17 10:24:56  system     sq-s5332-test-req-get: attempt 1 started on nightshift/sq-s5332-test-req-get-a1
+2026-12-17 10:24:57  system     sq-s5332-test-req-get: install finished
+2026-12-17 10:25:14  fixer      sq-s5332-test-req-get: Tirion succeeded in 16s, 3 tool calls, $0.13
+2026-12-17 10:25:18  checker    sq-s5332-test-req-get: checks passed: tests passed: 1290 passing
+2026-12-17 10:25:23  gatekeeper sq-s5332-test-req-get: pull request #7 https://github.com/kartikey54/nightshift-express/pull/7
+2026-12-17 10:25:54  sonarqube  sq-s5332-test-req-get: quality gate on #7 is OK
+2026-12-17 10:25:57  reviewer   sq-s5332-test-req-get: approved (low risk): Changes the two flagged test fixture URLs in test/req.get.js from http to https. The test still checks that the Referrer header comes back unchanged, nothing else is touched, checks pass and the quality gate is OK.
+2026-12-17 10:26:03  merger     sq-s5332-test-req-get: merged #7
+2026-12-17 10:26:03  system     sq-s5332-test-req-get: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 10:27:04  system     sq-s7773-lib-utils: attempt 1 started on nightshift/sq-s7773-lib-utils-a1
+2026-12-17 10:27:06  system     sq-s7773-lib-utils: install finished
+2026-12-17 10:27:22  fixer      sq-s7773-lib-utils: Tirion succeeded in 16s, 3 tool calls, $0.13
+2026-12-17 10:27:26  checker    sq-s7773-lib-utils: checks passed: tests passed: 1290 passing
+2026-12-17 10:27:32  gatekeeper sq-s7773-lib-utils: pull request #8 https://github.com/kartikey54/nightshift-express/pull/8
+2026-12-17 10:28:02  sonarqube  sq-s7773-lib-utils: quality gate on #8 is OK
+2026-12-17 10:28:04  reviewer   sq-s7773-lib-utils: approved (low risk): The diff swaps the global parseFloat for Number.parseFloat at lib/utils.js:111, which fixes the reported S7773 issue without changing behaviour because Number.parseFloat is the same function as the global parseFloat.
+2026-12-17 10:28:10  merger     sq-s7773-lib-utils: merged #8
+2026-12-17 10:28:10  system     sq-s7773-lib-utils: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 10:29:11  system     sq-s7773-test-res-cookie: attempt 1 started on nightshift/sq-s7773-test-res-cookie-a1
+2026-12-17 10:29:21  system     sq-s7773-test-res-cookie: install finished
+2026-12-17 10:29:35  fixer      sq-s7773-test-res-cookie: Tirion succeeded in 13s, 3 tool calls, $0.13
+2026-12-17 10:29:39  checker    sq-s7773-test-res-cookie: checks passed: tests passed: 1290 passing
+2026-12-17 10:29:45  gatekeeper sq-s7773-test-res-cookie: pull request #9 https://github.com/kartikey54/nightshift-express/pull/9
+2026-12-17 10:30:15  sonarqube  sq-s7773-test-res-cookie: quality gate on #9 is OK
+2026-12-17 10:30:18  reviewer   sq-s7773-test-res-cookie: approved (low risk): Replaces the global NaN with Number.NaN at test/res.cookie.js:74 to fix javascript:S7773; the value is the same, so the test behaves exactly as before, and nothing else changed.
+2026-12-17 10:30:23  merger     sq-s7773-test-res-cookie: merged #9
+2026-12-17 10:30:23  system     sq-s7773-test-res-cookie: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 10:31:24  system     sq-s7773-test-res-status: attempt 1 started on nightshift/sq-s7773-test-res-status-a1
+2026-12-17 10:31:26  system     sq-s7773-test-res-status: install finished
+2026-12-17 10:31:39  fixer      sq-s7773-test-res-status: Tirion succeeded in 13s, 3 tool calls, $0.13
+2026-12-17 10:31:43  checker    sq-s7773-test-res-status: checks passed: tests passed: 1290 passing
+2026-12-17 10:31:48  gatekeeper sq-s7773-test-res-status: pull request #10 https://github.com/kartikey54/nightshift-express/pull/10
+2026-12-17 10:32:18  sonarqube  sq-s7773-test-res-status: quality gate on #10 is OK
+2026-12-17 10:32:20  reviewer   sq-s7773-test-res-status: approved (low risk): Replaces the global NaN with Number.NaN in one test, which fixes javascript:S7773 without changing behaviour since both are the same value.
+2026-12-17 10:32:26  merger     sq-s7773-test-res-status: merged #10
+2026-12-17 10:32:26  system     sq-s7773-test-res-status: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 10:33:27  system     sq-s7773-examples-resource-index: attempt 1 started on nightshift/sq-s7773-examples-resource-index-a1
+2026-12-17 10:33:29  system     sq-s7773-examples-resource-index: install finished
+2026-12-17 10:33:45  fixer      sq-s7773-examples-resource-index: Tirion succeeded in 16s, 3 tool calls, $0.13
+2026-12-17 10:33:49  checker    sq-s7773-examples-resource-index: checks failed: tests failed (exit 1): 1289 passing, 1 failing
+2026-12-17 10:33:49  system     sq-s7773-examples-resource-index: rejected checks (checks failed), queued attempt 2
+2026-12-17 10:34:50  system     sq-s7773-examples-params-index: attempt 1 started on nightshift/sq-s7773-examples-params-index-a1
+2026-12-17 10:34:58  system     sq-s7773-examples-params-index: install finished
+2026-12-17 10:35:14  fixer      sq-s7773-examples-params-index: Tirion succeeded in 16s, 3 tool calls, $0.13
+2026-12-17 10:35:19  checker    sq-s7773-examples-params-index: checks passed: tests passed: 1290 passing
+2026-12-17 10:35:24  gatekeeper sq-s7773-examples-params-index: pull request #11 https://github.com/kartikey54/nightshift-express/pull/11
+2026-12-17 10:35:54  sonarqube  sq-s7773-examples-params-index: quality gate on #11 is OK
+2026-12-17 10:35:58  reviewer   sq-s7773-examples-params-index: approved (low risk): The diff swaps parseInt for Number.parseInt and isNaN for Number.isNaN on lines 24-25 of examples/params/index.js; behaviour stays the same because Number.parseInt is the same function as parseInt and the value passed to Number.isNaN is always a number from parseInt.
+2026-12-17 10:36:04  merger     sq-s7773-examples-params-index: merged #11
+2026-12-17 10:36:04  system     sq-s7773-examples-params-index: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 10:37:04  system     sq-s7773-lib-response: attempt 1 started on nightshift/sq-s7773-lib-response-a1
+2026-12-17 10:37:06  system     sq-s7773-lib-response: install finished
+2026-12-17 10:38:51  fixer      sq-s7773-lib-response: Tirion succeeded in 1m44s, 12 tool calls, $0.30
+2026-12-17 10:38:56  checker    sq-s7773-lib-response: checks failed: tests failed (exit 1): 1289 passing, 1 failing
+2026-12-17 10:38:56  system     sq-s7773-lib-response: rejected checks (checks failed), queued attempt 2
+2026-12-17 10:39:57  system     sq-s7773-test-app-param: attempt 1 started on nightshift/sq-s7773-test-app-param-a1
+2026-12-17 10:40:05  system     sq-s7773-test-app-param: install finished
+2026-12-17 10:40:22  fixer      sq-s7773-test-app-param: Tirion succeeded in 16s, 3 tool calls, $0.13
+2026-12-17 10:40:26  checker    sq-s7773-test-app-param: checks passed: tests passed: 1290 passing
+2026-12-17 10:40:32  gatekeeper sq-s7773-test-app-param: pull request #12 https://github.com/kartikey54/nightshift-express/pull/12
+2026-12-17 10:41:02  sonarqube  sq-s7773-test-app-param: quality gate on #12 is OK
+2026-12-17 10:41:08  reviewer   sq-s7773-test-app-param: approved (low risk): Replaces global isNaN with Number.isNaN in two test param handlers; behaviour stays the same because the value is already converted with Number() first.
+2026-12-17 10:41:13  merger     sq-s7773-test-app-param: merged #12
+2026-12-17 10:41:13  system     sq-s7773-test-app-param: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 10:42:14  system     sq-s6671-test-app-route: attempt 1 started on nightshift/sq-s6671-test-app-route-a1
+2026-12-17 10:42:15  system     sq-s6671-test-app-route: install finished
+2026-12-17 10:42:56  fixer      sq-s6671-test-app-route: Tirion succeeded in 41s, 6 tool calls, $0.20
+2026-12-17 10:43:01  checker    sq-s6671-test-app-route: checks passed: tests passed: 1290 passing
+2026-12-17 10:43:06  gatekeeper sq-s6671-test-app-route: pull request #13 https://github.com/kartikey54/nightshift-express/pull/13
+2026-12-17 10:44:22  sonarqube  sq-s6671-test-app-route: quality gate on #13 is ERROR
+2026-12-17 10:44:25  merger     sq-s6671-test-app-route: left #13 open for a human: SonarQube quality gate failed
+2026-12-17 10:44:25  system     sq-s6671-test-app-route: gate failed (SonarQube quality gate failed), queued attempt 2
+2026-12-17 10:45:25  system     sq-s6671-test-app-router: attempt 1 started on nightshift/sq-s6671-test-app-router-a1
+2026-12-17 10:45:32  system     sq-s6671-test-app-router: install finished
+2026-12-17 10:46:16  fixer      sq-s6671-test-app-router: Tirion succeeded in 44s, 6 tool calls, $0.21
+2026-12-17 10:46:21  checker    sq-s6671-test-app-router: checks failed: tests failed (exit 2): 1288 passing, 2 failing
+2026-12-17 10:46:21  system     sq-s6671-test-app-router: rejected checks (checks failed), queued attempt 2
+2026-12-17 10:47:22  system     sq-s9383-examples-search-index: attempt 1 started on nightshift/sq-s9383-examples-search-index-a1
+2026-12-17 10:47:24  system     sq-s9383-examples-search-index: install finished
+2026-12-17 10:47:40  fixer      sq-s9383-examples-search-index: Tirion succeeded in 16s, 3 tool calls, $0.13
+2026-12-17 10:47:45  checker    sq-s9383-examples-search-index: checks passed: tests passed: 1290 passing
+2026-12-17 10:47:50  gatekeeper sq-s9383-examples-search-index: pull request #14 https://github.com/kartikey54/nightshift-express/pull/14
+2026-12-17 10:48:20  sonarqube  sq-s9383-examples-search-index: quality gate on #14 is OK
+2026-12-17 10:48:25  reviewer   sq-s9383-examples-search-index: approved (low risk): Adding the void operator in front of the async startup IIFE fixes javascript:S9383 at examples/search/index.js:77 without changing runtime behaviour, and nothing else in the file changes.
+2026-12-17 10:48:31  merger     sq-s9383-examples-search-index: merged #14
+2026-12-17 10:48:31  system     sq-s9383-examples-search-index: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 10:49:32  system     sq-s7773-test-router: attempt 1 started on nightshift/sq-s7773-test-router-a1
+2026-12-17 10:49:33  system     sq-s7773-test-router: install finished
+2026-12-17 10:50:41  fixer      sq-s7773-test-router: Tirion succeeded in 1m08s, 9 tool calls, $0.24
+2026-12-17 10:50:46  checker    sq-s7773-test-router: checks failed: tests failed (exit 1): 1289 passing, 1 failing
+2026-12-17 10:50:46  system     sq-s7773-test-router: rejected checks (checks failed), queued attempt 2
+2026-12-17 10:51:47  system     sq-s8234-github-workflows-scorecard: attempt 1 started on nightshift/sq-s8234-github-workflows-scorecard-a1
+2026-12-17 10:51:57  system     sq-s8234-github-workflows-scorecard: install finished
+2026-12-17 10:52:14  fixer      sq-s8234-github-workflows-scorecard: Tirion succeeded in 17s, 3 tool calls, $0.14
+2026-12-17 10:52:18  checker    sq-s8234-github-workflows-scorecard: checks passed: tests passed: 1290 passing
+2026-12-17 10:52:23  gatekeeper sq-s8234-github-workflows-scorecard: pull request #15 https://github.com/kartikey54/nightshift-express/pull/15
+2026-12-17 10:52:54  sonarqube  sq-s8234-github-workflows-scorecard: quality gate on #15 is OK
+2026-12-17 10:53:04  reviewer   sq-s8234-github-workflows-scorecard: approved (low risk): Replaces the top-level 'permissions: read-all' in scorecard.yml with 'contents: read', which fixes githubactions:S8234 with a minimal change to that one file.
+2026-12-17 10:53:07  merger     sq-s8234-github-workflows-scorecard: left #15 open for a human: risk high (triage high, reviewer low) is above low
+2026-12-17 10:53:07  system     sq-s8234-github-workflows-scorecard: needs human (risk high (triage high, reviewer low) is above low)
+2026-12-17 10:54:09  scout      56 open issues in 26 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 10:54:09  system     sq-s8786-examples-markdown-index: attempt 1 started on nightshift/sq-s8786-examples-markdown-index-a1
+2026-12-17 10:54:11  system     sq-s8786-examples-markdown-index: install finished
+2026-12-17 10:54:36  fixer      sq-s8786-examples-markdown-index: Tirion succeeded in 25s, 3 tool calls, $0.16
+2026-12-17 10:54:41  checker    sq-s8786-examples-markdown-index: checks failed: tests failed (exit 2): 1288 passing, 2 failing
+2026-12-17 10:54:41  system     sq-s8786-examples-markdown-index: rejected checks (checks failed), queued attempt 2
+2026-12-17 10:55:41  system     sq-s8786-examples-view-constructor-index: attempt 1 started on nightshift/sq-s8786-examples-view-constructor-index-a1
+2026-12-17 10:55:43  system     sq-s8786-examples-view-constructor-index: install finished
+2026-12-17 10:56:13  fixer      sq-s8786-examples-view-constructor-index: Tirion succeeded in 30s, 3 tool calls, $0.17
+2026-12-17 10:56:18  checker    sq-s8786-examples-view-constructor-index: checks passed: tests passed: 1290 passing
+2026-12-17 10:56:23  gatekeeper sq-s8786-examples-view-constructor-index: pull request #16 https://github.com/kartikey54/nightshift-express/pull/16
+2026-12-17 10:56:54  sonarqube  sq-s8786-examples-view-constructor-index: quality gate on #16 is OK
+2026-12-17 10:57:02  reviewer   sq-s8786-examples-view-constructor-index: approved (low risk): Replaces the flagged /\{([^}]+)\}/g placeholder regex in examples/view-constructor/index.js with a linear indexOf scan that gives the same results, including nested '{', empty '{}' and an unclosed '{'.
+2026-12-17 10:57:07  merger     sq-s8786-examples-view-constructor-index: merged #16
+2026-12-17 10:57:08  system     sq-s8786-examples-view-constructor-index: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 10:58:08  system     dep-nyc-18.0.0: attempt 1 started on nightshift/dep-nyc-18.0.0-a1
+2026-12-17 10:58:14  system     dep-nyc-18.0.0: install finished
+2026-12-17 10:58:55  fixer      dep-nyc-18.0.0: Tirion succeeded in 41s, 7 tool calls, $0.19
+2026-12-17 10:59:00  checker    dep-nyc-18.0.0: checks failed: tests failed (exit 2): 1288 passing, 2 failing
+2026-12-17 10:59:00  system     dep-nyc-18.0.0: rejected checks (checks failed), queued attempt 2
+2026-12-17 11:00:01  system     dep-mocha-12.0.3: attempt 1 started on nightshift/dep-mocha-12.0.3-a1
+2026-12-17 11:00:06  system     dep-mocha-12.0.3: install finished
+2026-12-17 11:00:34  fixer      dep-mocha-12.0.3: Tirion succeeded in 27s, 6 tool calls, $0.16
+2026-12-17 11:00:39  checker    dep-mocha-12.0.3: checks passed: tests passed: 1290 passing
+2026-12-17 11:00:48  system     dep-mocha-12.0.3: error (publish: gh pr create failed: pull request create failed: GraphQL: Something went wrong while executing your query on 2026-12-17T16:00:48Z. Please include `ED8A:39C217:3B9DB7B:ABCE792:6B24072C` when reporting this issue.)
+2026-12-17 11:01:49  system     dep-marked-18.4.1: attempt 1 started on nightshift/dep-marked-18.4.1-a1
+2026-12-17 11:01:51  system     dep-marked-18.4.1: install finished
+2026-12-17 11:02:20  fixer      dep-marked-18.4.1: Tirion succeeded in 29s, 7 tool calls, $0.18
+2026-12-17 11:02:25  checker    dep-marked-18.4.1: checks passed: tests passed: 1290 passing
+2026-12-17 11:02:36  system     dep-marked-18.4.1: error (publish: gh pr create failed: pull request create failed: GraphQL: Something went wrong while executing your query on 2026-12-17T16:02:36Z. Please include `C078:37402A:15F9FB4:3EF6078:6B240794` when reporting this issue.)
+2026-12-17 11:03:37  system     dep-ejs-7.0.2: attempt 1 started on nightshift/dep-ejs-7.0.2-a1
+2026-12-17 11:03:44  system     dep-ejs-7.0.2: install finished
+2026-12-17 11:04:16  fixer      dep-ejs-7.0.2: Tirion succeeded in 32s, 7 tool calls, $0.20
+2026-12-17 11:04:21  checker    dep-ejs-7.0.2: checks passed: tests passed: 1290 passing
+2026-12-17 11:04:27  system     dep-ejs-7.0.2: error (publish: gh pr create failed: pull request create failed: GraphQL: Something went wrong while executing your query on 2026-12-17T16:04:27Z. Please include `CBD4:1DF46C:3E2849D:B2C124D:6B240809` when reporting this issue.)
+2026-12-17 11:05:28  system     dep-encodeurl-3.0.1: attempt 1 started on nightshift/dep-encodeurl-3.0.1-a1
+2026-12-17 11:05:34  system     dep-encodeurl-3.0.1: install finished
+2026-12-17 11:06:22  fixer      dep-encodeurl-3.0.1: Tirion succeeded in 48s, 7 tool calls, $0.19
+2026-12-17 11:06:26  checker    dep-encodeurl-3.0.1: checks failed: tests failed (exit 55): 1235 passing, 55 failing
+2026-12-17 11:06:26  system     dep-encodeurl-3.0.1: rejected checks (checks failed), queued attempt 2
+2026-12-17 11:07:27  system     dep-fresh-3.0.0: attempt 1 started on nightshift/dep-fresh-3.0.0-a1
+2026-12-17 11:07:30  system     dep-fresh-3.0.0: install finished
+2026-12-17 11:07:59  fixer      dep-fresh-3.0.0: Tirion succeeded in 28s, 6 tool calls, $0.17
+2026-12-17 11:08:14  checker    dep-fresh-3.0.0: checks failed: tests failed (exit 255): 974 passing, 316 failing
+2026-12-17 11:08:15  system     dep-fresh-3.0.0: rejected checks (checks failed), queued attempt 2
+2026-12-17 11:09:15  system     dep-range-parser-2.0.0: attempt 1 started on nightshift/dep-range-parser-2.0.0-a1
+2026-12-17 11:09:22  system     dep-range-parser-2.0.0: install finished
+2026-12-17 11:09:46  fixer      dep-range-parser-2.0.0: Tirion succeeded in 25s, 5 tool calls, $0.16
+2026-12-17 11:09:51  checker    dep-range-parser-2.0.0: checks failed: tests failed (exit 6): 1284 passing, 6 failing
+2026-12-17 11:09:51  system     dep-range-parser-2.0.0: rejected checks (checks failed), queued attempt 2
+2026-12-17 11:10:52  system     dep-etag-2.0.0: attempt 1 started on nightshift/dep-etag-2.0.0-a1
+2026-12-17 11:10:57  system     dep-etag-2.0.0: install finished
+2026-12-17 11:11:48  fixer      dep-etag-2.0.0: Tirion succeeded in 51s, 8 tool calls, $0.25
+2026-12-17 11:11:52  checker    dep-etag-2.0.0: checks failed: tests failed (exit 255): 708 passing, 582 failing
+2026-12-17 11:11:52  system     dep-etag-2.0.0: rejected checks (checks failed), queued attempt 2
+2026-12-17 11:12:53  system     dep-statuses-3.0.0: attempt 1 started on nightshift/dep-statuses-3.0.0-a1
+2026-12-17 11:12:55  system     dep-statuses-3.0.0: install finished
+2026-12-17 11:13:18  fixer      dep-statuses-3.0.0: Tirion succeeded in 23s, 5 tool calls, $0.15
+2026-12-17 11:13:23  checker    dep-statuses-3.0.0: checks passed: tests passed: 1290 passing
+2026-12-17 11:13:28  gatekeeper dep-statuses-3.0.0: pull request #18 https://github.com/kartikey54/nightshift-express/pull/18
+2026-12-17 11:13:59  sonarqube  dep-statuses-3.0.0: quality gate on #18 is OK
+2026-12-17 11:14:04  reviewer   dep-statuses-3.0.0: approved (medium risk): The diff changes only the statuses range in package.json, from ^2.0.1 to ^3.0.0, which matches the stated major upgrade; the 1290 tests pass and the SonarQube gate is OK.
+2026-12-17 11:14:07  merger     dep-statuses-3.0.0: left #18 open for a human: risk medium (triage medium, reviewer medium) is above low
+2026-12-17 11:14:07  system     dep-statuses-3.0.0: needs human (risk medium (triage medium, reviewer medium) is above low)
+2026-12-17 11:15:08  system     dep-content-type-3.1.1: attempt 1 started on nightshift/dep-content-type-3.1.1-a1
+2026-12-17 11:15:15  system     dep-content-type-3.1.1: install finished
+2026-12-17 11:15:44  fixer      dep-content-type-3.1.1: Tirion succeeded in 29s, 7 tool calls, $0.17
+2026-12-17 11:15:50  checker    dep-content-type-3.1.1: checks passed: tests passed: 1290 passing
+2026-12-17 11:15:57  gatekeeper dep-content-type-3.1.1: pull request #19 https://github.com/kartikey54/nightshift-express/pull/19
+2026-12-17 11:16:28  sonarqube  dep-content-type-3.1.1: quality gate on #19 is OK
+2026-12-17 11:16:37  reviewer   dep-content-type-3.1.1: approved (medium risk): Only the content-type range in package.json changes, from ^2.0.0 to ^3.1.1, and the 1290 tests and the SonarQube gate pass.
+2026-12-17 11:16:40  merger     dep-content-type-3.1.1: left #19 open for a human: risk medium (triage medium, reviewer medium) is above low
+2026-12-17 11:16:40  system     dep-content-type-3.1.1: needs human (risk medium (triage medium, reviewer medium) is above low)
+2026-12-17 11:17:41  system     dep-supertest-7.3.2: attempt 1 started on nightshift/dep-supertest-7.3.2-a1
+2026-12-17 11:17:45  system     dep-supertest-7.3.2: install finished
+2026-12-17 11:18:10  fixer      dep-supertest-7.3.2: Tirion succeeded in 24s, 6 tool calls, $0.16
+2026-12-17 11:18:15  checker    dep-supertest-7.3.2: checks failed: tests failed (exit 2): 1288 passing, 2 failing
+2026-12-17 11:18:15  system     dep-supertest-7.3.2: rejected checks (checks failed), queued attempt 2
+2026-12-17 11:19:16  system     sq-s1848-test-view: attempt 2 started on nightshift/sq-s1848-test-view-a2
+2026-12-17 11:19:17  system     sq-s1848-test-view: install finished
+2026-12-17 11:19:37  fixer      sq-s1848-test-view: Tirion succeeded in 20s, 4 tool calls, $0.15
+2026-12-17 11:19:42  checker    sq-s1848-test-view: checks failed: tests failed (exit 1): 1289 passing, 1 failing
+2026-12-17 11:19:42  system     sq-s1848-test-view: rejected checks (checks failed)
+2026-12-17 11:20:43  system     sq-s7773-examples-resource-index: attempt 2 started on nightshift/sq-s7773-examples-resource-index-a2
+2026-12-17 11:20:50  system     sq-s7773-examples-resource-index: install finished
+2026-12-17 11:22:06  fixer      sq-s7773-examples-resource-index: Tirion succeeded in 1m16s, 8 tool calls, $0.23
+2026-12-17 11:22:11  checker    sq-s7773-examples-resource-index: checks failed: tests failed (exit 1): 1289 passing, 1 failing
+2026-12-17 11:22:11  system     sq-s7773-examples-resource-index: rejected checks (checks failed)
+2026-12-17 11:23:12  system     sq-s7773-lib-response: attempt 2 started on nightshift/sq-s7773-lib-response-a2
+2026-12-17 11:23:18  system     sq-s7773-lib-response: install finished
+2026-12-17 11:23:39  fixer      sq-s7773-lib-response: Tirion succeeded in 22s, 4 tool calls, $0.15
+2026-12-17 11:23:44  checker    sq-s7773-lib-response: checks passed: tests passed: 1290 passing
+2026-12-17 11:23:49  gatekeeper sq-s7773-lib-response: pull request #20 https://github.com/kartikey54/nightshift-express/pull/20
+2026-12-17 11:24:20  sonarqube  sq-s7773-lib-response: quality gate on #20 is OK
+2026-12-17 11:24:22  reviewer   sq-s7773-lib-response: approved (low risk): Swaps the global isNaN for Number.isNaN on maxAge. maxAge is always a number because `opts.maxAge - 0` turns it into one, so the check behaves exactly as before and nothing else is touched.
+2026-12-17 11:24:25  merger     sq-s7773-lib-response: left #20 open for a human: risk medium (triage medium, reviewer low) is above low
+2026-12-17 11:24:25  system     sq-s7773-lib-response: needs human (risk medium (triage medium, reviewer low) is above low)
+2026-12-17 11:25:26  scout      55 open issues in 25 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 11:25:27  system     sq-s6671-test-app-route: attempt 2 started on nightshift/sq-s6671-test-app-route-a2
+2026-12-17 11:25:29  system     sq-s6671-test-app-route: install finished
+2026-12-17 11:27:37  fixer      sq-s6671-test-app-route: Tirion failed in 2m08s, 12 tool calls, $0.37
+2026-12-17 11:27:37  checker    sq-s6671-test-app-route: Tirion reported incomplete; the crew's own checks decide
+2026-12-17 11:27:42  checker    sq-s6671-test-app-route: checks passed: tests passed: 1290 passing
+2026-12-17 11:27:47  gatekeeper sq-s6671-test-app-route: pull request #21 https://github.com/kartikey54/nightshift-express/pull/21
+2026-12-17 11:28:18  sonarqube  sq-s6671-test-app-route: quality gate on #21 is OK
+2026-12-17 11:28:25  reviewer   sq-s6671-test-app-route: approved (low risk): The diff adds justified NOSONAR comments to two deliberate reason-less Promise.reject() calls in test/app.route.js, so both S6671 issues are cleared without changing behaviour.
+2026-12-17 11:28:31  merger     sq-s6671-test-app-route: merged #21
+2026-12-17 11:28:31  system     sq-s6671-test-app-route: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 11:29:32  system     sq-s6671-test-app-router: attempt 2 started on nightshift/sq-s6671-test-app-router-a2
+2026-12-17 11:29:38  system     sq-s6671-test-app-router: install finished
+2026-12-17 11:31:50  fixer      sq-s6671-test-app-router: Tirion succeeded in 2m11s, 13 tool calls, $0.36
+2026-12-17 11:32:03  checker    sq-s6671-test-app-router: checks failed: tests failed (exit 2): 1288 passing, 2 failing
+2026-12-17 11:32:03  system     sq-s6671-test-app-router: rejected checks (checks failed)
+2026-12-17 11:33:04  system     sq-s7773-test-router: attempt 2 started on nightshift/sq-s7773-test-router-a2
+2026-12-17 11:33:28  system     sq-s7773-test-router: install finished
+2026-12-17 11:34:19  fixer      sq-s7773-test-router: Tirion succeeded in 50s, 4 tool calls, $0.15
+2026-12-17 11:34:28  checker    sq-s7773-test-router: checks passed: tests passed: 1290 passing
+2026-12-17 11:34:33  gatekeeper sq-s7773-test-router: pull request #22 https://github.com/kartikey54/nightshift-express/pull/22
+2026-12-17 11:35:04  sonarqube  sq-s7773-test-router: quality gate on #22 is OK
+2026-12-17 11:35:11  reviewer   sq-s7773-test-router: approved (low risk): Swaps the global parseInt for Number.parseInt in one place in test/Router.js, which fixes javascript:S7773; Number.parseInt is the same function as the global parseInt, so behaviour does not change.
+2026-12-17 11:35:19  merger     sq-s7773-test-router: merged #22
+2026-12-17 11:35:19  system     sq-s7773-test-router: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 11:36:21  system     sq-s8786-examples-markdown-index: attempt 2 started on nightshift/sq-s8786-examples-markdown-index-a2
+2026-12-17 11:36:32  system     sq-s8786-examples-markdown-index: install finished
+2026-12-17 11:38:30  fixer      sq-s8786-examples-markdown-index: Tirion succeeded in 1m58s, 8 tool calls, $0.27
+2026-12-17 11:38:38  checker    sq-s8786-examples-markdown-index: checks failed: tests failed (exit 1): 1289 passing, 1 failing
+2026-12-17 11:38:38  system     sq-s8786-examples-markdown-index: rejected checks (checks failed)
+2026-12-17 11:39:39  system     dep-nyc-18.0.0: attempt 2 started on nightshift/dep-nyc-18.0.0-a2
+2026-12-17 11:39:45  system     dep-nyc-18.0.0: install finished
+2026-12-17 11:44:51  fixer      dep-nyc-18.0.0: Tirion succeeded in 5m06s, 28 tool calls, $0.67
+2026-12-17 11:44:57  checker    dep-nyc-18.0.0: checks passed: tests passed: 1290 passing
+2026-12-17 11:45:02  gatekeeper dep-nyc-18.0.0: pull request #23 https://github.com/kartikey54/nightshift-express/pull/23
+2026-12-17 11:46:18  sonarqube  dep-nyc-18.0.0: quality gate on #23 is OK
+2026-12-17 11:46:23  reviewer   dep-nyc-18.0.0: not approved (high risk): The nyc bump from ^17.1.0 to ^18.0.0 in package.json is correct, but the PR also adds 47 lines to test/support/env.js that patch supertest's server binding and temporarily replace dns.lookup, which nyc 18 doesn't need.
+2026-12-17 11:46:26  merger     dep-nyc-18.0.0: left #23 open for a human: reviewer did not approve: The nyc bump from ^17.1.0 to ^18.0.0 in package.json is correct, but the PR also adds 47 lines to test/support/env.js that patch supertest's server binding and temporarily replace dns.lookup, which nyc 18 doesn't need.
+2026-12-17 11:46:26  system     dep-nyc-18.0.0: review rejected (reviewer did not approve: The nyc bump from ^17.1.0 to ^18.0.0 in package.json is correct, but the PR also adds 47 lines to test/support/env.js that patch supertest's server binding and temporarily replace dns.lookup, which nyc 18 doesn't need.)
+2026-12-17 11:47:27  system     dep-encodeurl-3.0.1: attempt 2 started on nightshift/dep-encodeurl-3.0.1-a2
+2026-12-17 11:47:36  system     dep-encodeurl-3.0.1: install finished
+2026-12-17 11:48:09  fixer      dep-encodeurl-3.0.1: Tirion succeeded in 33s, 8 tool calls, $0.24
+2026-12-17 11:48:13  checker    dep-encodeurl-3.0.1: checks failed: tests failed (exit 4): 1286 passing, 4 failing
+2026-12-17 11:48:14  system     dep-encodeurl-3.0.1: rejected checks (checks failed)
+2026-12-17 11:49:14  system     dep-fresh-3.0.0: attempt 2 started on nightshift/dep-fresh-3.0.0-a2
+2026-12-17 11:49:16  system     dep-fresh-3.0.0: install finished
+2026-12-17 11:50:19  fixer      dep-fresh-3.0.0: Tirion succeeded in 1m03s, 14 tool calls, $0.35
+2026-12-17 11:50:24  checker    dep-fresh-3.0.0: checks passed: tests passed: 1290 passing
+2026-12-17 11:50:30  gatekeeper dep-fresh-3.0.0: pull request #24 https://github.com/kartikey54/nightshift-express/pull/24
+2026-12-17 11:51:00  sonarqube  dep-fresh-3.0.0: quality gate on #24 is OK
+2026-12-17 11:51:10  reviewer   dep-fresh-3.0.0: not approved (medium risk): The diff bumps only fresh in package.json, but it also changes how lib/request.js calls fresh and copies the library's no-cache check into Express, and nothing in the PR shows that fresh 3.0.0 needs these changes or that behaviour stays the same.
+2026-12-17 11:51:13  merger     dep-fresh-3.0.0: left #24 open for a human: reviewer did not approve: The diff bumps only fresh in package.json, but it also changes how lib/request.js calls fresh and copies the library's no-cache check into Express, and nothing in the PR shows that fresh 3.0.0 needs these changes or that behaviour stays the same.
+2026-12-17 11:51:13  system     dep-fresh-3.0.0: review rejected (reviewer did not approve: The diff bumps only fresh in package.json, but it also changes how lib/request.js calls fresh and copies the library's no-cache check into Express, and nothing in the PR shows that fresh 3.0.0 needs these changes or that behaviour stays the same.)
+2026-12-17 11:52:14  system     dep-range-parser-2.0.0: attempt 2 started on nightshift/dep-range-parser-2.0.0-a2
+2026-12-17 11:52:16  system     dep-range-parser-2.0.0: install finished
+2026-12-17 11:54:18  fixer      dep-range-parser-2.0.0: Tirion failed in 2m02s, 17 tool calls, $0.53
+2026-12-17 11:54:18  checker    dep-range-parser-2.0.0: Tirion reported incomplete; the crew's own checks decide
+2026-12-17 11:54:23  checker    dep-range-parser-2.0.0: checks passed: tests passed: 1290 passing
+2026-12-17 11:54:28  gatekeeper dep-range-parser-2.0.0: pull request #25 https://github.com/kartikey54/nightshift-express/pull/25
+2026-12-17 11:54:59  sonarqube  dep-range-parser-2.0.0: quality gate on #25 is OK
+2026-12-17 11:55:10  reviewer   dep-range-parser-2.0.0: not approved (high risk): The package.json bump is fine, but the bot also rewrote the public req.range() API by hand to fit a new range-parser 2.0 interface, and I can't confirm that rewrite behaves the same as before.
+2026-12-17 11:55:13  merger     dep-range-parser-2.0.0: left #25 open for a human: reviewer did not approve: The package.json bump is fine, but the bot also rewrote the public req.range() API by hand to fit a new range-parser 2.0 interface, and I can't confirm that rewrite behaves the same as before.
+2026-12-17 11:55:13  system     dep-range-parser-2.0.0: review rejected (reviewer did not approve: The package.json bump is fine, but the bot also rewrote the public req.range() API by hand to fit a new range-parser 2.0 interface, and I can't confirm that rewrite behaves the same as before.)
+2026-12-17 11:56:14  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 11:56:15  system     dep-etag-2.0.0: attempt 2 started on nightshift/dep-etag-2.0.0-a2
+2026-12-17 11:56:21  system     dep-etag-2.0.0: install finished
+2026-12-17 11:57:27  fixer      dep-etag-2.0.0: Tirion succeeded in 1m06s, 15 tool calls, $0.38
+2026-12-17 11:57:32  checker    dep-etag-2.0.0: checks failed: tests failed (exit 4): 1286 passing, 4 failing
+2026-12-17 11:57:32  system     dep-etag-2.0.0: rejected checks (checks failed)
+2026-12-17 11:58:33  system     dep-supertest-7.3.2: attempt 2 started on nightshift/dep-supertest-7.3.2-a2
+2026-12-17 11:58:35  system     dep-supertest-7.3.2: install finished
+2026-12-17 12:01:00  fixer      dep-supertest-7.3.2: Tirion failed in 2m25s, 15 tool calls, $0.40
+2026-12-17 12:01:01  checker    dep-supertest-7.3.2: Tirion reported incomplete; the crew's own checks decide
+2026-12-17 12:01:05  checker    dep-supertest-7.3.2: checks passed: tests passed: 1290 passing
+2026-12-17 12:01:11  gatekeeper dep-supertest-7.3.2: pull request #26 https://github.com/kartikey54/nightshift-express/pull/26
+2026-12-17 12:01:41  sonarqube  dep-supertest-7.3.2: quality gate on #26 is OK
+2026-12-17 12:01:49  reviewer   dep-supertest-7.3.2: approved (low risk): This PR bumps only supertest from ^6.3.0 to ^7.3.2 in package.json and changes two tests in test/req.ip.js so they stop reading the test._server internal, which they need for supertest 7, and the tests keep checking the same thing.
+2026-12-17 12:01:55  merger     dep-supertest-7.3.2: merged #26
+2026-12-17 12:01:55  system     dep-supertest-7.3.2: merged (checks passed, gate OK, reviewer approved, low risk)
+2026-12-17 12:02:55  system     nothing to do, SonarQube rescan in 24 min
+2026-12-17 12:12:55  system     nothing to do, SonarQube rescan in 14 min
+2026-12-17 12:22:55  system     nothing to do, SonarQube rescan in 4 min
+2026-12-17 12:26:15  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 12:26:15  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 12:36:15  system     nothing to do, SonarQube rescan in 20 min
+2026-12-17 12:46:15  system     nothing to do, SonarQube rescan in 10 min
+2026-12-17 12:56:17  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 12:56:17  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 13:06:17  system     nothing to do, SonarQube rescan in 20 min
+2026-12-17 13:16:17  system     nothing to do, SonarQube rescan in 10 min
+2026-12-17 13:26:18  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 13:26:18  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 13:36:18  system     nothing to do, SonarQube rescan in 20 min
+2026-12-17 13:46:18  system     nothing to do, SonarQube rescan in 11 min
+2026-12-17 13:56:19  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 13:56:19  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 14:06:19  system     nothing to do, SonarQube rescan in 20 min
+2026-12-17 14:16:19  system     nothing to do, SonarQube rescan in 11 min
+2026-12-17 14:26:19  system     nothing to do, SonarQube rescan in 1 min
+2026-12-17 14:26:21  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 14:26:21  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 14:36:21  system     nothing to do, SonarQube rescan in 21 min
+2026-12-17 14:46:21  system     nothing to do, SonarQube rescan in 11 min
+2026-12-17 14:56:21  system     nothing to do, SonarQube rescan in 1 min
+2026-12-17 14:56:24  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 14:56:24  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 15:06:24  system     nothing to do, SonarQube rescan in 21 min
+2026-12-17 15:16:24  system     nothing to do, SonarQube rescan in 11 min
+2026-12-17 15:26:24  system     nothing to do, SonarQube rescan in 1 min
+2026-12-17 15:26:26  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 15:26:26  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 15:36:26  system     nothing to do, SonarQube rescan in 21 min
+2026-12-17 15:46:26  system     nothing to do, SonarQube rescan in 11 min
+2026-12-17 15:56:26  system     nothing to do, SonarQube rescan in 1 min
+2026-12-17 15:56:28  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 15:56:28  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 16:06:28  system     nothing to do, SonarQube rescan in 21 min
+2026-12-17 16:16:28  system     nothing to do, SonarQube rescan in 11 min
+2026-12-17 16:26:28  system     nothing to do, SonarQube rescan in 1 min
+2026-12-17 16:26:31  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 16:26:31  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 16:36:31  system     nothing to do, SonarQube rescan in 21 min
+2026-12-17 16:46:31  system     nothing to do, SonarQube rescan in 11 min
+2026-12-17 16:56:31  system     nothing to do, SonarQube rescan in 1 min
+2026-12-17 16:56:33  scout      52 open issues in 23 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 16:56:33  system     nothing to do, SonarQube rescan in 30 min
+2026-12-17 17:06:33  system     nothing to do, SonarQube rescan in 21 min
+2026-12-17 17:07:13  system     shift over: shift time is up. Quality gate on main is ERROR
+2026-12-17 17:07:19  reporter   morning report written to /Users/zach/income-2027/hackathons/night-shift/crew-run/runs/shift-20261217-1022/MORNING-REPORT.md

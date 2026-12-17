@@ -1,0 +1,8 @@
+Good morning! The shift recorded 0 hours, but the bot still tried 2 chores: 1 merged, 1 hit an error, and nothing is waiting on you or was rejected, though 14 were skipped and there was 1 restart. Tests on.
+The crew tried 2 chores. 1 merged and 0 are waiting for you.
+The SonarQube issue counts are not known. The quality gate on main is not known.
+2 things went wrong.
+sq-s1848-test-view attempt 1 stopped with an error: prepare: git worktree add /Users/zach/income-2027/hackathons/night-shift/plug-state/worktrees/sq-s1848-test-view-a1 nightshift/sq-s1848-test-view-a1 failed: Preparing worktree.
+The process restarted after 6s down and picked up again at sq-s5332-test-res-redirect-4 (step gate).
+Nothing needs you this morning.
+The written report has the details.

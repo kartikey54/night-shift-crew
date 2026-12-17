@@ -1,0 +1,3 @@
+On this branch, fix the SonarQube Cloud issues SonarQube found on this repo (from the SonarQube Cloud API, project kartikey54_night-shift-crew):
+ typescript:S8786 super-linear regex at src/report.ts:262, src/checks.ts:68-69, src/sonar.ts:108, src/config.ts:127, src/proc.ts:55; typescript:S3516 function always returns the same value at src/shift.ts:277; typescript:S2871 sort without compare function at src/sonar.ts:129,137,149 and test/fixtures/fake-tirion.mjs:12. Fix each properly (line numbers may have moved after round 2; find them by content).
+Commit with a message that names the rules. Keep tests and tsc green. Finish with a short summary.

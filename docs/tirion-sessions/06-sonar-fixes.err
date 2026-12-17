@@ -1,0 +1,3 @@
+tirion: session sess_32faef202b5d510e
+error: provider request failed: Anthropic rejected request (rate_limit_error): All credentials for model claude-opus-5-5 are cooling down (last error: rate_limit_error: This request would exceed your account's rate limit. Please try again later.) (retry after 25m6s); the provider asked to retry after 25m 06s, longer than the 1m 00s Tirion waits
+  next: wait 25m 06s, then retry it in the session with `tirion --resume sess_32faef202b5d510e`

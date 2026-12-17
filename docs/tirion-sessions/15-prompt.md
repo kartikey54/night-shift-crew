@@ -1,0 +1,3 @@
+On this branch, one small change. Keep the existing style, keep `npm test` and `npx tsc --noEmit` green, commit with a clear message (no AI attribution), finish with a short summary.
+
+The baseline check (src/baseline.ts) runs the target tests once, but the checker now reruns a red test command up to `shift.testReruns` times (src/checks.ts). On a busy machine the Express suite has flaky supertest failures, so one flaky test at shift start would end the whole shift. Make the baseline use the same rerun logic as the checker (reuse the existing function, export it if needed, no duplicated code), record in the baseline result when it passed only on a rerun (with the flaky test titles), and log that in the baseline.finished line. Add unit tests with the existing fakes.
