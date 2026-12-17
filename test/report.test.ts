@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { cleanGreeting, computeFacts, escapeHtml, fallbackGreeting, goodMorningPrompt, renderHtml, renderMarkdown, writeReport } from "../src/report.ts";
 import { newShift, type ShiftState } from "../src/shift.ts";
 import { memoryLog } from "./helpers/fake-deps.ts";
+import { fakeProc } from "./helpers/fake-proc.ts";
 
 async function ledger(): Promise<ShiftState> {
   return JSON.parse(await readFile(new URL("./fixtures/ledger.json", import.meta.url), "utf8")) as ShiftState;
@@ -96,7 +97,7 @@ test("writeReport writes both files and falls back when the model fails", async 
   await writeFile(join(dir, "night-shift.log"), "2026-12-17 05:30:00  system     shift over\n2026-12-17 05:30:00  fixer      noisy\n2026-12-17 05:30:01  fixer      all models rate limited\n");
   const lines: string[] = [];
   const state = await ledger();
-  await writeReport({ runDir: dir, state, log: memoryLog(lines), call: async () => {
+  await writeReport({ runDir: dir, state, log: memoryLog(lines), run: fakeProc().run, call: async () => {
     (state.rateLimitPauses ??= []).push({ at: "2026-12-17T05:30:02.000Z", role: "reporter", waitMs: 60000 });
     await appendFile(join(dir, "night-shift.log"), "2026-12-17 05:30:02  reporter   waiting on model quota\n");
     throw new Error("offline");

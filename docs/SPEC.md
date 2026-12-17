@@ -47,8 +47,9 @@ src/
   report.ts         morning report (markdown and file writing)
   report-facts.ts   facts computed from the ledger for both report formats
   report-html.ts    standalone HTML rendering
+  report-voice.ts   spoken voice note text and its macOS `say` rendering
 test/               node --test files, fakes only, no network, no real models
-runs/               one folder per shift: night-shift.log, events.jsonl, MORNING-REPORT.md/.html
+runs/               one folder per shift: night-shift.log, events.jsonl, MORNING-REPORT.md/.html/.txt/.m4a
 nightshift.config.json
 ```
 

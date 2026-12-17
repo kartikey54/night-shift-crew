@@ -2,13 +2,16 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { AgentCaller } from "./agents.ts";
 import type { RunLog } from "./log.ts";
+import { runProcess, type ProcRunner } from "./proc.ts";
 import { computeFacts, headline, numberLines, pauseText, reportText, reportTime, safePrUrl, TABLE_HEAD, timelineParts, usageLines, USAGE_NOTE, type ReportFacts } from "./report-facts.ts";
 import { escapeHtml, renderHtml } from "./report-html.ts";
+import { renderVoiceNote, VOICE_TEXT_FILE, voiceNoteText } from "./report-voice.ts";
 import type { ShiftState } from "./shift.ts";
 
 export { computeFacts, restartText, whatOf } from "./report-facts.ts";
 export type { FailureRow, MergedRow, NeedsYouRow, ReportFacts } from "./report-facts.ts";
 export { escapeHtml, renderHtml } from "./report-html.ts";
+export { spokenText, voiceNoteText } from "./report-voice.ts";
 
 export function goodMorningPrompt(f: ReportFacts): string {
   const stop: [string, string][] = f.baselineStop === null ? [] : [["Why no chore was attempted", f.baselineStop]];
@@ -93,6 +96,8 @@ export interface WriteReportInput {
   state: ShiftState;
   log: RunLog;
   call?: AgentCaller;
+  /** Runs macOS `say` for the voice note. */
+  run?: ProcRunner;
 }
 
 async function greetingFor(facts: ReportFacts, input: WriteReportInput): Promise<string> {
@@ -111,6 +116,8 @@ export async function writeReport(input: WriteReportInput): Promise<void> {
   // The reporter may add a rate limit pause and log lines while writing the greeting.
   const facts = computeFacts(input.state, await readTimeline(input.runDir));
   await writeFile(join(input.runDir, "MORNING-REPORT.md"), renderMarkdown(facts, greeting));
-  await writeFile(join(input.runDir, "MORNING-REPORT.html"), renderHtml(facts, greeting));
+  await writeFile(join(input.runDir, VOICE_TEXT_FILE), voiceNoteText(facts, greeting));
+  const audio = await renderVoiceNote(input.runDir, input.run ?? runProcess, input.log);
+  await writeFile(join(input.runDir, "MORNING-REPORT.html"), renderHtml(facts, greeting, audio));
   await input.log.line("reporter", `morning report written to ${reportText(join(input.runDir, "MORNING-REPORT.md"))}`, { event: "report.written" });
 }
