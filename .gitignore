@@ -2,6 +2,7 @@ node_modules/
 .env
 *.log.tmp
 .nightshift/
+nightshift-state/
 dist/
 runs/
 nightshift.config.json

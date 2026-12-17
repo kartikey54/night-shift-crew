@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { maskSecrets } from "./log.ts";
 import { runProcess, type ProcRunner } from "./proc.ts";
@@ -17,6 +18,9 @@ export interface Worktree {
 
 export interface Git {
   ensureWorktree(choreId: string, attempt: number): Promise<Worktree>;
+  /** A fresh detached worktree of the base branch under the worktree root. Returns its path. */
+  addBaseWorktree(name: string): Promise<string>;
+  removeWorktree(path: string): Promise<void>;
   diffNumstat(path: string): Promise<NumstatRow[]>;
   diffText(path: string, maxLines: number): Promise<string>;
   commitAll(path: string, message: string): Promise<string>;
@@ -83,7 +87,22 @@ export function createGit(repoDir: string, baseBranch: string, worktreeRoot: str
     await git(path, ["add", "-A"]);
   }
 
+  async function removeWorktree(path: string): Promise<void> {
+    // Fails harmlessly when the path is not a worktree; the folder is removed either way.
+    await run("git", ["worktree", "remove", "--force", path], { cwd: repoDir });
+    await rm(path, { recursive: true, force: true });
+    await git(repoDir, ["worktree", "prune"]);
+  }
+
   return {
+    async addBaseWorktree(name) {
+      const path = join(worktreeRoot, name);
+      await git(repoDir, ["fetch", "origin", baseBranch]);
+      await removeWorktree(path);
+      await git(repoDir, ["worktree", "add", "--detach", path, baseRef]);
+      return path;
+    },
+    removeWorktree,
     async ensureWorktree(choreId, attempt) {
       const branch = branchName(choreId, attempt);
       const path = join(worktreeRoot, `${choreId}-a${attempt}`);

@@ -125,6 +125,19 @@ export function summarizeTests(result: ProcResult): string {
   return `${verdict}: ${passing} passing${failing === undefined ? "" : `, ${failing} failing`}`;
 }
 
+export interface TestRun {
+  passed: boolean;
+  timedOut: boolean;
+  summary: string;
+  tail: string;
+}
+
+/** Runs the configured test command the way the checker always does, with the same timeout. */
+export async function runTestCommand(command: string, cwd: string, run: ProcRunner = runProcess): Promise<TestRun> {
+  const tests = await runShell(run, command, { cwd, timeoutMs: COMMAND_TIMEOUT_MS });
+  return { passed: tests.code === 0 && !tests.timedOut, timedOut: tests.timedOut, summary: summarizeTests(tests), tail: tail(`${tests.stdout}\n${tests.stderr}`) };
+}
+
 export interface RunChecksInput {
   worktree: string;
   rows: readonly NumstatRow[];
@@ -181,10 +194,10 @@ export async function runChecks(input: RunChecksInput): Promise<CheckResult> {
     }
   }
   await runLint(input, run, result);
-  const tests = await runShell(run, input.cfg.target.test, { cwd: input.worktree, timeoutMs: COMMAND_TIMEOUT_MS });
-  result.testSummary = summarizeTests(tests);
-  result.testTail = tail(`${tests.stdout}\n${tests.stderr}`);
-  if (tests.code !== 0 || tests.timedOut) result.reasons.push(result.testSummary);
+  const tests = await runTestCommand(input.cfg.target.test, input.worktree, run);
+  result.testSummary = tests.summary;
+  result.testTail = tests.tail;
+  if (!tests.passed) result.reasons.push(tests.summary);
   result.passed = result.reasons.length === 0;
   return result;
 }

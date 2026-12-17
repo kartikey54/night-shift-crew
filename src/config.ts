@@ -246,6 +246,16 @@ function readShift(r: Reader, root: Obj): ShiftConfig {
   };
 }
 
+/** Chore worktrees live under the state dir, and static file servers like `send` refuse paths with a dot-folder. */
+function readStateDir(r: Reader, root: Obj, configDir: string): string {
+  const stateDir = resolve(configDir, r.text(root, "config", "stateDir"));
+  const dotted = stateDir.split(/[\\/]/).find((segment) => segment.startsWith("."));
+  if (dotted !== undefined) {
+    r.problems.push(`config.stateDir: must not be inside a folder whose name starts with a dot ("${dotted}" in ${stateDir}), because chore worktrees live under it and static file servers refuse dot-folders`);
+  }
+  return stateDir;
+}
+
 export function validateConfig(raw: unknown, configDir: string): Config {
   const r = new Reader();
   const root = isObj(raw) ? raw : {};
@@ -257,7 +267,7 @@ export function validateConfig(raw: unknown, configDir: string): Config {
     tirion: readTirion(r, root),
     shift: readShift(r, root),
     runsDir: resolve(configDir, r.text(root, "config", "runsDir")),
-    stateDir: resolve(configDir, r.text(root, "config", "stateDir")),
+    stateDir: readStateDir(r, root, configDir),
     configDir,
   };
   const gateways = readGateways(r, root);

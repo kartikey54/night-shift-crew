@@ -35,5 +35,5 @@
     "chaosKillAfterMinutes": null
   },
   "runsDir": "runs",
-  "stateDir": ".nightshift"
+  "stateDir": "nightshift-state"
 }

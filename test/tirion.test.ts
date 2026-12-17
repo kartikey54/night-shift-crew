@@ -9,6 +9,7 @@ import { buildFixPrompt, createTirionWorker, parseTirionStream, tirionArgs, tiri
 import { sampleChore, sampleDependency } from "./helpers/fixtures.ts";
 
 const INSTALL = "npm install --no-audit --no-fund --no-package-lock --silent";
+const TEST = "npm test -- --exit";
 
 const samplePath = new URL("./fixtures/tirion-sample.jsonl", import.meta.url).pathname;
 const fakeTirion = new URL("./fixtures/fake-tirion.mjs", import.meta.url).pathname;
@@ -40,26 +41,27 @@ test("tirionArgs with and without --resume-existing", () => {
 });
 
 test("buildFixPrompt names the rule, every issue and the house rules, plus any prior failure", () => {
-  const prompt = buildFixPrompt(sampleChore(), INSTALL, "tests failed: expected 1");
+  const prompt = buildFixPrompt(sampleChore(), INSTALL, TEST, "tests failed: expected 1");
   assert.match(prompt, /Rule: javascript:S3504 \(Variables should be declared with let or const\)/);
   assert.match(prompt, /- lib\/router\/index\.js:12 Unexpected var \(I1\)/);
   assert.match(prompt, /- lib\/router\/index\.js:40 Unexpected var \(I2\)/);
   assert.match(prompt, /Fix only these issues/);
   assert.match(prompt, /Do not add dependencies/);
   assert.match(prompt, /Do not touch tests unless/);
-  assert.match(prompt, /Run the test suite/);
+  assert.ok(prompt.includes(`Run the test suite with exactly \`${TEST}\``));
+  assert.match(prompt, /checker runs this same command/);
   assert.match(prompt, /tests failed: expected 1/);
   assert.match(prompt, /Dependencies are already installed/);
 });
 
 test("buildFixPrompt for a dependency chore bumps only that package in the file's range style", () => {
-  const prompt = buildFixPrompt(sampleDependency({ range: "~2.6.9" }), INSTALL);
+  const prompt = buildFixPrompt(sampleDependency({ range: "~2.6.9" }), INSTALL, TEST);
   assert.match(prompt, /Upgrade the npm package debug from 2\.6\.9 to 4\.4\.1 \(major bump\)/);
   assert.match(prompt, /change only the dependencies entry for debug, from "~2\.6\.9" to "~4\.4\.1"/);
   assert.ok(prompt.includes(`Run \`${INSTALL}\` to install it.`));
   assert.match(prompt, /Adapt code or tests only if the new version requires it/);
   assert.match(prompt, /Do not change, add or remove any other dependency/);
-  assert.match(prompt, /Run the test suite/);
+  assert.ok(prompt.includes(`Run the test suite with exactly \`${TEST}\``));
   assert.ok(!prompt.includes("Dependencies are already installed"));
 });
 
@@ -69,7 +71,7 @@ test("the worker runs Tirion through Omega with an env allowlist and keeps the w
   process.env.SONAR_TOKEN = "sonar-test-token";
   process.env.NS_SHOULD_NOT_LEAK = "leak";
   const worker = createTirionWorker({ command: fakeTirion, mode: "build", access: "workspace", timeoutMinutes: 1, permissionMode: "allow-and-record" });
-  const result = await worker.fix({ chore: sampleChore(), attempt: 1, worktree: dir, workDir: join(dir, "work"), installCommand: INSTALL, resume: false });
+  const result = await worker.fix({ chore: sampleChore(), attempt: 1, worktree: dir, workDir: join(dir, "work"), installCommand: INSTALL, testCommand: TEST, resume: false });
   assert.equal(result.status, "succeeded");
   assert.equal(result.sessionId, "sess_fd758b6233dd1592");
   assert.equal(result.costUsd, 0.134133);
@@ -89,7 +91,7 @@ test("the worker starts a fresh session when --resume-existing finds none", asyn
   const dir = await mkdtemp(join(tmpdir(), "ns-tirion-"));
   const worker = createTirionWorker({ command: fakeTirion, mode: "build", access: "workspace", timeoutMinutes: 1, permissionMode: "auto-approve-ask" });
   await writeFile(join(dir, ".no-session"), "");
-  const result = await worker.fix({ chore: sampleChore(), attempt: 1, worktree: dir, workDir: join(dir, "work"), installCommand: INSTALL, resume: true });
+  const result = await worker.fix({ chore: sampleChore(), attempt: 1, worktree: dir, workDir: join(dir, "work"), installCommand: INSTALL, testCommand: TEST, resume: true });
   assert.equal(result.status, "succeeded");
   const runs = (await readFile(join(dir, ".fake-tirion-runs"), "utf8")).trim().split("\n");
   assert.equal(runs.length, 2);
@@ -104,7 +106,7 @@ const fallbackConfig: TirionConfig = {
 
 async function fallbackRequest(): Promise<FixRequest> {
   const worktree = await mkdtemp(join(tmpdir(), "ns-tirion-fallback-"));
-  return { chore: sampleChore(), attempt: 1, worktree, workDir: join(worktree, "work"), installCommand: INSTALL, resume: false };
+  return { chore: sampleChore(), attempt: 1, worktree, workDir: join(worktree, "work"), installCommand: INSTALL, testCommand: TEST, resume: false };
 }
 
 function arg(input: SubagentRunInput, name: string): string | undefined {

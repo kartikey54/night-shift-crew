@@ -5,6 +5,7 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TriageResult } from "../src/agents.ts";
+import type { BaselineResult } from "../src/baseline.ts";
 import type { DependencyChore } from "../src/chores.ts";
 import { choreWorkDir, type ChoreInput, type ChoreMachine, type ChoreOutcome, type ChoreRunOptions, type ChoreStatus } from "../src/chore-workflow.ts";
 import type { Config } from "../src/config.ts";
@@ -44,7 +45,12 @@ interface Harness {
   reports: ShiftState[];
   controller: AbortController;
   clock: { t: number };
+  baselines: number;
+  baseline: BaselineResult;
 }
+
+const GREEN: BaselineResult = { at: START.toISOString(), status: "passed", testSummary: "tests passed: 1290 passing", testTail: "1290 passing (2s)" };
+const RED: BaselineResult = { at: START.toISOString(), status: "timed_out", testSummary: "tests timed out: 1230 passing, 60 failing", reason: "tests timed out: 1230 passing, 60 failing", testTail: "60 failing\n1) res.sendFile 404" };
 
 function sonarWith(files: string[]): SonarClient {
   const raw = files.map((file, i) => ({ key: `K${i}`, rule: "javascript:S3504", severity: "MAJOR", type: "CODE_SMELL", message: "var", component: `p:${file}`, line: i + 1 }));
@@ -57,7 +63,7 @@ async function harness(statuses: ChoreStatus[], files = ["lib/a.js", "lib/b.js"]
   const cfg: Config = { ...base, stateDir: join(dir, "state"), runsDir: join(dir, "runs"), shift: { ...base.shift, maxChores: statuses.length } };
   const clock = { t: START.getTime() };
   const controller = new AbortController();
-  const h: Harness = { env: undefined as unknown as ShiftEnv, cfg, runs: [], lines: [], said: [], reports: [], controller, clock };
+  const h: Harness = { env: undefined as unknown as ShiftEnv, cfg, runs: [], lines: [], said: [], reports: [], controller, clock, baselines: 0, baseline: GREEN };
   let i = 0;
   const machine: ChoreMachine = {
     workflow: undefined as never,
@@ -78,7 +84,7 @@ async function harness(statuses: ChoreStatus[], files = ["lib/a.js", "lib/b.js"]
     sleep: async (ms) => void (clock.t += ms),
     signal: controller.signal,
     makeLog: () => memoryLog(h.lines),
-    makeCrew: () => ({ sonar: sonarWith(files), fileExists: () => true, dependencies: upgrades, triage, machine, writeReport: async (s) => void h.reports.push(s) }),
+    makeCrew: () => ({ baseline: async () => (h.baselines++, h.baseline), sonar: sonarWith(files), fileExists: () => true, dependencies: upgrades, triage, machine, writeReport: async (s) => void h.reports.push(s) }),
     say: (t) => void h.said.push(t),
   };
   return h;
@@ -108,6 +114,43 @@ test("a shift scouts, triages, runs chores, retries a failed one with its failur
   assert.equal(h.reports.length, 1);
   assert.ok(h.lines.some((l) => l.includes("sq-s3504-lib-a: rejected checks") && l.includes("queued attempt 2")));
   assert.equal(h.lines.filter((l) => l === "system: Tirion permission mode: auto-approve-ask").length, 1);
+  assert.equal(h.baselines, 1);
+  assert.deepEqual(state?.baseline, GREEN);
+  assert.ok(h.lines.includes("checker: baseline on main: tests passed: 1290 passing"));
+});
+
+test("a red baseline ends the shift before any scan or chore, with the reason and the test tail", async () => {
+  const h = await harness(["merged"], ["lib/a.js"]);
+  h.baseline = RED;
+  const events: { event?: string; data?: Record<string, unknown> }[] = [];
+  h.env.makeLog = () => ({ line: async (role, message, details = {}) => void (h.lines.push(`${role}: ${message}`), events.push(details)) });
+  assert.equal(await startShift(h.env), 0);
+  assert.equal(h.runs.length, 0);
+  const state = await loadShift(h.cfg.stateDir);
+  assert.equal(state?.finished, true);
+  assert.equal(state?.scans.length, 0);
+  assert.deepEqual(state?.baseline, RED);
+  assert.equal(state?.stopReason, "main was red where the crew runs tests, so no chore was attempted");
+  assert.equal(h.reports.length, 1);
+  assert.deepEqual(events.find((e) => e.event === "baseline.finished")?.data, { status: "timed_out", testSummary: RED.testSummary });
+  assert.deepEqual(events.find((e) => e.event === "baseline.failed")?.data, { status: "timed_out", reason: RED.reason, testTail: RED.testTail });
+  assert.ok(h.lines.includes("system: main was red where the crew runs tests, so no chore was attempted: tests timed out: 1230 passing, 60 failing"));
+});
+
+test("resume does not rerun a recorded baseline, but reruns one a crash interrupted", async () => {
+  const green = await harness(["merged"], ["lib/a.js"]);
+  await saveShift(green.cfg.stateDir, { ...newShift(START, 6.5), baseline: GREEN });
+  assert.equal(await resumeShift(green.env), 0);
+  assert.deepEqual([green.baselines, green.runs.length], [0, 1]);
+  const red = await harness(["merged"], ["lib/a.js"]);
+  await saveShift(red.cfg.stateDir, { ...newShift(START, 6.5), baseline: RED });
+  assert.equal(await resumeShift(red.env), 0);
+  assert.deepEqual([red.baselines, red.runs.length], [0, 0]);
+  assert.equal((await loadShift(red.cfg.stateDir))?.finished, true);
+  const crashed = await harness(["merged"], ["lib/a.js"]);
+  await saveShift(crashed.cfg.stateDir, newShift(START, 6.5));
+  assert.equal(await resumeShift(crashed.env), 0);
+  assert.deepEqual([crashed.baselines, crashed.runs.length], [1, 1]);
 });
 
 test("a scan queues dependency chores next to Sonar chores, and survives npm outdated failing", async () => {

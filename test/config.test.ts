@@ -9,9 +9,9 @@ async function example(): Promise<Record<string, any>> {
   return JSON.parse(await readFile(examplePath, "utf8"));
 }
 
-function problemsOf(raw: unknown): string[] {
+function problemsOf(raw: unknown, dir = "/cfg"): string[] {
   try {
-    validateConfig(raw, "/cfg");
+    validateConfig(raw, dir);
   } catch (error) {
     assert.ok(error instanceof ConfigError);
     return error.problems;
@@ -23,7 +23,7 @@ test("the example config loads and paths resolve against the config folder", asy
   const config = await loadConfig(examplePath);
   const dir = examplePath.replace(/\/[^/]+$/, "");
   assert.equal(config.target.repoDir, dir.replace(/\/[^/]+$/, "") + "/target");
-  assert.equal(config.stateDir, `${dir}/.nightshift`);
+  assert.equal(config.stateDir, `${dir}/nightshift-state`);
   assert.equal(config.shift.autoMergeRisk, "low");
   assert.deepEqual(config.models.reviewer, ["anthropic:claude-opus-5-5", "proxy:gpt-6.2-sol"]);
   assert.equal(config.gateways?.proxy?.apiKeyEnv, "CLIPROXY_API_KEY");
@@ -102,6 +102,18 @@ test("shift.chaosKillAfterMinutes defaults to null and must be positive when set
   assert.equal(validateConfig(raw, "/cfg").shift.chaosKillAfterMinutes, 45);
   raw.shift.chaosKillAfterMinutes = -1;
   assert.deepEqual(problemsOf(raw), ["shift.chaosKillAfterMinutes: must be a positive number"]);
+});
+
+test("stateDir is rejected when any folder in its absolute path starts with a dot", async () => {
+  const raw = await example();
+  for (const [stateDir, dir] of [[".nightshift", "/cfg"], ["state", "/home/me/.cache/crew"], ["../.hidden/state", "/cfg"]] as const) {
+    raw.stateDir = stateDir;
+    const problems = problemsOf(raw, dir);
+    assert.equal(problems.length, 1, stateDir);
+    assert.match(problems[0] ?? "", /^config\.stateDir: must not be inside a folder whose name starts with a dot .*static file servers refuse dot-folders$/);
+  }
+  raw.stateDir = "./state/../nightshift-state";
+  assert.equal(validateConfig(raw, "/cfg").stateDir, "/cfg/nightshift-state");
 });
 
 test("a missing section and a non-object config are reported", () => {

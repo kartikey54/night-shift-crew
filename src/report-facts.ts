@@ -1,3 +1,4 @@
+import type { BaselineResult } from "./baseline.ts";
 import type { ChoreOutcome, ChoreStatus } from "./chore-workflow.ts";
 import { formatDuration, maskSecrets } from "./log.ts";
 import type { RestartRecord, ShiftState } from "./shift.ts";
@@ -47,6 +48,9 @@ export interface ReportFacts {
   issuesBefore: number | null;
   issuesAfter: number | null;
   baseGate: string;
+  baselineTests: string;
+  /** Set when the shift stopped before any chore because main was not green where the crew runs tests. */
+  baselineStop: string | null;
   costUsd: number;
   inputTokens: number;
   outputTokens: number;
@@ -129,8 +133,17 @@ function attemptFailures(o: ChoreOutcome): FailureRow[] {
   return rows;
 }
 
+export function baselineStopText(baseline: BaselineResult | undefined): string | null {
+  if (baseline === undefined || baseline.status === "passed") return null;
+  const reason = baseline.reason ?? baseline.testSummary;
+  if (baseline.status === "error") return `The crew could not test main where it runs tests, so nothing was attempted: ${reason}`;
+  return `Main was red where the crew runs tests, so nothing was attempted: ${reason}`;
+}
+
 function failureRows(state: ShiftState): FailureRow[] {
   const rows = state.outcomes.flatMap(attemptFailures);
+  const baselineStop = baselineStopText(state.baseline);
+  if (state.baseline !== undefined && baselineStop !== null) rows.push({ at: state.baseline.at, text: baselineStop });
   for (const stop of state.prepareStops ?? []) rows.push({ at: stop.at, text: `Preparation stopped the crew at ${stop.choreId}: ${stop.error}` });
   for (const r of state.restarts) rows.push({ at: r.at, text: restartText(r) });
   const chaos = state.chaosKill;
@@ -227,6 +240,8 @@ export function computeFacts(state: ShiftState, timeline: readonly string[]): Re
     issuesBefore: state.scans[0]?.open ?? null,
     issuesAfter: state.issuesAfter ?? null,
     baseGate: state.baseGate ?? "unknown",
+    baselineTests: state.baseline?.testSummary ?? "not recorded",
+    baselineStop: baselineStopText(state.baseline),
     ...tirionUsage(state.outcomes),
     rateLimitPauses,
     rateLimitWaitMs: rateLimitPauses.reduce((ms, pause) => ms + pause.waitMs, 0),
@@ -239,6 +254,7 @@ export function computeFacts(state: ShiftState, timeline: readonly string[]): Re
 }
 
 export function headline(f: ReportFacts): string {
+  if (f.baselineStop !== null) return f.baselineStop;
   const duration = `${Math.floor(f.minutes / 60)}h ${f.minutes % 60}m`;
   const fixes = f.merged === 1 ? "fix" : "fixes";
   const problems = f.failures.length + f.rateLimitPauses.length;
@@ -263,6 +279,7 @@ export function numberLines(f: ReportFacts): [string, string][] {
     ["Skipped", String(f.skipped)],
     ["SonarQube issues closed on main", closedText(f)],
     ["Quality gate on main now", f.baseGate],
+    ["Tests on main at shift start", f.baselineTests],
     ["Restarts", String(f.restarts)],
   ];
 }

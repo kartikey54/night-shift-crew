@@ -91,10 +91,13 @@ nightshift.config.json
     "maxDependencyChores": 12
   },
   "runsDir": "runs",
-  "stateDir": ".nightshift"
+  "stateDir": "nightshift-state"
 }
 ```
 Validate every field with clear error messages. Paths are relative to the config file.
+Chore worktrees live under `<stateDir>/worktrees`, and static file servers (the `send` library behind
+`res.sendFile` and `express.static`) refuse any path with a dot-folder segment. So `stateDir` is
+rejected when any folder in its resolved absolute path starts with a dot.
 Each agent role accepts either a single spec or a nonempty ordered list. `gateways` is optional.
 Supply a gateway key through its named environment variable, not in the URL. On fallback Omega
 tries the next provider and logs the transition at most once per hour per role. `tirion.models`
@@ -144,7 +147,8 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
    installed, run the tests. For a dependency chore it says: bump only that package in package.json to
    the exact latest version in the range style the file already uses (`^x.y.z` stays `^`), run the
    install command, adapt code or tests only if the new version requires it, run the tests, no other
-   dependency changes, no lockfiles. Command:
+   dependency changes, no lockfiles. Both prompts name the exact `target.test` command the checker
+   will run, so Tirion does not invent its own variant. Command:
    `tirion -C <worktree> --prompt @<file> --format jsonl --mode build --access workspace
    --prompt-permission-mode <tirion.permissionMode> --session-id <ns-choreId-aN>` and, when resuming a chore whose
    fix step was interrupted, `--resume-existing` so Tirion continues the same session instead of
@@ -219,8 +223,16 @@ Shift state lives in `<stateDir>/shift.json` (atomic writes): shift id, started 
 (ordered chore ids with their issues and triage decision), per-chore attempts and outcomes, scan
 history, restarts list. `runs/<shiftId>/` holds the log and report.
 
-`start`: create a shift (refuse if an unfinished one exists, tell the user to `resume`), scout,
-triage, save, then loop. `resume`: load the shift, log a `system` line
+`start`: create a shift (refuse if an unfinished one exists, tell the user to `resume`), check the
+baseline, scout, triage, save, then loop.
+
+Baseline: before the first scan, the crew adds a detached worktree of the base branch at
+`<stateDir>/worktrees/baseline`, installs, and runs `target.test` with the checker's timeout. It records
+the result in shift.json (`baseline`) and logs `baseline.finished` with the test summary. If the tests
+are red or time out (or the install fails), it logs `baseline.failed` with the reason and the test tail,
+starts no chore and ends the shift; the morning report says plainly that main was red where the crew
+runs tests, so nothing was attempted. The worktree is removed afterwards. A recorded baseline is not
+run again on resume; one interrupted by a crash is. `resume`: load the shift, log a `system` line
 "process restarted after <gap> down, picked up again at chore X (step <name>, <k> of 9); finished steps
 are not repeated" (the gap is the restart time minus the last heartbeat), record the restart in
 shift.json (time, chore, step, last heartbeat, down time), and continue:
@@ -265,6 +277,8 @@ PR, tell a two-line story: what SonarQube or npm said and what Tirion changed; t
 reviewer note. Explain why each waiting PR was held. Group skipped chores by reason under `Left alone on purpose`.
 `Cost` gives Tirion's recorded spend per merged PR, input and output tokens, models and rate-limit pauses.
 `What went wrong` shows failures, retries, gate failures, timeouts, prepare stops and restarts in plain words.
+The numbers include the baseline test summary. When the baseline was red, the headline, the greeting
+and `What went wrong` say that main was red where the crew runs tests, so nothing was attempted.
 The HTML is self-contained, with phone-friendly layout, light and dark modes, status pills and a timeline
 bar with colored ticks by outcome. Keep the key log lines as a text timeline.
 

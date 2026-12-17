@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -31,6 +32,25 @@ test("ensureWorktree creates a branch from the base and reuses an existing workt
   calls.length = 0;
   await git.ensureWorktree("sq-s1-lib-a", 1);
   assert.equal(calls.length, 0);
+});
+
+test("addBaseWorktree replaces any leftover with a fresh detached base worktree, and removeWorktree deletes it", async () => {
+  const root = await mkdtemp(join(tmpdir(), "ns-git-"));
+  const leftover = join(root, "baseline");
+  await mkdir(join(leftover, "node_modules"), { recursive: true });
+  const { run, calls } = fakeProc();
+  const git = createGit("/repo", "main", root, run);
+  assert.equal(await git.addBaseWorktree("baseline"), leftover);
+  assert.ok(!existsSync(leftover), "the leftover folder is gone before the worktree is added");
+  assert.deepEqual(calls.map((c) => c.args.join(" ")), [
+    "fetch origin main",
+    `worktree remove --force ${leftover}`,
+    "worktree prune",
+    `worktree add --detach ${leftover} origin/main`,
+  ]);
+  calls.length = 0;
+  await git.removeWorktree(leftover);
+  assert.deepEqual(calls.map((c) => c.args.join(" ")), [`worktree remove --force ${leftover}`, "worktree prune"]);
 });
 
 test("commitAll does not commit when nothing is staged", async () => {

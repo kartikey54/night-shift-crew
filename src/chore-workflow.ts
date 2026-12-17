@@ -220,7 +220,7 @@ function prepareStep(deps: ChoreDeps): ToolDefinition {
 function fixStep(deps: ChoreDeps): ToolDefinition {
   return step<"input" | "prepare">("fix", "Run Tirion on the chore", async ({ input, prepare }) => {
     const resume = existsSync(join(prepare.workDir, "tirion.jsonl"));
-    const request = { chore: input.chore, attempt: input.attempt, worktree: prepare.worktree, workDir: prepare.workDir, installCommand: deps.cfg.target.install, resume };
+    const request = { chore: input.chore, attempt: input.attempt, worktree: prepare.worktree, workDir: prepare.workDir, installCommand: deps.cfg.target.install, testCommand: deps.cfg.target.test, resume };
     const fixRequest = input.priorFailure === undefined ? request : { ...request, priorFailure: input.priorFailure };
     let result = await deps.tirion.fix(fixRequest);
     while (result.rateLimitMs !== undefined && deps.pause !== undefined) {
