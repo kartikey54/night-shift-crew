@@ -4,6 +4,7 @@ import { scriptedModel } from "@future-agi/omega-core/testing";
 import {
   createCrew,
   fallbackTriage,
+  guardRisk,
   guardTriage,
   parseReview,
   REVIEW_SKIP,
@@ -14,7 +15,9 @@ import {
   triagePrompt,
   trimDiff,
   type AgentCaller,
+  type Risk,
 } from "../src/agents.ts";
+import type { Chore } from "../src/chores.ts";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -79,6 +82,27 @@ test("guardTriage: a major runtime upgrade is at least medium, a dev upgrade kee
     ["a", "medium"],
     ["dep-debug-4.4.1", "medium"],
   ]);
+});
+
+test("guardRisk table: blocker anywhere, vulnerabilities by location, mechanical test rules", () => {
+  const vuln = (file: string, rule = "javascript:S5332") => sampleChore({ file, rule, types: ["VULNERABILITY"], severity: "MAJOR" });
+  const cases: [string, Chore, Risk, Risk][] = [
+    ["blocker in lib", sampleChore({ severity: "BLOCKER" }), "low", "high"],
+    ["blocker in test", sampleChore({ file: "test/app.js", severity: "BLOCKER" }), "low", "high"],
+    ["vulnerability in lib", vuln("lib/a.js"), "low", "high"],
+    ["vulnerability in a lib path that mentions test", vuln("lib/test/a.js"), "low", "high"],
+    ["mechanical rule in test, model low", vuln("test/app.router.js"), "low", "low"],
+    ["S7773 in examples, model low", vuln("examples/auth/index.js", "javascript:S7773"), "low", "low"],
+    ["S2871 in test, model low", vuln("test/res.json.js", "javascript:S2871"), "low", "low"],
+    ["mechanical rule in test, model medium", vuln("test/app.js"), "medium", "medium"],
+    ["mechanical rule in test, model high", vuln("test/app.js"), "high", "high"],
+    ["other rule in test, model low", vuln("test/app.js", "javascript:S4423"), "low", "medium"],
+    ["other rule in examples, model high", vuln("examples/a.js", "javascript:S4423"), "high", "high"],
+    ["code smell anywhere keeps the model risk", sampleChore(), "low", "low"],
+    ["major runtime upgrade", sampleDependency(), "low", "medium"],
+    ["major dev upgrade", sampleDependency({ section: "devDependencies" }), "low", "low"],
+  ];
+  for (const [name, chore, model, expected] of cases) assert.equal(guardRisk(chore, model), expected, name);
 });
 
 test("triagePrompt lists both kinds in one list", () => {

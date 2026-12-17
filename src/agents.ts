@@ -159,10 +159,48 @@ function atLeast(risk: Risk, floor: Risk): Risk {
   return riskAtMost(floor, risk) ? risk : floor;
 }
 
-/** The deterministic risk floor: VULNERABILITY or BLOCKER issues are high, a major bump of a runtime dependency is at least medium. */
+/** Rules whose fixes in test and example code are mechanical enough to keep a low model rating. */
+export const MECHANICAL_TEST_RULES: ReadonlySet<string> = new Set([
+  "javascript:S5332", // clear-text http:// URLs in tests
+  "javascript:S7773", // Number methods instead of globals
+  "javascript:S2871", // sort() with a compare function
+]);
+
+export function isTestOrExample(file: string): boolean {
+  return file.startsWith("test/") || file.startsWith("examples/");
+}
+
+function isVulnerability(chore: Chore): boolean {
+  return chore.kind === "sonar" && chore.types.includes("VULNERABILITY");
+}
+
+function inTestCode(chore: Chore): boolean {
+  return chore.kind === "sonar" && isTestOrExample(chore.file);
+}
+
+export interface RiskRule {
+  name: string;
+  matches: (chore: Chore, modelRisk: Risk) => boolean;
+  /** The final risk is at least this. */
+  floor: Risk;
+}
+
+/** The deterministic risk rules after triage. The first matching row sets the floor; no match keeps the model's risk. */
+export const RISK_RULES: readonly RiskRule[] = [
+  { name: "blocker anywhere", matches: (c) => c.kind === "sonar" && c.severity === "BLOCKER", floor: "high" },
+  { name: "vulnerability in product code", matches: (c) => isVulnerability(c) && !inTestCode(c), floor: "high" },
+  {
+    name: "mechanical vulnerability fix in test code",
+    matches: (c, model) => isVulnerability(c) && model === "low" && c.kind === "sonar" && MECHANICAL_TEST_RULES.has(c.rule),
+    floor: "low",
+  },
+  { name: "vulnerability in test code", matches: (c) => isVulnerability(c), floor: "medium" },
+  { name: "major runtime dependency upgrade", matches: (c) => c.kind === "dependency" && c.bump === "major" && c.section === "dependencies", floor: "medium" },
+];
+
 export function guardRisk(chore: Chore, risk: Risk): Risk {
-  if (chore.kind === "sonar") return chore.types.includes("VULNERABILITY") || chore.severity === "BLOCKER" ? "high" : risk;
-  return chore.bump === "major" && chore.section === "dependencies" ? atLeast(risk, "medium") : risk;
+  const rule = RISK_RULES.find((r) => r.matches(chore, risk));
+  return rule === undefined ? risk : atLeast(risk, rule.floor);
 }
 
 /** Drops chores that cannot be worked: a Sonar chore whose file is gone, a dependency already at latest. */

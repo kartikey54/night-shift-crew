@@ -107,8 +107,11 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
 2. **Triage** (Omega agent, model `models.triage`). Gets one candidate list with both kinds (Sonar:
    rule, rule name, message, file, lines, severity; dependency: package, section, current, latest,
    bump) and returns JSON only: for each chore `{id, decision: "fix"|"skip", risk:
-   "low"|"medium"|"high", reason}` plus an ordered list. Deterministic guard after the model: anything
-   of type VULNERABILITY or severity BLOCKER is forced to `risk: high`; a major bump of a runtime
+   "low"|"medium"|"high", reason}` plus an ordered list. Deterministic guard after the model (one
+   table, first matching row sets a floor): severity BLOCKER is forced to `risk: high` anywhere; type
+   VULNERABILITY is forced high outside `test/` and `examples/`; inside them it is at least medium,
+   unless the model said low and the rule is a mechanical one (`javascript:S5332` clear-text URL,
+   `javascript:S7773` Number methods, `javascript:S2871` sort compare); a major bump of a runtime
    dependency (`dependencies`) is at least `risk: medium`; a Sonar chore whose file is not in the
    repo is dropped; a package already at latest is dropped; the model cannot add ids it was not given. Parse with a tolerant JSON extractor
    (first `{` to last `}`), and fall back to "fix everything as medium, oldest first" if parsing fails
