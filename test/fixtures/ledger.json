@@ -18,6 +18,7 @@
   "stopReason": "shift time is up",
   "baseGate": "OK",
   "issuesAfter": 36,
+  "chaosKill": { "at": "2026-12-17T00:57:45.000Z", "choreId": "sq-s1481-lib-response", "step": "fix" },
   "outcomes": [
     {
       "choreId": "sq-s3504-lib-router-index", "attempt": 1, "kind": "sonar", "what": "fix javascript:S3504 in lib/router/index.js (4 issues)",

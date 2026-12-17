@@ -38,6 +38,7 @@ test("the markdown report has the numbers, needs-you links, merged rows of both 
   assert.match(md, /- \d\d:\d\d sq-s1481-lib-response attempt 1 was rejected by the checks: checks failed/);
   assert.match(md, /The process restarted after 12m30s down and picked up again at sq-s1481-lib-response \(step fix\)/);
   assert.match(md, /The process restarted and picked up again with an empty queue/);
+  assert.match(md, /Chaos test: the crew killed its own process on purpose during sq-s1481-lib-response \(step fix\)/);
   assert.match(md, /Tirion timed out on sq-s1481-lib-response attempt 2/);
   assert.match(md, /shift over/);
 });

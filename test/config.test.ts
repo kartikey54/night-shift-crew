@@ -66,6 +66,17 @@ test("shift.maxDependencyChores defaults to 12 and must be a positive integer", 
   assert.deepEqual(problemsOf(raw), ["shift.maxDependencyChores: must be a positive integer"]);
 });
 
+test("shift.chaosKillAfterMinutes defaults to null and must be positive when set", async () => {
+  const raw = await example();
+  assert.equal(validateConfig(raw, "/cfg").shift.chaosKillAfterMinutes, null);
+  delete raw.shift.chaosKillAfterMinutes;
+  assert.equal(validateConfig(raw, "/cfg").shift.chaosKillAfterMinutes, null);
+  raw.shift.chaosKillAfterMinutes = 45;
+  assert.equal(validateConfig(raw, "/cfg").shift.chaosKillAfterMinutes, 45);
+  raw.shift.chaosKillAfterMinutes = -1;
+  assert.deepEqual(problemsOf(raw), ["shift.chaosKillAfterMinutes: must be a positive number"]);
+});
+
 test("a missing section and a non-object config are reported", () => {
   assert.ok(problemsOf(null).includes("config: must be a JSON object"));
   assert.ok(problemsOf({}).includes("tirion: must be an object"));

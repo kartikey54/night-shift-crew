@@ -20,7 +20,8 @@
     "maxChangedLines": 120,
     "issuesPerChore": 5,
     "autoMergeRisk": "low",
-    "maxDependencyChores": 12
+    "maxDependencyChores": 12,
+    "chaosKillAfterMinutes": null
   },
   "runsDir": "runs",
   "stateDir": ".nightshift"

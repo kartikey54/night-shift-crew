@@ -5,6 +5,7 @@ import { choreWorkDir, createCheckpointSaver, stepPosition, type ChoreMachine, t
 import type { Config } from "./config.ts";
 import { Heartbeat, readLastHeartbeat } from "./heartbeat.ts";
 import { formatDuration, type RunLog } from "./log.ts";
+import { CHAOS_MESSAGE, chaosDue, killSelf, type ChaosRecord } from "./chaos.ts";
 import type { Chore, DependencyChore, SonarChore } from "./chores.ts";
 import { groupIntoChores, isScoutable, type GateStatus, type SonarClient } from "./sonar.ts";
 import { readJson, writeJsonAtomic } from "./store.ts";
@@ -49,6 +50,7 @@ export interface ShiftState {
   stopReason?: string;
   baseGate?: GateStatus;
   issuesAfter?: number;
+  chaosKill?: ChaosRecord;
 }
 
 export interface ShiftCrew {
@@ -68,10 +70,13 @@ export interface ShiftEnv {
   makeLog: (runDir: string) => RunLog;
   makeCrew: (log: RunLog) => ShiftCrew;
   say?: (text: string) => void;
+  /** Kills this process for the chaos test. Defaults to SIGKILL on itself. */
+  kill?: () => void;
 }
 
 const MINUTE = 60_000;
 const IDLE_LOG_MS = 10 * MINUTE;
+const CHAOS_CHECK_MS = 5000;
 const RETRY_STATUSES = new Set(["gate_failed", "rejected_checks"]);
 
 export function shiftPath(stateDir: string): string {
@@ -268,8 +273,11 @@ class Shift {
     const input = { choreId: item.choreId, attempt: item.attempt, chore: item.chore, triageRisk: item.triage.risk, ...(item.priorFailure ? { priorFailure: item.priorFailure } : {}) };
     const saveCheckpoint = createCheckpointSaver(this.workDir(item));
     const onEvent: AgentWorkflowStreamEventHandler = async (event) => {
-      if (event.kind === "workflow.step.started" && event.nodeId !== undefined) this.heartbeat.setActivity(item.choreId, event.nodeId);
       await saveCheckpoint(event);
+      if (event.kind === "workflow.step.started" && event.nodeId !== undefined) {
+        this.heartbeat.setActivity(item.choreId, event.nodeId);
+        await this.checkChaos();
+      }
     };
     const options = { onEvent, signal: this.env.signal, ...(checkpoint ? { checkpoint } : {}) };
     const outcome = await this.crew.machine.run(input, options).finally(() => this.heartbeat.clearActivity());
@@ -290,11 +298,25 @@ class Shift {
 
   async loop(): Promise<void> {
     await this.heartbeat.start();
+    const chaosTimer = this.env.cfg.shift.chaosKillAfterMinutes === null ? undefined : setInterval(() => void this.checkChaos(), CHAOS_CHECK_MS);
+    chaosTimer?.unref();
     try {
       await this.work();
     } finally {
       this.heartbeat.stop();
+      if (chaosTimer !== undefined) clearInterval(chaosTimer);
     }
+  }
+
+  /** The chaos test: once per shift, record the kill in shift.json first, then SIGKILL this process. */
+  async checkChaos(): Promise<void> {
+    const activity = this.heartbeat.current();
+    const facts = { killAfterMinutes: this.env.cfg.shift.chaosKillAfterMinutes, shiftStartedAt: this.state.startedAt, now: this.env.now(), alreadyKilled: this.state.chaosKill !== undefined, step: activity?.step };
+    if (activity === undefined || !chaosDue(facts)) return;
+    this.state.chaosKill = { at: facts.now.toISOString(), choreId: activity.choreId, step: activity.step };
+    await this.log.line("system", CHAOS_MESSAGE, { event: "chaos.kill", chore: activity.choreId, data: { step: activity.step } });
+    await this.save();
+    (this.env.kill ?? killSelf)();
   }
 
   async work(): Promise<void> {

@@ -109,7 +109,9 @@ function failureRows(state: ShiftState): FailureRow[] {
     .filter((o) => o.tirion?.status === "timed_out")
     .map((o) => ({ at: o.finishedAt, text: `Tirion timed out on ${o.choreId} attempt ${o.attempt}` }));
   const fromRestarts = state.restarts.map((r) => ({ at: r.at, text: restartText(r) }));
-  return [...fromOutcomes, ...fromTirion, ...fromRestarts].sort((a, b) => a.at.localeCompare(b.at)).map((f) => ({ at: hhmm(f.at), text: f.text }));
+  const chaos = state.chaosKill;
+  const fromChaos = chaos === undefined ? [] : [{ at: chaos.at, text: `Chaos test: the crew killed its own process on purpose during ${chaos.choreId} (step ${chaos.step})` }];
+  return [...fromOutcomes, ...fromTirion, ...fromRestarts, ...fromChaos].sort((a, b) => a.at.localeCompare(b.at)).map((f) => ({ at: hhmm(f.at), text: f.text }));
 }
 
 export function computeFacts(state: ShiftState, timeline: readonly string[]): ReportFacts {

@@ -85,6 +85,10 @@ Validate every field with clear error messages. Paths are relative to the config
 `tirion.permissionMode` is one of `fail-on-ask`, `allow-and-record`, `auto-approve-ask` (default
 `auto-approve-ask`) and is passed to Tirion as `--prompt-permission-mode`. `shift.maxDependencyChores`
 (default 12) caps how many dependency chores one shift queues, so the night is not only upgrades.
+`shift.chaosKillAfterMinutes` (default null) proves durability during an unattended run: once per
+shift, when that many minutes have passed since the shift started and a chore is in its `fix` or
+`gate` step, the crew logs `chaos: killing this process on purpose (SIGKILL) to test resume`, records
+the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it and `run` resumes.
 
 ## Roles (each is a separate, named unit with one job)
 

@@ -47,6 +47,8 @@ export interface ShiftConfig {
   issuesPerChore: number;
   autoMergeRisk: Risk;
   maxDependencyChores: number;
+  /** Minutes after the shift start at which to SIGKILL the process once, to prove resume works. Null turns it off. */
+  chaosKillAfterMinutes: number | null;
 }
 
 export interface Config {
@@ -94,6 +96,10 @@ class Reader {
     }
     if (pattern && !pattern.test(value)) this.problems.push(`${path}.${key}: ${hint ?? "has a bad format"} (got "${value}")`);
     return value;
+  }
+
+  numOrNull(obj: Obj, path: string, key: string): number | null {
+    return obj[key] === undefined || obj[key] === null ? null : this.num(obj, path, key, false);
   }
 
   numOr(obj: Obj, path: string, key: string, fallback: number): number {
@@ -173,6 +179,7 @@ function readShift(r: Reader, root: Obj): ShiftConfig {
     issuesPerChore: r.num(s, "shift", "issuesPerChore"),
     autoMergeRisk: r.oneOf(s, "shift", "autoMergeRisk", RISKS),
     maxDependencyChores: r.numOr(s, "shift", "maxDependencyChores", 12),
+    chaosKillAfterMinutes: r.numOrNull(s, "shift", "chaosKillAfterMinutes"),
   };
 }
 

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -140,6 +141,41 @@ test("a shift touches the heartbeat file and tracks the running step from workfl
   };
   assert.equal(await startShift(h.env), 0);
   assert.equal(seen[0], START.toISOString());
+});
+
+test("chaos kills the process once, during fix, after recording it in shift.json", async () => {
+  const h = await harness(["merged", "merged"]);
+  h.cfg.shift.chaosKillAfterMinutes = 1;
+  const kills: (string | undefined)[] = [];
+  h.env.kill = () => {
+    const saved = JSON.parse(readFileSync(join(h.cfg.stateDir, "shift.json"), "utf8")) as ShiftState;
+    kills.push(saved.chaosKill?.step);
+  };
+  const crew = h.env.makeCrew;
+  h.env.makeCrew = (log) => {
+    const c = crew(log);
+    const run = c.machine.run;
+    c.machine = {
+      workflow: c.machine.workflow,
+      run: async (input, options = {}) => {
+        const started = (nodeId: string) => options.onEvent?.({ kind: "workflow.step.started", nodeId, timestamp: "", workflowId: "w", workflowRunId: "r", traceId: "t" });
+        await started("prepare");
+        h.clock.t += 2 * 60_000;
+        const before = kills.length;
+        await started("check");
+        assert.equal(kills.length, before, "no kill outside fix and gate");
+        await started("fix");
+        await started("gate");
+        return run(input, options);
+      },
+    };
+    return c;
+  };
+  assert.equal(await startShift(h.env), 0);
+  assert.deepEqual(kills, ["fix"], "one kill, and shift.json already recorded it");
+  const state = await loadShift(h.cfg.stateDir);
+  assert.deepEqual([state?.chaosKill?.choreId, state?.chaosKill?.step], ["sq-s3504-lib-a", "fix"]);
+  assert.equal(h.lines.filter((l) => l === "system: chaos: killing this process on purpose (SIGKILL) to test resume").length, 1);
 });
 
 test("an idle shift logs a heartbeat, rescans and ends at the end time", async () => {
