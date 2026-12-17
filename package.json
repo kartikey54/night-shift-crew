@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/cli.ts start",
     "resume": "node src/cli.ts resume",
-    "test": "node --test test/",
+    "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

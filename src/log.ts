@@ -66,7 +66,7 @@ export function envSecrets(env: NodeJS.ProcessEnv = process.env): string[] {
 }
 
 function maskPattern(text: string, pattern: RegExp): string {
-  return text.replace(pattern, (match: string, prefix?: string) => {
+  return text.replace(pattern, (_match: string, prefix?: string) => {
     const keep = typeof prefix === "string" && (prefix === "//" || /^Bearer/i.test(prefix)) ? prefix : "";
     return `${keep}***`;
   });
