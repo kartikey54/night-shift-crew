@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
+import type { SubagentRunInput, SubagentRunResult } from "@future-agi/omega-core";
+import type { TirionConfig } from "../src/config.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildFixPrompt, createTirionWorker, parseTirionStream, tirionArgs, tirionSessionId } from "../src/tirion.ts";
+import { buildFixPrompt, createTirionWorker, parseTirionStream, tirionArgs, tirionSessionId, type FixRequest } from "../src/tirion.ts";
 import { sampleChore, sampleDependency } from "./helpers/fixtures.ts";
 
 const INSTALL = "npm install --no-audit --no-fund --no-package-lock --silent";
@@ -93,4 +95,118 @@ test("the worker starts a fresh session when --resume-existing finds none", asyn
   assert.equal(runs.length, 2);
   assert.ok(runs[0]?.endsWith("--resume-existing"));
   assert.ok(!runs[1]?.includes("--resume-existing"));
+});
+
+const fallbackConfig: TirionConfig = {
+  command: "tirion", mode: "build", access: "workspace", timeoutMinutes: 1, permissionMode: "auto-approve-ask",
+  models: [{ providerProfile: "primary", baseModel: "model-one" }, { providerProfile: "backup", baseModel: "model-two" }],
+};
+
+async function fallbackRequest(): Promise<FixRequest> {
+  const worktree = await mkdtemp(join(tmpdir(), "ns-tirion-fallback-"));
+  return { chore: sampleChore(), attempt: 1, worktree, workDir: join(worktree, "work"), installCommand: INSTALL, resume: false };
+}
+
+function arg(input: SubagentRunInput, name: string): string | undefined {
+  const index = input.profile.args?.indexOf(name) ?? -1;
+  return index < 0 ? undefined : input.profile.args?.[index + 1];
+}
+
+async function fakeRun(input: SubagentRunInput, status: SubagentRunResult["status"], stderr = "", failure = ""): Promise<SubagentRunResult> {
+  const events = [
+    { type: "stream_header", data: { session_id: arg(input, "--session-id"), model: arg(input, "--build-base-model") } },
+    { type: "session_usage", data: { cost: { input_tokens: 10, output_tokens: 3, estimated_usd_micros: 10_000 } } },
+    { type: "completed", data: { text: `SonarQube evidence for ${arg(input, "--build-base-model")}` } },
+    ...(failure ? [{ type: "failed", data: { message: failure } }] : []),
+  ];
+  const stdout = `${events.map((event) => JSON.stringify(event)).join("\n")}\n`;
+  await input.onStdoutChunk?.(stdout);
+  return {
+    id: "fake", profileId: input.profile.id, profileName: input.profile.name, runtime: "shell", status,
+    command: input.profile.command, args: input.profile.args ?? [], cwd: "", startedAt: "", endedAt: "",
+    durationMs: 10, exitCode: status === "succeeded" ? 0 : 1, stdout, stderr, timedOut: false, cancelled: false,
+    timeoutMs: 60_000, summary: "", evidence: {
+      commandLine: [], sandboxMode: "local", taskPreview: "", stdoutPreview: "", stderrPreview: "", stdoutBytes: 0, stderrBytes: 0,
+    },
+  };
+}
+
+test("the worker falls back on a JSONL rate limit and keeps both streams and usage", async () => {
+  const request = await fallbackRequest();
+  const calls: SubagentRunInput[] = [];
+  const worker = createTirionWorker(fallbackConfig, { async run(input) {
+    calls.push(input);
+    return calls.length === 1 ? fakeRun(input, "failed", "", "HTTP 429; retry after 2s") : fakeRun(input, "succeeded");
+  } });
+  const result = await worker.fix(request);
+  assert.deepEqual(calls.map((input) => arg(input, "--build-provider-profile")), ["primary", "backup"]);
+  assert.deepEqual(calls.map((input) => arg(input, "--build-base-model")), ["model-one", "model-two"]);
+  assert.notEqual(arg(calls[0]!, "--session-id"), arg(calls[1]!, "--session-id"));
+  assert.equal(result.status, "succeeded");
+  assert.equal(result.rateLimitMs, undefined);
+  assert.equal(result.model, "model-two");
+  assert.equal(result.inputTokens, 20);
+  assert.equal(result.outputTokens, 6);
+  assert.equal(result.costUsd, 0.02);
+  assert.deepEqual(result.evidence, ["SonarQube evidence for model-one", "SonarQube evidence for model-two"]);
+  assert.match(await readFile(join(request.workDir, "tirion.jsonl"), "utf8"), /HTTP 429/);
+  assert.match(await readFile(result.streamPath, "utf8"), /model-two/);
+});
+
+test("the worker returns the longest cooldown and starts a new ladder on retry", async () => {
+  const request = await fallbackRequest();
+  const calls: SubagentRunInput[] = [];
+  const worker = createTirionWorker(fallbackConfig, { async run(input) {
+    calls.push(input);
+    if (calls.length === 1) return fakeRun(input, "failed", "HTTP 429; retry after 9s");
+    if (calls.length === 2) throw new Error("Rate limited; retry after 2s");
+    return fakeRun(input, "succeeded");
+  } });
+  const exhausted = await worker.fix(request);
+  assert.equal(exhausted.status, "failed");
+  assert.equal(exhausted.rateLimitMs, 9000);
+  assert.equal(exhausted.costUsd, 0.01);
+  assert.equal(calls.length, 2);
+  const retried = await worker.fix({ ...request, resume: true });
+  assert.equal(retried.status, "succeeded");
+  assert.equal(retried.costUsd, 0.02);
+  const retry = calls[2]!;
+  assert.equal(arg(retry, "--build-provider-profile"), "primary");
+  assert.notEqual(arg(retry, "--session-id"), arg(calls[0]!, "--session-id"));
+  assert.ok(!retry.profile.args?.includes("--resume-existing"));
+});
+
+test("the worker resumes the active fallback session and retains earlier usage after interruption", async () => {
+  const request = await fallbackRequest();
+  let sessionId: string | undefined;
+  const interrupted = createTirionWorker(fallbackConfig, { async run(input) {
+    if (arg(input, "--build-provider-profile") === "primary") return fakeRun(input, "failed", "rate_limit_error");
+    sessionId = arg(input, "--session-id");
+    await input.onStdoutChunk?.('{"type":"text_delta","data":"interrupted"}\n');
+    throw new Error("interrupted");
+  } });
+  await assert.rejects(interrupted.fix(request), /interrupted/);
+  const resumed = createTirionWorker(fallbackConfig, { async run(input) {
+    assert.equal(arg(input, "--build-provider-profile"), "backup");
+    assert.equal(arg(input, "--session-id"), sessionId);
+    assert.ok(input.profile.args?.includes("--resume-existing"));
+    return fakeRun(input, "succeeded");
+  } });
+  const result = await resumed.fix({ ...request, resume: true });
+  assert.equal(result.inputTokens, 20);
+  assert.equal(result.costUsd, 0.02);
+  assert.equal((await readdir(request.workDir)).filter((filename) => filename.endsWith(".jsonl")).length, 3);
+});
+
+test("the worker stops on a non-rate-limit failure", async () => {
+  const request = await fallbackRequest();
+  let calls = 0;
+  const worker = createTirionWorker(fallbackConfig, { async run(input) {
+    calls += 1;
+    return fakeRun(input, "failed", "permission denied");
+  } });
+  const result = await worker.fix(request);
+  assert.equal(calls, 1);
+  assert.equal(result.status, "failed");
+  assert.equal(result.rateLimitMs, undefined);
 });

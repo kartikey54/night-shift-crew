@@ -1,4 +1,7 @@
-import { createWriteStream } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { createWriteStream, existsSync } from "node:fs";
+import { finished } from "node:stream/promises";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -9,9 +12,11 @@ import {
   type SubagentRunResult,
   type SubagentRunStatus,
 } from "@future-agi/omega-core";
-import type { TirionConfig } from "./config.ts";
+import type { TirionConfig, TirionModel } from "./config.ts";
 import type { Chore, DependencyChore, SonarChore } from "./chores.ts";
 import { targetRange } from "./deps.ts";
+import { rateLimitDelay } from "./rate-limit.ts";
+import { readJson, writeJsonAtomic } from "./store.ts";
 
 export interface TirionStreamFacts {
   sessionId?: string;
@@ -25,11 +30,13 @@ export interface TirionStreamFacts {
   evidence: string[];
 }
 
+/** Usage totals cover every completed launch in this chore attempt, including cooldown retries. */
 export interface TirionResult extends TirionStreamFacts {
   status: SubagentRunStatus;
   exitCode: number;
   durationMs: number;
   streamPath: string;
+  rateLimitMs?: number;
 }
 
 /** The env vars Tirion needs; LocalSandbox also passes PATH, HOME and the temp vars. */
@@ -174,11 +181,13 @@ export interface TirionArgsInput {
   access: string;
   permissionMode: string;
   resume: boolean;
+  model?: TirionModel;
 }
 
 export function tirionArgs(o: TirionArgsInput): string[] {
   const args = ["-C", o.worktree, "--prompt", `@${o.promptFile}`, "--format", "jsonl", "--mode", o.mode, "--access", o.access];
   args.push("--prompt-permission-mode", o.permissionMode, "--session-id", o.sessionId);
+  if (o.model !== undefined) args.push("--build-provider-profile", o.model.providerProfile, "--build-base-model", o.model.baseModel);
   if (o.resume) args.push("--resume-existing");
   return args;
 }
@@ -201,17 +210,41 @@ export interface SubagentRunnerLike {
   run(input: SubagentRunInput): Promise<SubagentRunResult>;
 }
 
-async function runOnce(cfg: TirionConfig, runner: SubagentRunnerLike, request: FixRequest, resume: boolean): Promise<TirionResult> {
+type RunStatus = Pick<TirionResult, "status" | "exitCode" | "durationMs">;
+
+interface Launch {
+  sessionId: string;
+  model?: TirionModel;
+  resume: boolean;
+}
+
+function failureDelay(jsonl: string, result: SubagentRunResult): number | undefined {
+  const diagnostics = jsonl.split("\n").filter((line) => {
+    if (line.trim() === "") return false;
+    const event = parseLine(line);
+    return event === undefined || /^(?:error|failed|run_outcome)$/i.test(String(event.type));
+  });
+  return rateLimitDelay([result.stderr, result.summary, ...diagnostics].join("\n"))
+    ?? (/(?:rate_limit_error|cooling down|\bHTTP\s+429\b)/i.test(jsonl) ? rateLimitDelay(jsonl) : undefined);
+}
+
+async function runOnce(cfg: TirionConfig, runner: SubagentRunnerLike, request: FixRequest, launch: Launch): Promise<TirionResult> {
   const promptFile = join(request.workDir, "prompt.md");
-  const streamPath = join(request.workDir, "tirion.jsonl");
-  const sessionId = tirionSessionId(request.chore.id, request.attempt);
-  const args = tirionArgs({ worktree: request.worktree, promptFile, sessionId, mode: cfg.mode, access: cfg.access, permissionMode: cfg.permissionMode, resume });
+  const firstStream = join(request.workDir, "tirion.jsonl");
+  const streamPath = existsSync(firstStream) ? join(request.workDir, `tirion-${randomUUID()}.jsonl`) : firstStream;
+  const args = tirionArgs({ ...launch, worktree: request.worktree, promptFile, mode: cfg.mode, access: cfg.access, permissionMode: cfg.permissionMode });
   const timeoutMs = Math.round(cfg.timeoutMinutes * 60_000);
   const profile = createShellSubagentProfile({ id: "tirion", name: "Tirion", command: cfg.command, args, timeoutMs });
   const sandbox = new LocalSandbox({ mode: "local", root: request.worktree, inheritEnv: false, secretEnv: [...TIRION_ENV] });
-  const stream = createWriteStream(streamPath);
+  const stream = createWriteStream(streamPath, { flags: "wx" });
+  const streamFinished = finished(stream);
+  void streamFinished.catch(() => undefined); // Await in finally, including if the stream fails during the run.
+  const started = Date.now();
+  let result: SubagentRunResult | undefined;
+  let rateLimitMs: number | undefined;
   try {
-    const result = await runner.run({
+    await once(stream, "open");
+    result = await runner.run({
       task: `Fix ${request.chore.id}`,
       profile,
       sandbox,
@@ -219,12 +252,84 @@ async function runOnce(cfg: TirionConfig, runner: SubagentRunnerLike, request: F
       timeoutMs,
       onStdoutChunk: (chunk) => void stream.write(chunk),
     });
-    await new Promise<void>((resolve) => stream.end(resolve));
-    const facts = parseTirionStream(await readFile(streamPath, "utf8"));
-    return { ...facts, status: result.status, exitCode: result.exitCode, durationMs: result.durationMs, streamPath };
+  } catch (error) {
+    rateLimitMs = rateLimitDelay(error);
+    if (rateLimitMs === undefined) throw error;
   } finally {
-    stream.destroy();
-    await sandbox.dispose();
+    stream.end();
+    try {
+      await streamFinished;
+    } finally {
+      await sandbox.dispose();
+    }
+  }
+  const jsonl = await readFile(streamPath, "utf8");
+  const facts = parseTirionStream(jsonl);
+  if (facts.model === undefined && launch.model !== undefined) facts.model = launch.model.baseModel;
+  const run: RunStatus = result ?? { status: "failed", exitCode: 1, durationMs: Date.now() - started };
+  if (result?.status === "failed") rateLimitMs = failureDelay(jsonl, result);
+  return { ...facts, status: run.status, exitCode: run.exitCode, durationMs: run.durationMs, streamPath,
+    ...(rateLimitMs === undefined ? {} : { rateLimitMs }) };
+}
+
+type Totals = Pick<TirionResult, "toolCalls" | "inputTokens" | "outputTokens" | "costUsd" | "durationMs" | "evidence">;
+
+function addTotals(prior: Totals, next: TirionResult): TirionResult {
+  return {
+    ...next,
+    toolCalls: prior.toolCalls + next.toolCalls,
+    inputTokens: prior.inputTokens + next.inputTokens,
+    outputTokens: prior.outputTokens + next.outputTokens,
+    costUsd: prior.costUsd + next.costUsd,
+    durationMs: prior.durationMs + next.durationMs,
+    evidence: [...prior.evidence, ...next.evidence],
+  };
+}
+
+interface Progress {
+  cycle: number;
+  modelIndex: number;
+  totals?: Totals;
+  longestDelay?: number;
+  result?: TirionResult;
+}
+
+async function runWithResume(cfg: TirionConfig, runner: SubagentRunnerLike, request: FixRequest, launch: Launch): Promise<TirionResult> {
+  const first = await runOnce(cfg, runner, request, launch);
+  const noSession = launch.resume && first.status === "failed" && first.sessionId === undefined && first.rateLimitMs === undefined;
+  return noSession ? addTotals(first, await runOnce(cfg, runner, request, { ...launch, resume: false })) : first;
+}
+
+async function runModels(cfg: TirionConfig, runner: SubagentRunnerLike, request: FixRequest): Promise<TirionResult> {
+  const statePath = join(request.workDir, "tirion-progress.json");
+  const saved = await readJson<Progress>(statePath);
+  const exhausted = saved?.result?.rateLimitMs !== undefined ? saved.result : undefined;
+  if (request.resume && saved?.result !== undefined && exhausted === undefined) return saved.result;
+  let progress: Progress;
+  if (request.resume && saved !== undefined && exhausted === undefined) {
+    progress = saved;
+  } else {
+    progress = { cycle: (saved?.cycle ?? -1) + 1, modelIndex: 0, ...(exhausted === undefined ? {} : { totals: exhausted }) };
+  }
+  // A cooldown retry starts new sessions, even when the original fix was a resume.
+  let resume = request.resume && exhausted === undefined;
+  const models: ReadonlyArray<TirionModel | undefined> = cfg.models?.length ? cfg.models : [undefined];
+  for (;;) {
+    const { cycle, modelIndex } = progress;
+    const sessionId = [tirionSessionId(request.chore.id, request.attempt), cycle > 0 ? `r${cycle + 1}` : "", modelIndex > 0 ? `m${modelIndex + 1}` : ""].filter(Boolean).join("-");
+    const model = models[modelIndex];
+    await writeJsonAtomic(statePath, progress);
+    const run = await runWithResume(cfg, runner, request, { sessionId, resume, ...(model === undefined ? {} : { model }) });
+    const result = progress.totals === undefined ? run : addTotals(progress.totals, run);
+    if (result.rateLimitMs === undefined || modelIndex + 1 >= models.length) {
+      if (result.rateLimitMs !== undefined) result.rateLimitMs = Math.max(result.rateLimitMs, progress.longestDelay ?? 0);
+      await writeJsonAtomic(statePath, { cycle, modelIndex, result });
+      return result;
+    }
+    const longestDelay = Math.max(result.rateLimitMs, progress.longestDelay ?? 0);
+    const { toolCalls, inputTokens, outputTokens, costUsd, durationMs, evidence } = result;
+    progress = { cycle, modelIndex: modelIndex + 1, totals: { toolCalls, inputTokens, outputTokens, costUsd, durationMs, evidence }, longestDelay };
+    resume = false;
   }
 }
 
@@ -233,9 +338,7 @@ export function createTirionWorker(cfg: TirionConfig, runner: SubagentRunnerLike
     async fix(request) {
       await mkdir(request.workDir, { recursive: true });
       await writeFile(join(request.workDir, "prompt.md"), buildFixPrompt(request.chore, request.installCommand, request.priorFailure));
-      const first = await runOnce(cfg, runner, request, request.resume);
-      const noSession = request.resume && first.status === "failed" && first.sessionId === undefined;
-      return noSession ? runOnce(cfg, runner, request, false) : first;
+      return runModels(cfg, runner, request);
     },
   };
 }
