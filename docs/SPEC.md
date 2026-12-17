@@ -169,7 +169,10 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
    The checker does not install, except for a dependency chore, where it reinstalls after package.json
    changed (a failed reinstall fails the checks). Then run lint on
    the changed files and the full test command. Result `{passed, reasons[], testSummary, lintSummary,
-   files[], added, removed}` with output tails (last 60 lines) kept for the report.
+   files[], added, removed}` with output tails (last 60 lines) kept for the report. Any Tirion status
+   other than succeeded is a failed check, with one exception: when Tirion finished normally with outcome
+   "incomplete" and the diff is not empty, the checker logs that the crew's own checks decide and runs
+   them, and the PR body quotes Tirion's final note.
 5. **Gatekeeper** (code). Commits as "nightshift: fix <rule> in <file> (<n> issues)", or for a
    dependency chore "nightshift: upgrade <name> <current> -> <latest>" (also the PR title), pushes the
    branch, opens a pull request through `github.ts` (title, body with the issues and the check

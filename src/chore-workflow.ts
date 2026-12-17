@@ -25,7 +25,7 @@ import type { Config } from "./config.ts";
 import type { Git } from "./git.ts";
 import type { GitHub } from "./github.ts";
 import type { InstallResult } from "./install.ts";
-import { formatDuration, type RunLog } from "./log.ts";
+import { formatDuration, maskSecrets, type RunLog } from "./log.ts";
 import { choreTitle, choreWhat, plural, type Chore, type ChoreKind } from "./chores.ts";
 import { waitForGate, type GateStatus, type SonarClient, type SonarIssue, type WaitOptions } from "./sonar.ts";
 import { appendJsonLine, writeJsonAtomic } from "./store.ts";
@@ -143,10 +143,17 @@ function prIntro(chore: Chore): string {
   return `Night Shift fixed ${plural(chore.issues.length, "SonarQube issue")} for rule \`${chore.rule}\` (${chore.ruleName}).\n\n### Issues\n${issues}`;
 }
 
-export function prBody(chore: Chore, check: CheckResult): string {
+function tirionNoteSection(note: string): string {
+  const quoted = maskSecrets(note.trim()).split("\n").map((line) => `> ${line}`.trimEnd()).join("\n");
+  return `### Tirion's note\nTirion reported its own work incomplete. The crew's checks passed. Its final note:\n\n${quoted}`;
+}
+
+/** `tirionNote` is set when Tirion reported incomplete and the crew's checks decided. */
+export function prBody(chore: Chore, check: CheckResult, tirionNote?: string): string {
   return [
     prIntro(chore),
     `### Checks\n- ${check.testSummary}\n- ${check.lintSummary}\n- ${check.files.length} file(s), +${check.added} -${check.removed}`,
+    ...(tirionNote === undefined ? [] : [tirionNoteSection(tirionNote)]),
     `The change was made by Tirion and checked by the Night Shift crew.`,
   ].join("\n\n");
 }
@@ -238,16 +245,27 @@ function failedCheck(reason: string): CheckResult {
   return { passed: false, reasons: [reason], testSummary: "not run", lintSummary: "not run", files: [], added: 0, removed: 0, testTail: "", lintTail: "" };
 }
 
+/** Tirion ended its turn normally but judged its own work incomplete. Not a timeout, cancel or rate limit. */
+export function tirionIncomplete(fix: TirionResult): boolean {
+  return fix.status === "failed" && fix.outcome === "incomplete" && fix.rateLimitMs === undefined;
+}
+
+async function runCheck(deps: ChoreDeps, input: ChoreInput, prepare: Prepared, fix: TirionResult): Promise<CheckResult> {
+  const incomplete = tirionIncomplete(fix);
+  const failed = failedCheck(`Tirion ${fix.status} (exit ${fix.exitCode})`);
+  if (fix.status !== "succeeded" && !incomplete) return failed;
+  const rows = await deps.git.diffNumstat(prepare.worktree);
+  if (incomplete) {
+    if (rows.length === 0) return failed;
+    await deps.log.line("checker", `${input.choreId}: Tirion reported incomplete; the crew's own checks decide`, { event: "checks.tirion_incomplete", chore: input.choreId });
+  }
+  const reinstall = () => deps.install(prepare.worktree, prepare.workDir);
+  return deps.checks({ worktree: prepare.worktree, rows, chore: input.chore, cfg: deps.cfg, reinstall });
+}
+
 function checkStep(deps: ChoreDeps): ToolDefinition {
   return step<"input" | "prepare" | "fix">("check", "Guard the diff, lint and run the tests", async ({ input, prepare, fix }) => {
-    let result: CheckResult;
-    if (fix.status === "succeeded") {
-      const rows = await deps.git.diffNumstat(prepare.worktree);
-      const reinstall = () => deps.install(prepare.worktree, prepare.workDir);
-      result = await deps.checks({ worktree: prepare.worktree, rows, chore: input.chore, cfg: deps.cfg, reinstall });
-    } else {
-      result = failedCheck(`Tirion ${fix.status} (exit ${fix.exitCode})`);
-    }
+    const result = await runCheck(deps, input, prepare, fix);
     const verdict = result.passed ? `passed: ${result.testSummary}` : `failed: ${result.reasons.join("; ")}`;
     await deps.log.line("checker", `${input.choreId}: checks ${verdict}`, { event: "checks.finished", chore: input.choreId, data: { passed: result.passed } });
     return result;
@@ -255,11 +273,11 @@ function checkStep(deps: ChoreDeps): ToolDefinition {
 }
 
 function publishStep(deps: ChoreDeps): ToolDefinition {
-  return step<"input" | "prepare" | "check">("publish", "Commit, push and open the pull request", async ({ input, prepare, check }) => {
+  return step<"input" | "prepare" | "fix" | "check">("publish", "Commit, push and open the pull request", async ({ input, prepare, fix, check }) => {
     if (!check.passed) return { skipped: true, reason: "checks failed" } satisfies Skipped;
     const sha = await deps.git.commitAll(prepare.worktree, choreTitle(input.chore));
     if ((await deps.git.remoteSha(prepare.branch)) !== sha) await deps.git.push(prepare.worktree, prepare.branch);
-    const pr = await deps.github.ensurePr({ branch: prepare.branch, title: choreTitle(input.chore), body: prBody(input.chore, check) });
+    const pr = await deps.github.ensurePr({ branch: prepare.branch, title: choreTitle(input.chore), body: prBody(input.chore, check, tirionIncomplete(fix) ? fix.finalText : undefined) });
     await deps.log.line("gatekeeper", `${input.choreId}: pull request #${pr.number} ${pr.url}`, { event: "pr.ready", chore: input.choreId, data: { pr: pr.number } });
     return { pr: { number: pr.number, url: pr.url }, sha } satisfies Published;
   });
@@ -328,7 +346,7 @@ const ARGS: Record<string, JsonObject> = {
   prepare: { input: "{{input}}" },
   fix: { input: "{{input}}", prepare: "{{nodes.prepare.content}}" },
   check: { input: "{{input}}", prepare: "{{nodes.prepare.content}}", fix: "{{nodes.fix.content}}" },
-  publish: { input: "{{input}}", prepare: "{{nodes.prepare.content}}", check: "{{nodes.check.content}}" },
+  publish: { input: "{{input}}", prepare: "{{nodes.prepare.content}}", fix: "{{nodes.fix.content}}", check: "{{nodes.check.content}}" },
   gate: { input: "{{input}}", prepare: "{{nodes.prepare.content}}", check: "{{nodes.check.content}}", publish: "{{nodes.publish.content}}" },
   merge: {
     input: "{{input}}",

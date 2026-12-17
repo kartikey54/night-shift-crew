@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { choreTitle } from "../src/chores.ts";
-import { choreWorkDir, createCheckpointSaver, createChoreMachine, finalRisk, mergeDecision, stepPosition, type ChoreInput, type MergeFacts } from "../src/chore-workflow.ts";
+import { choreWorkDir, createCheckpointSaver, createChoreMachine, finalRisk, mergeDecision, prBody, stepPosition, tirionIncomplete, type ChoreInput, type MergeFacts } from "../src/chore-workflow.ts";
 import type { ReviewVerdict, Risk } from "../src/agents.ts";
-import { fakeWorld, passingChecks, reviewerModel, reviewerSetup, type FakeOptions } from "./helpers/fake-deps.ts";
+import { fakeWorld, passingChecks, reviewerModel, reviewerSetup, tirionResult, type FakeOptions } from "./helpers/fake-deps.ts";
 import { sampleChore, sampleDependency, sampleIssue } from "./helpers/fixtures.ts";
 
 const APPROVE = '{"approve":true,"risk":"low","summary":"clean fix","concerns":[]}';
@@ -147,6 +147,48 @@ test("a failed Tirion run is rejected by checks without running them", async () 
   assert.equal(outcome?.status, "rejected_checks");
   assert.deepEqual(outcome?.checks?.reasons, ["Tirion timed_out (exit 1)"]);
   assert.equal(world.counts.checks, undefined);
+});
+
+function incompleteSetup() {
+  const s = setup();
+  const bodies: string[] = [];
+  const ensurePr = s.world.deps.github.ensurePr;
+  s.world.deps.github.ensurePr = async (req) => (bodies.push(req.body), ensurePr(req));
+  s.world.deps.tirion.fix = async () => ({ ...tirionResult("failed"), outcome: "incomplete", finalText: "One-line fix.\nUnrelated tests were flaky here." });
+  return { ...s, bodies };
+}
+
+test("Tirion incomplete with a diff runs the crew's checks and puts its note in the PR body", async () => {
+  const { world, machine, bodies } = incompleteSetup();
+  const outcome = await machine.run(input());
+  assert.equal(outcome?.status, "merged", outcome?.why);
+  assert.equal(world.counts.checks, 1);
+  assert.ok(world.lines.includes("checker: sq-s3504-lib-router-index: Tirion reported incomplete; the crew's own checks decide"));
+  assert.match(bodies[0] ?? "", /### Tirion's note\n[^\n]+\n\n> One-line fix\.\n> Unrelated tests were flaky here\./);
+});
+
+test("Tirion incomplete with an empty diff is a failed check without running checks", async () => {
+  const { world, machine } = incompleteSetup();
+  world.deps.git.diffNumstat = async () => [];
+  const outcome = await machine.run(input());
+  assert.equal(outcome?.status, "rejected_checks");
+  assert.deepEqual(outcome?.checks?.reasons, ["Tirion failed (exit 1)"]);
+  assert.equal(world.counts.checks, undefined);
+  assert.ok(!world.lines.some((l) => l.includes("reported incomplete")));
+});
+
+test("tirionIncomplete accepts only a normal incomplete finish", () => {
+  const incomplete = { ...tirionResult("failed"), outcome: "incomplete" };
+  assert.equal(tirionIncomplete(incomplete), true);
+  assert.equal(tirionIncomplete({ ...incomplete, status: "timed_out" }), false);
+  assert.equal(tirionIncomplete({ ...incomplete, status: "cancelled" }), false);
+  assert.equal(tirionIncomplete({ ...incomplete, rateLimitMs: 5000 }), false);
+  assert.equal(tirionIncomplete({ ...incomplete, outcome: "crashed" }), false);
+  assert.equal(tirionIncomplete(tirionResult("failed")), false);
+});
+
+test("a PR body without a Tirion note has no note section", () => {
+  assert.doesNotMatch(prBody(sampleChore(), passingChecks()), /Tirion's note/);
 });
 
 test("gate ERROR gives gate_failed with the new issues and no review", async () => {
