@@ -1,0 +1,23 @@
+# Night Shift crew under systemd (Linux). Replace the __PLACEHOLDERS__, copy this file to
+# ~/.config/systemd/user/nightshift.service and start it with:
+#   systemctl --user daemon-reload && systemctl --user start nightshift
+# systemd restarts the crew only when it exits non-zero (a crash). Exit 0 means the shift is over.
+
+[Unit]
+Description=Night Shift crew
+After=network-online.target
+Wants=network-online.target
+# Keep restarting a crash loop instead of giving up after a few tries.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=__REPO_DIR__
+ExecStart=__WRAPPER_PATH__
+Restart=on-failure
+RestartSec=30
+StandardOutput=append:__REPO_DIR__/runs/supervisor.log
+StandardError=append:__REPO_DIR__/runs/supervisor.log
+
+[Install]
+WantedBy=default.target
