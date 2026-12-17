@@ -19,10 +19,21 @@ export interface SonarConfig {
   projectKey: string;
 }
 
+export type ModelSelection = string | readonly string[];
 export interface ModelsConfig {
-  triage: string;
-  reviewer: string;
-  reporter: string;
+  triage: ModelSelection;
+  reviewer: ModelSelection;
+  reporter: ModelSelection;
+}
+
+export interface GatewayConfig {
+  baseUrl: string;
+  apiKeyEnv: string;
+}
+
+export interface TirionModel {
+  providerProfile: string;
+  baseModel: string;
 }
 
 export type PermissionMode = "fail-on-ask" | "allow-and-record" | "auto-approve-ask";
@@ -34,6 +45,7 @@ export interface TirionConfig {
   access: string;
   timeoutMinutes: number;
   permissionMode: PermissionMode;
+  models?: TirionModel[];
 }
 
 export interface ShiftConfig {
@@ -55,6 +67,7 @@ export interface Config {
   target: TargetConfig;
   sonar: SonarConfig;
   models: ModelsConfig;
+  gateways?: Record<string, GatewayConfig>;
   tirion: TirionConfig;
   shift: ShiftConfig;
   runsDir: string;
@@ -146,18 +159,67 @@ function readSonar(r: Reader, root: Obj): SonarConfig {
   };
 }
 
+export function modelList(selection: ModelSelection): readonly string[] {
+  return typeof selection === "string" ? [selection] : selection;
+}
+
+function readModel(r: Reader, m: Obj, role: string): ModelSelection {
+  const value = m[role];
+  if (!Array.isArray(value)) return r.text(m, "models", role, MODEL, MODEL_HINT);
+  if (value.length === 0) r.problems.push(`models.${role}: must not be empty`);
+  return value.map((item, i) => r.text({ [i]: item }, `models.${role}`, String(i), MODEL, MODEL_HINT));
+}
+
+function validGatewayUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return /^https?:\/\//.test(value) && !url.username && !url.password && !url.search && !url.hash;
+  } catch {
+    return false;
+  }
+}
+
+function readGateways(r: Reader, root: Obj): Record<string, GatewayConfig> | undefined {
+  if (root.gateways === undefined) return undefined;
+  return Object.fromEntries(Object.entries(r.section(root, "gateways")).map(([name, raw]) => {
+    const path = `gateways.${name}`;
+    if (!/^[a-z0-9-]+$/.test(name)) r.problems.push(`${path}: invalid gateway name`);
+    if (!isObj(raw)) r.problems.push(`${path}: must be an object`);
+    const g = isObj(raw) ? raw : {};
+    const baseUrl = r.text(g, path, "baseUrl");
+    if (baseUrl && !validGatewayUrl(baseUrl)) r.problems.push(`${path}.baseUrl: must be an http(s) URL without credentials, query or fragment`);
+    return [name, { baseUrl: baseUrl.replace(/\/+$/, ""), apiKeyEnv: r.text(g, path, "apiKeyEnv", /^[A-Za-z_]\w*$/, "must be an environment variable name") }];
+  }));
+}
+
 function readModels(r: Reader, root: Obj): ModelsConfig {
   const m = r.section(root, "models");
   return {
-    triage: r.text(m, "models", "triage", MODEL, MODEL_HINT),
-    reviewer: r.text(m, "models", "reviewer", MODEL, MODEL_HINT),
-    reporter: r.text(m, "models", "reporter", MODEL, MODEL_HINT),
+    triage: readModel(r, m, "triage"),
+    reviewer: readModel(r, m, "reviewer"),
+    reporter: readModel(r, m, "reporter"),
   };
+}
+
+function readTirionModels(r: Reader, raw: unknown): TirionModel[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    r.problems.push("tirion.models: must be a non-empty list");
+    return undefined;
+  }
+  return raw.map((item, i) => {
+    const path = `tirion.models.${i}`;
+    const model = isObj(item) ? item : {};
+    if (!isObj(item)) r.problems.push(`${path}: must be an object`);
+    return { providerProfile: r.text(model, path, "providerProfile"), baseModel: r.text(model, path, "baseModel") };
+  });
 }
 
 function readTirion(r: Reader, root: Obj): TirionConfig {
   const t = r.section(root, "tirion");
+  const models = readTirionModels(r, t.models);
   return {
+    ...(models === undefined ? {} : { models }),
     command: r.text(t, "tirion", "command"),
     mode: r.text(t, "tirion", "mode"),
     access: r.text(t, "tirion", "access"),
@@ -197,6 +259,8 @@ export function validateConfig(raw: unknown, configDir: string): Config {
     stateDir: resolve(configDir, r.text(root, "config", "stateDir")),
     configDir,
   };
+  const gateways = readGateways(r, root);
+  if (gateways !== undefined) config.gateways = gateways;
   if (r.problems.length > 0) throw new ConfigError(r.problems);
   return config;
 }

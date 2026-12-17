@@ -25,7 +25,9 @@ test("the example config loads and paths resolve against the config folder", asy
   assert.equal(config.target.repoDir, dir.replace(/\/[^/]+$/, "") + "/target");
   assert.equal(config.stateDir, `${dir}/.nightshift`);
   assert.equal(config.shift.autoMergeRisk, "low");
-  assert.equal(config.models.reviewer, "anthropic:claude-opus-5-5");
+  assert.deepEqual(config.models.reviewer, ["anthropic:claude-opus-5-5", "proxy:gpt-6.2-sol"]);
+  assert.equal(config.gateways?.proxy?.apiKeyEnv, "CLIPROXY_API_KEY");
+  assert.equal(config.tirion.models?.[1]?.providerProfile, "openai_compatible");
 });
 
 test("each bad field gets a clear message and all problems are reported at once", async () => {
@@ -45,6 +47,22 @@ test("each bad field gets a clear message and all problems are reported at once"
     "shift.maxChores: must be a positive integer",
     "shift.autoMergeRisk: must be one of low, medium, high",
   ]);
+});
+
+test("legacy model strings remain valid; malformed lists and gateways are rejected without leaking URLs", async () => {
+  const raw = await example();
+  raw.models.triage = "anthropic:legacy";
+  delete raw.tirion.models;
+  assert.equal(validateConfig(raw, "/cfg").models.triage, "anthropic:legacy");
+  assert.equal(validateConfig(raw, "/cfg").tirion.models, undefined);
+  raw.models.triage = [];
+  raw.models.reviewer = ["anthropic:valid", "invalid"];
+  raw.gateways.proxy.baseUrl = "https://host/v1?token=private";
+  raw.gateways.proxy.apiKeyEnv = "not a name";
+  raw.tirion.models = [{ baseModel: "foo" }];
+  const errors = problemsOf(raw).join("\n");
+  for (const field of ["models.triage", "models.reviewer.1", "gateways.proxy.baseUrl", "gateways.proxy.apiKeyEnv", "tirion.models.0.providerProfile"]) assert.ok(errors.includes(field));
+  assert.ok(!errors.includes("private"));
 });
 
 test("tirion.permissionMode defaults to auto-approve-ask and is validated", async () => {

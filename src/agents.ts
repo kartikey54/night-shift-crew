@@ -1,6 +1,8 @@
 import {
+  ChatCompletionsCompatibleProvider,
   createOmega,
   createProviderFromModel,
+  withModelFallbacks,
   ProviderRegistry,
   type AgentSpec,
   type ContentPart,
@@ -10,7 +12,8 @@ import {
   type OmegaApp,
 } from "@future-agi/omega-core";
 import type { CheckResult } from "./checks.ts";
-import { RISKS, type ModelsConfig, type Risk } from "./config.ts";
+import { modelList, RISKS, type GatewayConfig, type ModelsConfig, type Risk } from "./config.ts";
+import { rateLimitDelay, type PauseForRateLimit } from "./rate-limit.ts";
 import { extractJson, isRecord } from "./json.ts";
 import type { RunLog } from "./log.ts";
 import { choreBrief, type Chore } from "./chores.ts";
@@ -98,7 +101,7 @@ export function reporterSpec(model: string): AgentSpec {
     temperature: 0.3,
     instructions: [
       "You write the opening paragraph of a morning report about an overnight bot shift.",
-      "Plain, honest and a little warm. Three to five short sentences. No em-dashes.",
+      "Plain, honest and a little warm. Use one or two short sentences. A little playfulness is fine. No em-dashes.",
       "Use only the numbers and facts you are given. Never invent or round numbers.",
     ].join("\n"),
   };
@@ -265,6 +268,7 @@ async function triageBatch(call: AgentCaller, chores: readonly Chore[], fileExis
       const data = { batch: label, attempt, replyChars: reply.length, reply: reply.slice(0, RAW_REPLY_CHARS) };
       await log.line("triage", `${label}: reply ${attempt} could not be parsed`, { event: "triage.unparsed", data });
     } catch (error) {
+      if (rateLimitDelay(error) !== undefined || (error as Error).name === "AbortError") throw error;
       await log.line("triage", `${label}: model call ${attempt} failed: ${(error as Error).message}`, { event: "triage.error" });
     }
   }
@@ -329,11 +333,81 @@ export type ProviderFactory = (spec: string) => ModelProvider;
 
 export const defaultProviderFactory: ProviderFactory = (spec) => createProviderFromModel(spec, { providerDefaults: { serverTools: false } });
 
-export function buildProviders(models: ModelsConfig, make: ProviderFactory = defaultProviderFactory): ProviderRegistry {
+export function gatewayProviderFactory(gateways: Record<string, GatewayConfig> = {}, env: NodeJS.ProcessEnv = process.env): ProviderFactory {
+  return (spec) => {
+    const colon = spec.indexOf(":");
+    const gateway = spec.slice(0, colon);
+    if (!Object.hasOwn(gateways, gateway)) return defaultProviderFactory(spec);
+    const { baseUrl, apiKeyEnv } = gateways[gateway] as GatewayConfig;
+    const token = () => {
+      const key = env[apiKeyEnv];
+      if (!key) throw new Error(`${apiKeyEnv} is not set for gateway ${gateway}`);
+      return key;
+    };
+    return new ChatCompletionsCompatibleProvider({ id: spec, model: spec.slice(colon + 1), baseUrl, token });
+  };
+}
+
+type AgentRole = keyof ModelsConfig;
+const AGENT_ROLES = ["triage", "reviewer", "reporter"] as const;
+const roleProviderId = (role: AgentRole): string => `nightshift:${role}`;
+
+interface ProviderHooks {
+  log?: RunLog;
+  now?: () => Date;
+  pause?: PauseForRateLimit;
+  signal?: AbortSignal;
+}
+
+function shortModel(spec: string): string {
+  return spec.slice(spec.indexOf(":") + 1);
+}
+
+function roleProvider(role: AgentRole, [primary, ...alternates]: readonly ModelProvider[], hooks: ProviderHooks): ModelProvider {
+  if (primary === undefined) throw new Error(`No model configured for ${role}`);
+  const lastLogged = new Map<string, number>();
+  const pendingLogs: Promise<void>[] = [];
+  const chain = withModelFallbacks(primary, alternates, {
+    onFallback({ from, to, error }) {
+      const key = `${from} -> ${to}`;
+      const now = hooks.now?.().getTime() ?? Date.now();
+      if (hooks.log === undefined || now - (lastLogged.get(key) ?? -Infinity) < 3_600_000) return;
+      lastLogged.set(key, now);
+      const reason = rateLimitDelay(error) === undefined ? "failed" : "rate limited";
+      pendingLogs.push(hooks.log.line(role, `${role}: ${shortModel(from)} ${reason}, using ${shortModel(to)}`, { event: "model.fallback", data: { from, to, reason } }));
+    },
+  });
+  // Use generate so stream preambles cannot prevent Omega from trying a fallback.
+  const generate = async (request: ModelRequest): Promise<ModelResponse> => {
+    const signal = hooks.signal ?? request.signal;
+    signal?.throwIfAborted();
+    while (true) {
+      try {
+        return await chain.generate(signal === undefined ? request : { ...request, signal });
+      } catch (error) {
+        const delay = rateLimitDelay(error);
+        if (delay === undefined || hooks.pause === undefined) throw error;
+        await Promise.all(pendingLogs.splice(0));
+        await hooks.pause(role, delay);
+        signal?.throwIfAborted();
+      } finally {
+        await Promise.all(pendingLogs.splice(0));
+      }
+    }
+  };
+  const provider = { id: roleProviderId(role), supports: chain.supports ?? ["text"], honorsMaxOutputTokens: chain.honorsMaxOutputTokens, generate };
+  return role === "reviewer" ? skipAwareProvider(provider) : provider;
+}
+
+export function buildProviders(models: ModelsConfig, make: ProviderFactory = defaultProviderFactory, hooks: ProviderHooks = {}): ProviderRegistry {
   const registry = new ProviderRegistry();
-  for (const spec of new Set([models.triage, models.reporter])) registry.register(make(spec));
-  if (!registry.has(models.reviewer)) registry.register(make(models.reviewer));
-  registry.register(skipAwareProvider(registry.get(models.reviewer)));
+  const physical = new Map<string, ModelProvider>();
+  const providerOf = (spec: string) => {
+    const provider = physical.get(spec) ?? make(spec);
+    physical.set(spec, provider);
+    return provider;
+  };
+  for (const role of AGENT_ROLES) registry.register(roleProvider(role, modelList(models[role]).map(providerOf), hooks));
   return registry;
 }
 
@@ -344,10 +418,10 @@ export interface Crew {
   call: AgentCaller;
 }
 
-export function createCrew(models: ModelsConfig, make: ProviderFactory = defaultProviderFactory): Crew {
-  const providers = buildProviders(models, make);
-  const reviewer = reviewerSpec(models.reviewer);
-  const app = createOmega({ providers, agents: [triageSpec(models.triage), reporterSpec(models.reporter), reviewer], askAgents: false });
+export function createCrew(models: ModelsConfig, make: ProviderFactory = defaultProviderFactory, hooks: ProviderHooks = {}): Crew {
+  const providers = buildProviders(models, make, hooks);
+  const reviewer = reviewerSpec(roleProviderId("reviewer"));
+  const app = createOmega({ providers, agents: [triageSpec(roleProviderId("triage")), reporterSpec(roleProviderId("reporter")), reviewer], askAgents: false });
   const call: AgentCaller = async (agentId, input, options = {}) => {
     const settings = options.maxOutputTokens === undefined ? {} : { modelSettings: { maxOutputTokens: options.maxOutputTokens } };
     return textOf((await app.run(agentId, input, settings)).content);

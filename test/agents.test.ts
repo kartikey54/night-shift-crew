@@ -4,6 +4,7 @@ import { scriptedModel } from "@future-agi/omega-core/testing";
 import {
   createCrew,
   fallbackTriage,
+  gatewayProviderFactory,
   guardRisk,
   guardTriage,
   parseReview,
@@ -204,6 +205,51 @@ test("skipAwareProvider answers REVIEW_SKIP locally and passes other calls throu
   assert.equal(inner.calls, 1);
 });
 
+test("the gateway sends a bearer token and the unprefixed model to chat completions", async (t) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async (url: string | URL | Request, init?: RequestInit) => {
+    assert.equal(String(url), "http://localhost:8317/v1/chat/completions");
+    assert.equal(new Headers(init?.headers).get("authorization"), "Bearer fake-secret");
+    assert.equal(JSON.parse(String(init?.body)).model, "gpt-6.2-sol");
+    return Response.json({ choices: [{ message: { content: "from gateway" }, finish_reason: "stop" }] });
+  });
+  const make = gatewayProviderFactory({ proxy: { baseUrl: "http://localhost:8317/v1", apiKeyEnv: "PROXY_KEY" } }, { PROXY_KEY: "fake-secret" });
+  const crew = createCrew({ triage: "proxy:gpt-6.2-sol", reviewer: "proxy:gpt-6.2-sol", reporter: "proxy:gpt-6.2-sol" }, make);
+  assert.equal(await crew.call("triage", "hello"), "from gateway");
+  assert.equal(fetchMock.mock.callCount(), 1);
+});
+
+test("Omega fallbacks stay role-specific and each transition logs once per hour", async () => {
+  const models = { triage: ["anthropic:primary", "proxy:alternate"], reviewer: ["anthropic:primary", "proxy:alternate"], reporter: "proxy:alternate" };
+  const lines: string[] = [];
+  let now = 0;
+  let calls = 0;
+  const crew = createCrew(models, (id) => ({ id, supports: ["text"], async generate() {
+    calls += 1;
+    if (id === "anthropic:primary") throw Object.assign(new Error("HTTP 429 rate_limit_error"), { status: 429 });
+    return { content: "fallback worked" };
+  } }), { log: { line: async (_role, text) => void lines.push(text) }, now: () => new Date(now) });
+  assert.equal(await crew.call("reviewer", REVIEW_SKIP), '{"skipped":true}');
+  assert.equal(calls, 0);
+  for (const role of ["triage", "triage", "reviewer"]) assert.equal(await crew.call(role, "hello"), "fallback worked");
+  now += 3_600_000;
+  assert.equal(await crew.call("triage", "hello"), "fallback worked");
+  assert.deepEqual(lines, ["triage: primary rate limited, using alternate", "reviewer: primary rate limited, using alternate", "triage: primary rate limited, using alternate"]);
+});
+
+test("Omega retries the same call after all options are rate limited", async () => {
+  const models = { triage: ["anthropic:primary", "proxy:alternate"], reviewer: "anthropic:primary", reporter: "proxy:alternate" };
+  const calls: string[] = [];
+  const waits: unknown[] = [];
+  const crew = createCrew(models, (id) => ({ id, supports: ["text"], async generate() {
+    calls.push(id);
+    if (waits.length === 0) throw Object.assign(new Error(`HTTP 429 retry after ${id.startsWith("proxy") ? 25 : 2}m7s`), { status: 429 });
+    return { content: "recovered" };
+  } }), { pause: async (role, ms) => void waits.push([role, ms]) });
+  assert.equal(await crew.call("triage", "hello"), "recovered");
+  assert.deepEqual(calls, ["anthropic:primary", "proxy:alternate", "anthropic:primary"]);
+  assert.deepEqual(waits, [["triage", 1_507_000]]);
+});
+
 test("createCrew runs agents through Omega with the configured providers", async () => {
   const models = { triage: "anthropic:t", reviewer: "anthropic:r", reporter: "anthropic:t" };
   const made = new Map<string, ReturnType<typeof scriptedModel>>();
@@ -215,5 +261,5 @@ test("createCrew runs agents through Omega with the configured providers", async
   assert.equal(await crew.call("triage", "hello", { maxOutputTokens: 16_000 }), "reply from anthropic:t");
   assert.equal(made.get("anthropic:t")?.requests[0]?.maxOutputTokens, 16_000);
   assert.equal(await crew.call("reviewer", REVIEW_SKIP), '{"skipped":true}');
-  assert.equal(crew.reviewer.model, "anthropic:r");
+  assert.equal(crew.reviewer.model, "nightshift:reviewer");
 });

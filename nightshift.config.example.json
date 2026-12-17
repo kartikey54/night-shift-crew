@@ -8,8 +8,19 @@
     "lint": "npx eslint {files}"
   },
   "sonar": { "url": "https://sonarcloud.io", "organization": "kartikey54", "projectKey": "kartikey54_nightshift-express" },
-  "models": { "triage": "anthropic:claude-sonnet-5-5", "reviewer": "anthropic:claude-opus-5-5", "reporter": "anthropic:claude-sonnet-5-5" },
-  "tirion": { "command": "tirion", "mode": "build", "access": "workspace", "timeoutMinutes": 25, "permissionMode": "auto-approve-ask" },
+  "models": {
+    "triage": ["anthropic:claude-sonnet-5-5", "proxy:gpt-6.2-sol"],
+    "reviewer": ["anthropic:claude-opus-5-5", "proxy:gpt-6.2-sol"],
+    "reporter": ["anthropic:claude-sonnet-5-5", "proxy:gpt-6.2-sol"]
+  },
+  "gateways": { "proxy": { "baseUrl": "http://127.0.0.1:8317/v1", "apiKeyEnv": "CLIPROXY_API_KEY" } },
+  "tirion": {
+    "command": "tirion", "mode": "build", "access": "workspace", "timeoutMinutes": 25, "permissionMode": "auto-approve-ask",
+    "models": [
+      { "providerProfile": "anthropic", "baseModel": "claude-opus-5-5" },
+      { "providerProfile": "openai_compatible", "baseModel": "gpt-6.2-sol" }
+    ]
+  },
   "shift": {
     "hours": 6.5,
     "maxChores": 30,
