@@ -1,0 +1,191 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { TriageResult } from "../src/agents.ts";
+import { choreWorkDir, type ChoreInput, type ChoreMachine, type ChoreOutcome, type ChoreRunOptions, type ChoreStatus } from "../src/chore-workflow.ts";
+import type { Config } from "../src/config.ts";
+import { parseIssuesPage, type SonarClient } from "../src/sonar.ts";
+import {
+  loadShift,
+  mergeScan,
+  newShift,
+  nextWork,
+  resumeShift,
+  retryItem,
+  saveShift,
+  shouldStop,
+  startShift,
+  type QueueItem,
+  type ShiftEnv,
+  type ShiftState,
+} from "../src/shift.ts";
+import { writeJsonAtomic } from "../src/store.ts";
+import { memoryLog, passingChecks } from "./helpers/fake-deps.ts";
+import { sampleChore, sampleConfig } from "./helpers/fixtures.ts";
+
+const START = new Date("2026-12-16T23:00:00Z");
+
+function outcome(input: ChoreInput, status: ChoreStatus): ChoreOutcome {
+  const checks = passingChecks(status !== "rejected_checks");
+  return { choreId: input.choreId, attempt: input.attempt, status, why: status, checks, tirion: null, startedAt: "", finishedAt: "" };
+}
+
+interface Harness {
+  env: ShiftEnv;
+  cfg: Config;
+  runs: { input: ChoreInput; options: ChoreRunOptions }[];
+  lines: string[];
+  said: string[];
+  reports: ShiftState[];
+  controller: AbortController;
+  clock: { t: number };
+}
+
+function sonarWith(files: string[]): SonarClient {
+  const raw = files.map((file, i) => ({ key: `K${i}`, rule: "javascript:S3504", severity: "MAJOR", type: "CODE_SMELL", message: "var", component: `p:${file}`, line: i + 1 }));
+  return { openIssues: async () => parseIssuesPage({ issues: raw }).issues, prIssues: async () => [], ruleName: async () => "Use let or const", gate: async () => "OK" };
+}
+
+async function harness(statuses: ChoreStatus[], files = ["lib/a.js", "lib/b.js"], onRun?: (h: Harness) => void): Promise<Harness> {
+  const dir = await mkdtemp(join(tmpdir(), "ns-shift-"));
+  const base = sampleConfig();
+  const cfg: Config = { ...base, stateDir: join(dir, "state"), runsDir: join(dir, "runs"), shift: { ...base.shift, maxChores: statuses.length } };
+  const clock = { t: START.getTime() };
+  const controller = new AbortController();
+  const h: Harness = { env: undefined as unknown as ShiftEnv, cfg, runs: [], lines: [], said: [], reports: [], controller, clock };
+  let i = 0;
+  const machine: ChoreMachine = {
+    workflow: undefined as never,
+    run: async (input, options = {}) => {
+      h.runs.push({ input, options });
+      onRun?.(h);
+      if (controller.signal.aborted) return undefined;
+      return outcome(input, statuses[i++] ?? "merged");
+    },
+  };
+  const triage = async (_id: string, prompt: string) => {
+    const ids = [...prompt.matchAll(/"id": "([^"]+)"/g)].map((m) => m[1]);
+    return JSON.stringify({ decisions: ids.map((id) => ({ id, decision: "fix", risk: "low", reason: "easy" })), order: ids });
+  };
+  h.env = {
+    cfg,
+    now: () => new Date(clock.t),
+    sleep: async (ms) => void (clock.t += ms),
+    signal: controller.signal,
+    makeLog: () => memoryLog(h.lines),
+    makeCrew: () => ({ sonar: sonarWith(files), fileExists: () => true, triage, machine, writeReport: async (s) => void h.reports.push(s) }),
+    say: (t) => void h.said.push(t),
+  };
+  return h;
+}
+
+function item(id: string, attempt = 1): QueueItem {
+  return { choreId: id, attempt, chore: sampleChore({ id }), triage: { id, decision: "fix", risk: "low", reason: "" } };
+}
+
+test("start refuses when an unfinished shift exists", async () => {
+  const h = await harness([]);
+  await saveShift(h.cfg.stateDir, newShift(START, 1));
+  assert.equal(await startShift(h.env), 1);
+  assert.match(h.said[0] ?? "", /unfinished shift.*resume/);
+});
+
+test("a shift scouts, triages, runs chores, retries a failed one with its failure, and reports", async () => {
+  const h = await harness(["rejected_checks", "merged", "merged"]);
+  assert.equal(await startShift(h.env), 0);
+  assert.deepEqual(h.runs.map((r) => `${r.input.choreId}#${r.input.attempt}`), ["sq-s3504-lib-a#1", "sq-s3504-lib-b#1", "sq-s3504-lib-a#2"]);
+  assert.match(h.runs[2]?.input.priorFailure ?? "", /checks failed: tests failed \(exit 1\)[\s\S]*AssertionError/);
+  const state = await loadShift(h.cfg.stateDir);
+  assert.equal(state?.finished, true);
+  assert.equal(state?.stopReason, "reached 3 chores");
+  assert.equal(state?.baseGate, "OK");
+  assert.equal(state?.scans[0]?.open, 2);
+  assert.equal(h.reports.length, 1);
+  assert.ok(h.lines.some((l) => l.includes("sq-s3504-lib-a: rejected checks") && l.includes("queued attempt 2")));
+});
+
+test("an idle shift logs a heartbeat, rescans and ends at the end time", async () => {
+  const h = await harness([], []);
+  h.cfg.shift.maxChores = 5;
+  assert.equal(await startShift(h.env), 0);
+  assert.ok(h.lines.some((l) => l === "system: nothing to do, SonarQube rescan in 30 min"));
+  const state = await loadShift(h.cfg.stateDir);
+  assert.equal(state?.stopReason, "shift time is up");
+  assert.equal(state?.scans.length, 13);
+});
+
+test("nextWork never re-runs a finished chore and spots a checkpoint", () => {
+  const state = newShift(START, 1);
+  state.queue = [item("a"), item("b")];
+  state.outcomes = [outcome({ choreId: "a", attempt: 1 } as ChoreInput, "merged")];
+  assert.deepEqual(nextWork(state, (id) => id === "b"), { item: state.queue[1], resumeFrom: true });
+});
+
+test("retryItem only retries gate and check failures, up to maxAttempts", () => {
+  const failed = outcome({ choreId: "a", attempt: 1 } as ChoreInput, "gate_failed");
+  assert.equal(retryItem(failed, item("a"), 2)?.attempt, 2);
+  assert.match(retryItem(failed, item("a"), 2)?.priorFailure ?? "", /quality gate failed/);
+  assert.equal(retryItem(failed, item("a", 2), 2), undefined);
+  assert.equal(retryItem(outcome({ choreId: "a", attempt: 1 } as ChoreInput, "review_rejected"), item("a"), 2), undefined);
+});
+
+test("mergeScan dedupes by id and keeps skipped decisions", () => {
+  const state = newShift(START, 1);
+  const chores = [sampleChore({ id: "a" }), sampleChore({ id: "b" })];
+  const triage: TriageResult = {
+    decisions: [
+      { id: "a", decision: "fix", risk: "low", reason: "" },
+      { id: "b", decision: "skip", risk: "high", reason: "api change" },
+    ],
+    order: ["a"],
+    fallback: false,
+  };
+  mergeScan(state, chores, triage);
+  mergeScan(state, chores, triage);
+  assert.deepEqual(state.queue.map((q) => q.choreId), ["a"]);
+  assert.deepEqual(state.known, ["a", "b"]);
+  assert.equal(state.skipped.length, 1);
+});
+
+test("shouldStop at the end time or maxChores", () => {
+  const state = newShift(START, 1);
+  assert.equal(shouldStop(state, START, 5), undefined);
+  assert.equal(shouldStop(state, new Date(START.getTime() + 3_600_000), 5), "shift time is up");
+  state.outcomes = [outcome({ choreId: "a", attempt: 1 } as ChoreInput, "merged")];
+  assert.equal(shouldStop(state, START, 1), "reached 1 chores");
+});
+
+test("resume logs where it picked up and resumes the chore from its checkpoint", async () => {
+  const h = await harness(["merged"]);
+  const state = newShift(START, 6.5);
+  state.queue = [item("sq-x")];
+  state.known = ["sq-x"];
+  state.scans = [{ at: START.toISOString(), open: 1, added: 1, fallback: false }];
+  await saveShift(h.cfg.stateDir, state);
+  const cp = { id: "c", phase: "after_superstep", superstep: 1, createdAt: "", completedNodeIds: ["input", "prepare"], scheduledNodeIds: [], matchedEdgeIds: [], nextNodeIds: ["fix"], state: {} };
+  await writeJsonAtomic(join(choreWorkDir(h.cfg.stateDir, "sq-x", 1), "checkpoint.json"), cp);
+  assert.equal(await resumeShift(h.env), 0);
+  assert.ok(h.lines.includes("system: process restarted, picked up again at chore sq-x (step fix, 3 of 9)"));
+  assert.deepEqual(h.runs[0]?.options.checkpoint, cp);
+  const after = await loadShift(h.cfg.stateDir);
+  assert.deepEqual(after?.restarts.map((r) => [r.choreId, r.step]), [["sq-x", "fix"]]);
+  assert.equal(after?.outcomes.length, 1);
+});
+
+test("resume refuses when there is no unfinished shift", async () => {
+  const h = await harness([]);
+  assert.equal(await resumeShift(h.env), 1);
+});
+
+test("SIGTERM during a chore saves state without an outcome so resume can continue", async () => {
+  const h = await harness(["merged"], ["lib/a.js"], (x) => x.controller.abort());
+  assert.equal(await startShift(h.env), 0);
+  const state = await loadShift(h.cfg.stateDir);
+  assert.equal(state?.finished, false);
+  assert.equal(state?.outcomes.length, 0);
+  assert.equal(state?.queue.length, 1);
+  assert.equal(h.reports.length, 0);
+  assert.ok(h.lines.some((l) => l.includes("stopping on signal")));
+});

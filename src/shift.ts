@@ -1,0 +1,360 @@
+import { join } from "node:path";
+import type { AgentWorkflowCheckpoint } from "@future-agi/omega-core";
+import { runTriage, type AgentCaller, type FileExists, type TriageDecision, type TriageResult } from "./agents.ts";
+import { choreWorkDir, createCheckpointSaver, stepPosition, type ChoreMachine, type ChoreOutcome } from "./chore-workflow.ts";
+import type { Config } from "./config.ts";
+import type { RunLog } from "./log.ts";
+import { groupIntoChores, isScoutable, type Chore, type GateStatus, type SonarClient } from "./sonar.ts";
+import { readJson, writeJsonAtomic } from "./store.ts";
+
+export interface QueueItem {
+  choreId: string;
+  attempt: number;
+  chore: Chore;
+  triage: TriageDecision;
+  priorFailure?: string;
+}
+
+export interface ScanRecord {
+  at: string;
+  open: number;
+  added: number;
+  fallback: boolean;
+}
+
+export interface RestartRecord {
+  at: string;
+  choreId?: string;
+  step?: string;
+}
+
+export interface ShiftState {
+  shiftId: string;
+  startedAt: string;
+  endsAt: string;
+  finishedAt?: string;
+  queue: QueueItem[];
+  outcomes: ChoreOutcome[];
+  known: string[];
+  skipped: TriageDecision[];
+  scans: ScanRecord[];
+  restarts: RestartRecord[];
+  finished: boolean;
+  stopReason?: string;
+  baseGate?: GateStatus;
+  issuesAfter?: number;
+}
+
+export interface ShiftCrew {
+  sonar: SonarClient;
+  fileExists: FileExists;
+  triage: AgentCaller;
+  machine: ChoreMachine;
+  writeReport(state: ShiftState, runDir: string): Promise<void>;
+}
+
+export interface ShiftEnv {
+  cfg: Config;
+  now: () => Date;
+  sleep: (ms: number, signal: AbortSignal) => Promise<void>;
+  signal: AbortSignal;
+  makeLog: (runDir: string) => RunLog;
+  makeCrew: (log: RunLog) => ShiftCrew;
+  say?: (text: string) => void;
+}
+
+const MINUTE = 60_000;
+const HEARTBEAT_MS = 10 * MINUTE;
+const RETRY_STATUSES = new Set(["gate_failed", "rejected_checks"]);
+
+export function shiftPath(stateDir: string): string {
+  return join(stateDir, "shift.json");
+}
+
+export function runDirOf(cfg: Config, shiftId: string): string {
+  return join(cfg.runsDir, shiftId);
+}
+
+export async function loadShift(stateDir: string): Promise<ShiftState | undefined> {
+  return readJson<ShiftState>(shiftPath(stateDir));
+}
+
+export async function saveShift(stateDir: string, state: ShiftState): Promise<void> {
+  await writeJsonAtomic(shiftPath(stateDir), state);
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+export function shiftIdFor(now: Date): string {
+  return `shift-${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}-${pad2(now.getHours())}${pad2(now.getMinutes())}`;
+}
+
+export function newShift(now: Date, hours: number): ShiftState {
+  return {
+    shiftId: shiftIdFor(now),
+    startedAt: now.toISOString(),
+    endsAt: new Date(now.getTime() + hours * 60 * MINUTE).toISOString(),
+    queue: [],
+    outcomes: [],
+    known: [],
+    skipped: [],
+    scans: [],
+    restarts: [],
+    finished: false,
+  };
+}
+
+function hasOutcome(state: ShiftState, item: QueueItem): boolean {
+  return state.outcomes.some((o) => o.choreId === item.choreId && o.attempt === item.attempt);
+}
+
+export interface Work {
+  item: QueueItem;
+  resumeFrom: boolean;
+}
+
+/** The next queued chore that has no outcome yet, and whether it has a checkpoint to resume from. */
+export function nextWork(state: ShiftState, hasCheckpoint: (choreId: string, attempt: number) => boolean): Work | undefined {
+  const item = state.queue.find((q) => !hasOutcome(state, q));
+  return item === undefined ? undefined : { item, resumeFrom: hasCheckpoint(item.choreId, item.attempt) };
+}
+
+export function failureText(outcome: ChoreOutcome): string {
+  if (outcome.status === "gate_failed") {
+    const issues = (outcome.newIssues ?? []).map((i) => `- ${i.file}:${i.line ?? "?"} ${i.rule} ${i.message}`);
+    return ["The SonarQube quality gate failed on the pull request. New issues:", ...issues].join("\n");
+  }
+  const checks = outcome.checks;
+  const reasons = checks?.reasons.join("; ") ?? outcome.why;
+  const tail = checks?.testTail ? `\nTest output (last lines):\n${checks.testTail}` : "";
+  return `The checks failed: ${reasons}${tail}`;
+}
+
+export function retryItem(outcome: ChoreOutcome, item: QueueItem, maxAttempts: number): QueueItem | undefined {
+  if (!RETRY_STATUSES.has(outcome.status) || item.attempt >= maxAttempts) return undefined;
+  return { ...item, attempt: item.attempt + 1, priorFailure: failureText(outcome) };
+}
+
+export function mergeScan(state: ShiftState, chores: readonly Chore[], triage: TriageResult): void {
+  const byId = new Map(chores.map((c) => [c.id, c]));
+  const decisions = new Map(triage.decisions.map((d) => [d.id, d]));
+  for (const id of triage.order) {
+    const chore = byId.get(id);
+    const decision = decisions.get(id);
+    if (chore !== undefined && decision !== undefined && !state.known.includes(id)) state.queue.push({ choreId: id, attempt: 1, chore, triage: decision });
+  }
+  state.skipped.push(...triage.decisions.filter((d) => d.decision === "skip" && !state.known.includes(d.id)));
+  state.known.push(...chores.map((c) => c.id).filter((id) => !state.known.includes(id)));
+}
+
+export function shouldStop(state: ShiftState, now: Date, maxChores: number): string | undefined {
+  if (now.getTime() >= Date.parse(state.endsAt)) return "shift time is up";
+  if (state.outcomes.length >= maxChores) return `reached ${maxChores} chores`;
+  return undefined;
+}
+
+export interface ScoutResult {
+  chores: Chore[];
+  open: number;
+}
+
+export async function scout(sonar: SonarClient, cfg: Config): Promise<ScoutResult> {
+  const issues = await sonar.openIssues(cfg.target.baseBranch);
+  const rules = [...new Set(issues.map((i) => i.rule))];
+  const names = new Map<string, string>();
+  for (const rule of rules) names.set(rule, await sonar.ruleName(rule));
+  return { chores: groupIntoChores(issues, names, cfg.shift.issuesPerChore), open: issues.filter(isScoutable).length };
+}
+
+class Shift {
+  readonly env: ShiftEnv;
+  readonly state: ShiftState;
+  readonly log: RunLog;
+  readonly crew: ShiftCrew;
+  readonly runDir: string;
+  private lastScanAt = 0;
+  private readonly checkpointFiles = new Set<string>();
+
+  constructor(env: ShiftEnv, state: ShiftState) {
+    this.env = env;
+    this.state = state;
+    this.runDir = runDirOf(env.cfg, state.shiftId);
+    this.log = env.makeLog(this.runDir);
+    this.crew = env.makeCrew(this.log);
+    const last = state.scans.at(-1);
+    this.lastScanAt = last === undefined ? 0 : Date.parse(last.at);
+  }
+
+  save(): Promise<void> {
+    return saveShift(this.env.cfg.stateDir, this.state);
+  }
+
+  workDir(item: { choreId: string; attempt: number }): string {
+    return choreWorkDir(this.env.cfg.stateDir, item.choreId, item.attempt);
+  }
+
+  async checkpointOf(item: { choreId: string; attempt: number }): Promise<AgentWorkflowCheckpoint | undefined> {
+    return readJson<AgentWorkflowCheckpoint>(join(this.workDir(item), "checkpoint.json"));
+  }
+
+  async scan(): Promise<void> {
+    const found = await scout(this.crew.sonar, this.env.cfg);
+    const fresh = found.chores.filter((c) => !this.state.known.includes(c.id));
+    const triage = await runTriage(this.crew.triage, fresh, this.crew.fileExists, this.log);
+    const before = this.state.queue.length;
+    mergeScan(this.state, fresh, triage);
+    const added = this.state.queue.length - before;
+    const at = this.env.now();
+    this.lastScanAt = at.getTime();
+    this.state.scans.push({ at: at.toISOString(), open: found.open, added, fallback: triage.fallback });
+    await this.save();
+    await this.log.line("scout", `${found.open} open issues, ${found.chores.length} chores, ${fresh.length} new, ${added} queued`, { event: "scan.finished", data: { open: found.open, added } });
+  }
+
+  rescanDue(): boolean {
+    return this.env.now().getTime() - this.lastScanAt >= this.env.cfg.shift.rescanMinutes * MINUTE;
+  }
+
+  async idle(): Promise<void> {
+    const nextScan = this.lastScanAt + this.env.cfg.shift.rescanMinutes * MINUTE;
+    const until = Math.min(nextScan, Date.parse(this.state.endsAt));
+    const minutes = Math.max(0, Math.ceil((nextScan - this.env.now().getTime()) / MINUTE));
+    await this.log.line("system", `nothing to do, SonarQube rescan in ${minutes} min`, { event: "idle" });
+    const wait = Math.max(1000, Math.min(HEARTBEAT_MS, until - this.env.now().getTime()));
+    await this.env.sleep(wait, this.env.signal);
+  }
+
+  async runWork(work: Work): Promise<boolean> {
+    const { item } = work;
+    const checkpoint = work.resumeFrom ? await this.checkpointOf(item) : undefined;
+    const input = { choreId: item.choreId, attempt: item.attempt, chore: item.chore, triageRisk: item.triage.risk, ...(item.priorFailure ? { priorFailure: item.priorFailure } : {}) };
+    const options = { onEvent: createCheckpointSaver(this.workDir(item)), signal: this.env.signal, ...(checkpoint ? { checkpoint } : {}) };
+    const outcome = await this.crew.machine.run(input, options);
+    if (outcome === undefined) return false;
+    await this.record(item, outcome);
+    return true;
+  }
+
+  async record(item: QueueItem, outcome: ChoreOutcome): Promise<void> {
+    this.state.outcomes.push(outcome);
+    this.state.queue = this.state.queue.filter((q) => q !== item && !(q.choreId === item.choreId && q.attempt === item.attempt));
+    const retry = retryItem(outcome, item, this.env.cfg.shift.maxAttempts);
+    if (retry !== undefined) this.state.queue.push(retry);
+    await this.save();
+    const next = retry === undefined ? "" : `, queued attempt ${retry.attempt}`;
+    await this.log.line("system", `${item.choreId}: ${outcome.status.replace("_", " ")} (${outcome.why})${next}`, { event: "chore.finished", chore: item.choreId, data: { status: outcome.status, attempt: item.attempt } });
+  }
+
+  async loop(): Promise<void> {
+    while (!this.env.signal.aborted) {
+      const stop = shouldStop(this.state, this.env.now(), this.env.cfg.shift.maxChores);
+      if (stop !== undefined) {
+        this.state.stopReason = stop;
+        return;
+      }
+      if (this.rescanDue()) await this.scan();
+      const work = nextWork(this.state, (id, attempt) => this.hasCheckpointFile(id, attempt));
+      if (work === undefined) {
+        await this.idle();
+      } else if (await this.runWork(work)) {
+        await this.env.sleep(this.env.cfg.shift.pauseBetweenChoresSeconds * 1000, this.env.signal);
+      }
+    }
+  }
+
+  hasCheckpointFile(choreId: string, attempt: number): boolean {
+    return this.checkpointFiles.has(`${choreId}#${attempt}`);
+  }
+
+  async indexCheckpoints(): Promise<void> {
+    for (const item of this.state.queue) {
+      if ((await this.checkpointOf(item)) !== undefined) this.checkpointFiles.add(`${item.choreId}#${item.attempt}`);
+    }
+  }
+
+  async finish(): Promise<number> {
+    if (this.env.signal.aborted) {
+      await this.save();
+      await this.log.line("system", "stopping on signal, state saved; run resume to continue", { event: "shift.stopped" });
+      return 0;
+    }
+    try {
+      this.state.baseGate = await this.crew.sonar.gate({ branch: this.env.cfg.target.baseBranch });
+      this.state.issuesAfter = (await scout(this.crew.sonar, this.env.cfg)).open;
+    } catch (error) {
+      await this.log.line("sonarqube", `final SonarQube check failed: ${(error as Error).message}`, { event: "final.error" });
+    }
+    this.state.finished = true;
+    this.state.finishedAt = this.env.now().toISOString();
+    await this.save();
+    await this.log.line("system", `shift over: ${this.state.stopReason ?? "done"}. Quality gate on ${this.env.cfg.target.baseBranch} is ${this.state.baseGate ?? "unknown"}`, { event: "shift.finished" });
+    await this.crew.writeReport(this.state, this.runDir);
+    return 0;
+  }
+}
+
+function say(env: ShiftEnv, text: string): void {
+  (env.say ?? ((t: string) => process.stdout.write(`${t}\n`)))(text);
+}
+
+export async function startShift(env: ShiftEnv): Promise<number> {
+  const existing = await loadShift(env.cfg.stateDir);
+  if (existing !== undefined && !existing.finished) {
+    say(env, `An unfinished shift exists (${existing.shiftId}). Run "node src/cli.ts resume" to continue it.`);
+    return 1;
+  }
+  const shift = new Shift(env, newShift(env.now(), env.cfg.shift.hours));
+  await shift.save();
+  await shift.log.line("system", `shift ${shift.state.shiftId} started, ends at ${shift.state.endsAt}`, { event: "shift.started" });
+  await shift.loop();
+  return shift.finish();
+}
+
+export async function resumeShift(env: ShiftEnv): Promise<number> {
+  const state = await loadShift(env.cfg.stateDir);
+  if (state === undefined || state.finished) {
+    say(env, 'No unfinished shift to resume. Run "node src/cli.ts start".');
+    return 1;
+  }
+  const shift = new Shift(env, state);
+  await shift.indexCheckpoints();
+  const work = nextWork(state, (id, attempt) => shift.hasCheckpointFile(id, attempt));
+  const restart: RestartRecord = { at: env.now().toISOString() };
+  let where = "the queue is empty";
+  if (work !== undefined) {
+    const cp = work.resumeFrom ? await shift.checkpointOf(work.item) : undefined;
+    const pos = cp === undefined ? { name: "prepare", k: 2 } : stepPosition(cp);
+    restart.choreId = work.item.choreId;
+    restart.step = pos.name;
+    where = `chore ${work.item.choreId} (step ${pos.name}, ${pos.k} of 9)`;
+  }
+  state.restarts.push(restart);
+  await shift.save();
+  await shift.log.line("system", `process restarted, picked up again at ${where}`, { event: "shift.resumed", ...(restart.choreId ? { chore: restart.choreId } : {}) });
+  await shift.loop();
+  return shift.finish();
+}
+
+export function installSignalHandlers(controller: AbortController, log: (text: string) => void): void {
+  const stop = (signal: NodeJS.Signals) => {
+    log(`received ${signal}, finishing the current write and stopping`);
+    controller.abort();
+  };
+  process.once("SIGINT", stop);
+  process.once("SIGTERM", stop);
+}
+
+export function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal.aborted) return resolve();
+    const timer = setTimeout(done, ms);
+    function done(): void {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", done);
+      resolve();
+    }
+    signal.addEventListener("abort", done, { once: true });
+  });
+}
