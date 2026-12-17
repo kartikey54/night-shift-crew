@@ -237,8 +237,10 @@ history, restarts list. `runs/<shiftId>/` holds the log and report.
 baseline, scout, triage, save, then loop.
 
 Baseline: before the first scan, the crew adds a detached worktree of the base branch at
-`<stateDir>/worktrees/baseline`, installs, and runs `target.test` with the checker's timeout. It records
-the result in shift.json (`baseline`) and logs `baseline.finished` with the test summary. If the tests
+`<stateDir>/worktrees/baseline`, installs, and runs `target.test` with the checker's timeout and reruns
+(`shift.testReruns`). It records the result in shift.json (`baseline`) and logs `baseline.finished` with
+the test summary. When the tests passed only on a rerun, the result keeps `rerun` and the line names the
+flaky test titles. If the tests
 are red or time out (or the install fails), it logs `baseline.failed` with the reason and the test tail,
 starts no chore and ends the shift; the morning report says plainly that main was red where the crew
 runs tests, so nothing was attempted. The worktree is removed afterwards. A recorded baseline is not
