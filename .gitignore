@@ -3,3 +3,5 @@ node_modules/
 *.log.tmp
 .nightshift/
 dist/
+runs/
+nightshift.config.json

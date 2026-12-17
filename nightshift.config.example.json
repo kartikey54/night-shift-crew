@@ -1,0 +1,26 @@
+{
+  "target": {
+    "repoDir": "../target",
+    "githubRepo": "kartikey54/nightshift-express",
+    "baseBranch": "main",
+    "install": "npm ci --no-audit --no-fund --silent",
+    "test": "npm test --silent",
+    "lint": "npx eslint {files}"
+  },
+  "sonar": { "url": "https://sonarcloud.io", "organization": "kartikey54", "projectKey": "kartikey54_nightshift-express" },
+  "models": { "triage": "anthropic:claude-sonnet-5-5", "reviewer": "anthropic:claude-opus-5-5", "reporter": "anthropic:claude-sonnet-5-5" },
+  "tirion": { "command": "tirion", "mode": "build", "access": "workspace", "timeoutMinutes": 25 },
+  "shift": {
+    "hours": 6.5,
+    "maxChores": 30,
+    "maxAttempts": 2,
+    "pauseBetweenChoresSeconds": 60,
+    "rescanMinutes": 30,
+    "gateTimeoutMinutes": 20,
+    "maxChangedLines": 120,
+    "issuesPerChore": 5,
+    "autoMergeRisk": "low"
+  },
+  "runsDir": "runs",
+  "stateDir": ".nightshift"
+}
