@@ -1,0 +1,118 @@
+2026-12-17 01:02:04  system     shift shift-20261217-0102 started, ends at 2026-12-17T12:47:04.516Z
+2026-12-17 01:02:04  system     Tirion permission mode: auto-approve-ask
+2026-12-17 01:03:23  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 54 new, 34 queued
+2026-12-17 01:03:24  system     sq-s2871-test-app-router: attempt 1 started on nightshift/sq-s2871-test-app-router-a1
+2026-12-17 01:03:30  system     sq-s2871-test-app-router: install finished
+2026-12-17 01:10:52  fixer      sq-s2871-test-app-router: Tirion succeeded in 7m22s, 14 tool calls, $0.28
+2026-12-17 01:14:04  system     still working on sq-s2871-test-app-router, step check, 3m12s
+2026-12-17 01:24:04  system     still working on sq-s2871-test-app-router, step check, 13m12s
+2026-12-17 01:30:53  checker    sq-s2871-test-app-router: checks failed: tests timed out: 1230 passing, 60 failing
+2026-12-17 01:30:53  system     sq-s2871-test-app-router: rejected checks (checks failed), queued attempt 2
+2026-12-17 01:33:55  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 01:33:56  system     sq-s2871-test-app-router-2: attempt 1 started on nightshift/sq-s2871-test-app-router-2-a1
+2026-12-17 01:34:00  system     sq-s2871-test-app-router-2: install finished
+2026-12-17 01:44:04  system     still working on sq-s2871-test-app-router-2, step fix, 10m04s
+2026-12-17 01:54:04  system     still working on sq-s2871-test-app-router-2, step fix, 20m04s
+2026-12-17 01:59:01  fixer      sq-s2871-test-app-router-2: Tirion timed_out in 25m00s, 17 tool calls, $0.33
+2026-12-17 01:59:01  checker    sq-s2871-test-app-router-2: checks failed: Tirion timed_out (exit 143)
+2026-12-17 01:59:01  system     sq-s2871-test-app-router-2: rejected checks (checks failed), queued attempt 2
+2026-12-17 02:02:01  system     sq-inputwithoutlabelcheck-examples-search-public-index: attempt 1 started on nightshift/sq-inputwithoutlabelcheck-examples-search-public-index-a1
+2026-12-17 02:02:08  system     sq-inputwithoutlabelcheck-examples-search-public-index: install finished
+2026-12-17 02:12:04  system     still working on sq-inputwithoutlabelcheck-examples-search-public-index, step fix, 9m56s
+2026-12-17 02:14:20  fixer      sq-inputwithoutlabelcheck-examples-search-public-index: Tirion succeeded in 12m12s, 16 tool calls, $0.32
+2026-12-17 02:22:04  system     still working on sq-inputwithoutlabelcheck-examples-search-public-index, step check, 7m45s
+2026-12-17 02:32:04  system     still working on sq-inputwithoutlabelcheck-examples-search-public-index, step check, 17m45s
+2026-12-17 02:34:20  checker    sq-inputwithoutlabelcheck-examples-search-public-index: checks failed: tests timed out: 1230 passing, 60 failing
+2026-12-17 02:34:20  system     sq-inputwithoutlabelcheck-examples-search-public-index: rejected checks (checks failed), queued attempt 2
+2026-12-17 02:37:23  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 02:37:23  system     sq-s1848-test-view: attempt 1 started on nightshift/sq-s1848-test-view-a1
+2026-12-17 02:37:28  system     sq-s1848-test-view: install finished
+2026-12-17 02:47:50  fixer      sq-s1848-test-view: Tirion failed in 10m23s, 12 tool calls, $0.34
+2026-12-17 02:47:50  checker    sq-s1848-test-view: checks failed: Tirion failed (exit 1)
+2026-12-17 02:47:50  system     sq-s1848-test-view: rejected checks (checks failed), queued attempt 2
+2026-12-17 02:50:51  system     sq-s7773-lib-utils: attempt 1 started on nightshift/sq-s7773-lib-utils-a1
+2026-12-17 02:50:58  system     sq-s7773-lib-utils: install finished
+2026-12-17 02:58:17  fixer      sq-s7773-lib-utils: Tirion succeeded in 7m20s, 11 tool calls, $0.22
+2026-12-17 03:01:04  system     still working on sq-s7773-lib-utils, step check, 2m47s
+2026-12-17 03:11:04  system     still working on sq-s7773-lib-utils, step check, 12m47s
+2026-12-17 03:18:18  checker    sq-s7773-lib-utils: checks failed: tests timed out: 1230 passing, 60 failing
+2026-12-17 03:18:18  system     sq-s7773-lib-utils: rejected checks (checks failed), queued attempt 2
+2026-12-17 03:21:19  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 03:21:20  system     sq-s7773-lib-response: attempt 1 started on nightshift/sq-s7773-lib-response-a1
+2026-12-17 03:21:24  system     sq-s7773-lib-response: install finished
+2026-12-17 03:32:04  system     still working on sq-s7773-lib-response, step fix, 10m40s
+2026-12-17 03:32:07  system     chaos: killing this process on purpose (SIGKILL) to test resume
+2026-12-17 03:32:08  system     process restarted after 4s down, picked up again at chore sq-s7773-lib-response (step fix, 3 of 9); finished steps are not repeated
+2026-12-17 03:32:09  fixer      sq-s7773-lib-response: Tirion failed in 1s, 0 tool calls, $0.00
+2026-12-17 03:32:09  checker    sq-s7773-lib-response: checks failed: Tirion failed (exit 2)
+2026-12-17 03:32:09  system     sq-s7773-lib-response: rejected checks (checks failed), queued attempt 2
+2026-12-17 03:35:10  system     sq-s7773-examples-params-index: attempt 1 started on nightshift/sq-s7773-examples-params-index-a1
+2026-12-17 03:35:17  system     sq-s7773-examples-params-index: install finished
+2026-12-17 03:46:08  system     still working on sq-s7773-examples-params-index, step fix, 10m52s
+2026-12-17 03:47:08  fixer      sq-s7773-examples-params-index: Tirion succeeded in 11m51s, 11 tool calls, $0.23
+2026-12-17 03:57:08  system     still working on sq-s7773-examples-params-index, step check, 10m01s
+2026-12-17 04:07:08  checker    sq-s7773-examples-params-index: checks failed: tests timed out: 1230 passing, 60 failing
+2026-12-17 04:07:08  system     sq-s7773-examples-params-index: rejected checks (checks failed), queued attempt 2
+2026-12-17 04:10:12  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 04:10:13  system     sq-s7773-examples-resource-index: attempt 1 started on nightshift/sq-s7773-examples-resource-index-a1
+2026-12-17 04:10:17  system     sq-s7773-examples-resource-index: install finished
+2026-12-17 04:21:08  system     still working on sq-s7773-examples-resource-index, step fix, 10m52s
+2026-12-17 04:26:49  fixer      sq-s7773-examples-resource-index: Tirion succeeded in 16m32s, 10 tool calls, $0.23
+2026-12-17 04:32:08  system     still working on sq-s7773-examples-resource-index, step check, 5m19s
+2026-12-17 04:43:08  system     still working on sq-s7773-examples-resource-index, step check, 16m19s
+2026-12-17 04:46:50  checker    sq-s7773-examples-resource-index: checks failed: tests timed out: 1230 passing, 60 failing
+2026-12-17 04:46:50  system     sq-s7773-examples-resource-index: rejected checks (checks failed), queued attempt 2
+2026-12-17 04:49:51  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 04:49:52  system     sq-s5332-test-res-redirect: attempt 1 started on nightshift/sq-s5332-test-res-redirect-a1
+2026-12-17 04:49:56  system     sq-s5332-test-res-redirect: install finished
+2026-12-17 05:00:08  system     still working on sq-s5332-test-res-redirect, step fix, 10m12s
+2026-12-17 05:05:08  fixer      sq-s5332-test-res-redirect: Tirion succeeded in 15m12s, 11 tool calls, $0.24
+2026-12-17 05:11:08  system     still working on sq-s5332-test-res-redirect, step check, 6m01s
+2026-12-17 05:22:08  system     still working on sq-s5332-test-res-redirect, step check, 17m01s
+2026-12-17 05:25:08  checker    sq-s5332-test-res-redirect: checks failed: tests timed out: 1229 passing, 61 failing
+2026-12-17 05:25:08  system     sq-s5332-test-res-redirect: rejected checks (checks failed), queued attempt 2
+2026-12-17 05:28:10  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 05:28:10  system     sq-s5332-test-res-redirect-2: attempt 1 started on nightshift/sq-s5332-test-res-redirect-2-a1
+2026-12-17 05:28:15  system     sq-s5332-test-res-redirect-2: install finished
+2026-12-17 05:39:08  system     still working on sq-s5332-test-res-redirect-2, step fix, 10m54s
+2026-12-17 05:43:33  fixer      sq-s5332-test-res-redirect-2: Tirion succeeded in 15m19s, 9 tool calls, $0.24
+2026-12-17 05:50:08  system     still working on sq-s5332-test-res-redirect-2, step check, 6m35s
+2026-12-17 06:01:08  system     still working on sq-s5332-test-res-redirect-2, step check, 17m35s
+2026-12-17 06:03:34  checker    sq-s5332-test-res-redirect-2: checks failed: tests timed out: 1230 passing, 60 failing
+2026-12-17 06:03:34  system     sq-s5332-test-res-redirect-2: rejected checks (checks failed), queued attempt 2
+2026-12-17 06:06:35  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 06:06:36  system     sq-s5332-test-res-redirect-3: attempt 1 started on nightshift/sq-s5332-test-res-redirect-3-a1
+2026-12-17 06:06:40  system     sq-s5332-test-res-redirect-3: install finished
+2026-12-17 06:14:32  fixer      sq-s5332-test-res-redirect-3: Tirion failed in 7m51s, 14 tool calls, $0.32
+2026-12-17 06:14:32  checker    sq-s5332-test-res-redirect-3: checks failed: Tirion failed (exit 1)
+2026-12-17 06:14:32  system     sq-s5332-test-res-redirect-3: rejected checks (checks failed), queued attempt 2
+2026-12-17 06:17:32  system     sq-s5332-test-res-redirect-4: attempt 1 started on nightshift/sq-s5332-test-res-redirect-4-a1
+2026-12-17 06:17:39  system     sq-s5332-test-res-redirect-4: install finished
+2026-12-17 06:28:08  system     still working on sq-s5332-test-res-redirect-4, step fix, 10m29s
+2026-12-17 06:32:05  fixer      sq-s5332-test-res-redirect-4: Tirion succeeded in 14m26s, 11 tool calls, $0.23
+2026-12-17 06:39:08  system     still working on sq-s5332-test-res-redirect-4, step check, 7m03s
+2026-12-17 06:50:08  system     still working on sq-s5332-test-res-redirect-4, step check, 18m03s
+2026-12-17 06:52:05  checker    sq-s5332-test-res-redirect-4: checks failed: tests timed out: 1230 passing, 60 failing
+2026-12-17 06:52:05  system     sq-s5332-test-res-redirect-4: rejected checks (checks failed), queued attempt 2
+2026-12-17 06:55:07  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 06:55:08  system     sq-s6671-test-app-route: attempt 1 started on nightshift/sq-s6671-test-app-route-a1
+2026-12-17 06:55:12  system     sq-s6671-test-app-route: install finished
+2026-12-17 07:05:08  system     still working on sq-s6671-test-app-route, step fix, 9m56s
+2026-12-17 07:15:35  fixer      sq-s6671-test-app-route: Tirion failed in 20m23s, 4 tool calls, $0.16
+2026-12-17 07:15:35  checker    sq-s6671-test-app-route: checks failed: Tirion failed (exit 1)
+2026-12-17 07:15:35  system     sq-s6671-test-app-route: rejected checks (checks failed), queued attempt 2
+2026-12-17 07:18:36  system     sq-s6671-test-app-router: attempt 1 started on nightshift/sq-s6671-test-app-router-a1
+2026-12-17 07:18:43  system     sq-s6671-test-app-router: install finished
+2026-12-17 07:29:08  system     still working on sq-s6671-test-app-router, step fix, 10m25s
+2026-12-17 07:31:25  fixer      sq-s6671-test-app-router: Tirion failed in 12m42s, 14 tool calls, $0.34
+2026-12-17 07:31:25  checker    sq-s6671-test-app-router: checks failed: Tirion failed (exit 1)
+2026-12-17 07:31:25  system     sq-s6671-test-app-router: rejected checks (checks failed), queued attempt 2
+2026-12-17 07:34:27  scout      74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued
+2026-12-17 07:34:27  system     sq-s7773-test-res-cookie: attempt 1 started on nightshift/sq-s7773-test-res-cookie-a1
+2026-12-17 07:34:32  system     sq-s7773-test-res-cookie: install finished
+2026-12-17 07:45:08  system     still working on sq-s7773-test-res-cookie, step fix, 10m36s
+2026-12-17 07:47:00  fixer      sq-s7773-test-res-cookie: Tirion failed in 12m28s, 13 tool calls, $0.27
+2026-12-17 07:47:00  checker    sq-s7773-test-res-cookie: checks failed: Tirion failed (exit 1)
+2026-12-17 07:47:00  system     sq-s7773-test-res-cookie: rejected checks (checks failed), queued attempt 2
+2026-12-17 07:50:00  system     shift over: shift time is up. Quality gate on main is OK
+2026-12-17 07:50:04  reporter   morning report written to /Users/zach/income-2027/hackathons/night-shift/crew-run/runs/shift-20261217-0102/MORNING-REPORT.md

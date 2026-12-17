@@ -1,0 +1,13 @@
+Good morning! Over 6.8 hours with 0 restarts, Tirion tried 27 chores (40 attempts), merged 11, left 8 waiting for you, and ran into 6 rejections and 3 errors, while closing 14 SonarQube issues on main (66 open before, 52.
+The crew tried 27 chores. 11 merged and 8 are waiting for you.
+14 SonarQube issues closed, 52 still open. The quality gate on main is failing.
+41 things went wrong.
+sq-s1848-test-view attempt 1 was rejected by the checks: checks failed; tests failed (exit 1): 1289 passing.
+sq-s7773-examples-resource-index attempt 1 was rejected by the checks: checks failed; tests failed (exit 1): 1289 passing.
+sq-s7773-lib-response attempt 1 was rejected by the checks: checks failed; tests failed (exit 1): 1289 passing.
+38 more are in the written report.
+Pull request 13 needs you, fix javascript:S6671 in test/app.route.js (2 issues). Reason, SonarQube quality gate failed.
+Pull request 15 needs you, fix githubactions:S8234 in .github/workflows/scorecard.yml (1 issue). Reason, risk high (triage high, reviewer low) is above low.
+Pull request 18 needs you, upgrade statuses 2.0.2 - 3.0.0. Reason, risk medium (triage medium, reviewer medium) is above low.
+5 more are in the written report.
+The written report has the details.

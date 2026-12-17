@@ -1,0 +1,527 @@
+{"ts":"2026-12-17T06:02:04.542Z","role":"system","event":"shift.started","data":{"message":"shift shift-20261217-0102 started, ends at 2026-12-17T12:47:04.516Z"}}
+{"ts":"2026-12-17T06:02:04.545Z","role":"system","event":"shift.permission_mode","data":{"message":"Tirion permission mode: auto-approve-ask"}}
+{"ts":"2026-12-17T06:02:04.547Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T06:03:04.554Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T06:03:23.386Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 54 new, 34 queued","open":74,"outdated":18,"added":34}}
+{"ts":"2026-12-17T06:03:24.336Z","role":"system","event":"chore.started","chore":"sq-s2871-test-app-router","data":{"message":"sq-s2871-test-app-router: attempt 1 started on nightshift/sq-s2871-test-app-router-a1"}}
+{"ts":"2026-12-17T06:03:30.199Z","role":"system","event":"install.finished","chore":"sq-s2871-test-app-router","data":{"message":"sq-s2871-test-app-router: install finished","ran":true}}
+{"ts":"2026-12-17T06:04:04.557Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":34349},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:05:04.559Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":94351},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:06:04.634Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":154426},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:07:04.637Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":214429},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:08:04.639Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":274431},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:09:04.643Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":334435},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:10:04.647Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":394439},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:10:52.463Z","role":"fixer","event":"tirion.finished","chore":"sq-s2871-test-app-router","data":{"message":"sq-s2871-test-app-router: Tirion succeeded in 7m22s, 14 tool calls, $0.28","status":"succeeded","sessionId":"sess_999479012cb257b8","resume":false}}
+{"ts":"2026-12-17T06:11:04.649Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":12176},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:12:04.653Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":72180},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:13:04.657Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":132184},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:14:04.664Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":192191},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:14:04.666Z","role":"system","event":"heartbeat.log","chore":"sq-s2871-test-app-router","data":{"message":"still working on sq-s2871-test-app-router, step check, 3m12s"}}
+{"ts":"2026-12-17T06:15:04.679Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":252206},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:16:04.681Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":312208},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:17:04.685Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":372212},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:18:04.689Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":432216},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:19:04.692Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":492219},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:20:04.696Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":552223},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:21:04.700Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":612227},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:22:04.703Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":672230},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:23:04.705Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":732232},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:24:04.708Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":792235},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:24:04.710Z","role":"system","event":"heartbeat.log","chore":"sq-s2871-test-app-router","data":{"message":"still working on sq-s2871-test-app-router, step check, 13m12s"}}
+{"ts":"2026-12-17T06:25:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":852238},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:26:04.714Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":912241},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:27:04.716Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":972243},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:28:04.718Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1032245},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:29:04.720Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1092247},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:30:04.721Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1152248},"chore":"sq-s2871-test-app-router"}
+{"ts":"2026-12-17T06:30:53.641Z","role":"checker","event":"checks.finished","chore":"sq-s2871-test-app-router","data":{"message":"sq-s2871-test-app-router: checks failed: tests timed out: 1230 passing, 60 failing","passed":false}}
+{"ts":"2026-12-17T06:30:53.723Z","role":"system","event":"chore.finished","chore":"sq-s2871-test-app-router","data":{"message":"sq-s2871-test-app-router: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T06:31:04.716Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T06:32:04.718Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T06:33:04.721Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T06:33:55.560Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":74,"outdated":18,"added":0}}
+{"ts":"2026-12-17T06:33:56.314Z","role":"system","event":"chore.started","chore":"sq-s2871-test-app-router-2","data":{"message":"sq-s2871-test-app-router-2: attempt 1 started on nightshift/sq-s2871-test-app-router-2-a1"}}
+{"ts":"2026-12-17T06:34:00.631Z","role":"system","event":"install.finished","chore":"sq-s2871-test-app-router-2","data":{"message":"sq-s2871-test-app-router-2: install finished","ran":true}}
+{"ts":"2026-12-17T06:34:04.724Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":4085},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:35:04.727Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":64088},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:36:04.731Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":124092},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:37:04.733Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":184094},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:38:04.736Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":244097},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:39:04.739Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":304100},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:40:04.742Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":364103},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:41:04.745Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":424106},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:42:04.749Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":484110},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:43:04.752Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":544113},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:44:04.755Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":604116},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:44:04.758Z","role":"system","event":"heartbeat.log","chore":"sq-s2871-test-app-router-2","data":{"message":"still working on sq-s2871-test-app-router-2, step fix, 10m04s"}}
+{"ts":"2026-12-17T06:45:04.758Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":664119},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:46:04.760Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":724121},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:47:04.762Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":784123},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:48:04.765Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":844126},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:49:04.752Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":904113},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:50:04.753Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":964114},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:51:04.756Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1024117},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:52:04.757Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1084118},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:53:04.760Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1144121},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:54:04.761Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1204122},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:54:04.766Z","role":"system","event":"heartbeat.log","chore":"sq-s2871-test-app-router-2","data":{"message":"still working on sq-s2871-test-app-router-2, step fix, 20m04s"}}
+{"ts":"2026-12-17T06:55:04.764Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1264125},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:56:04.768Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1324129},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:57:04.770Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1384131},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:58:04.771Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1444132},"chore":"sq-s2871-test-app-router-2"}
+{"ts":"2026-12-17T06:59:01.156Z","role":"fixer","event":"tirion.finished","chore":"sq-s2871-test-app-router-2","data":{"message":"sq-s2871-test-app-router-2: Tirion timed_out in 25m00s, 17 tool calls, $0.33","status":"timed_out","sessionId":"sess_11a87bc6fe22932b","resume":false}}
+{"ts":"2026-12-17T06:59:01.163Z","role":"checker","event":"checks.finished","chore":"sq-s2871-test-app-router-2","data":{"message":"sq-s2871-test-app-router-2: checks failed: Tirion timed_out (exit 143)","passed":false}}
+{"ts":"2026-12-17T06:59:01.204Z","role":"system","event":"chore.finished","chore":"sq-s2871-test-app-router-2","data":{"message":"sq-s2871-test-app-router-2: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T06:59:04.775Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T07:00:04.778Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T07:01:04.780Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T07:02:01.999Z","role":"system","event":"chore.started","chore":"sq-inputwithoutlabelcheck-examples-search-public-index","data":{"message":"sq-inputwithoutlabelcheck-examples-search-public-index: attempt 1 started on nightshift/sq-inputwithoutlabelcheck-examples-search-public-index-a1"}}
+{"ts":"2026-12-17T07:02:04.782Z","role":"system","event":"heartbeat","data":{"step":"prepare","elapsedMs":3560},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:02:08.387Z","role":"system","event":"install.finished","chore":"sq-inputwithoutlabelcheck-examples-search-public-index","data":{"message":"sq-inputwithoutlabelcheck-examples-search-public-index: install finished","ran":true}}
+{"ts":"2026-12-17T07:03:04.784Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":56392},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:04:04.785Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":116393},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:05:04.787Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":176395},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:06:04.789Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":236397},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:07:04.792Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":296400},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:08:04.794Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":356402},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:09:04.796Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":416404},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:10:04.799Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":476407},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:11:04.802Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":536410},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:12:04.751Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":596359},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:12:04.753Z","role":"system","event":"heartbeat.log","chore":"sq-inputwithoutlabelcheck-examples-search-public-index","data":{"message":"still working on sq-inputwithoutlabelcheck-examples-search-public-index, step fix, 9m56s"}}
+{"ts":"2026-12-17T07:13:04.752Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":656360},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:14:04.754Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":716362},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:14:20.054Z","role":"fixer","event":"tirion.finished","chore":"sq-inputwithoutlabelcheck-examples-search-public-index","data":{"message":"sq-inputwithoutlabelcheck-examples-search-public-index: Tirion succeeded in 12m12s, 16 tool calls, $0.32","status":"succeeded","sessionId":"sess_d71587d0d9b6105b","resume":false}}
+{"ts":"2026-12-17T07:15:04.754Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":44694},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:16:04.757Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":104697},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:17:04.757Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":164697},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:18:04.758Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":224698},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:19:04.759Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":284699},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:20:04.761Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":344701},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:21:04.763Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":404703},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:22:04.765Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":464705},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:22:04.766Z","role":"system","event":"heartbeat.log","chore":"sq-inputwithoutlabelcheck-examples-search-public-index","data":{"message":"still working on sq-inputwithoutlabelcheck-examples-search-public-index, step check, 7m45s"}}
+{"ts":"2026-12-17T07:23:04.767Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":524707},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:24:04.768Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":584708},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:25:04.768Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":644708},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:26:04.770Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":704710},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:27:04.771Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":764711},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:28:04.773Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":824713},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:29:04.775Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":884715},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:30:04.777Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":944717},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:31:04.779Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1004719},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:32:04.780Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1064720},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:32:04.782Z","role":"system","event":"heartbeat.log","chore":"sq-inputwithoutlabelcheck-examples-search-public-index","data":{"message":"still working on sq-inputwithoutlabelcheck-examples-search-public-index, step check, 17m45s"}}
+{"ts":"2026-12-17T07:33:04.782Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1124722},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:34:04.784Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1184724},"chore":"sq-inputwithoutlabelcheck-examples-search-public-index"}
+{"ts":"2026-12-17T07:34:20.125Z","role":"checker","event":"checks.finished","chore":"sq-inputwithoutlabelcheck-examples-search-public-index","data":{"message":"sq-inputwithoutlabelcheck-examples-search-public-index: checks failed: tests timed out: 1230 passing, 60 failing","passed":false}}
+{"ts":"2026-12-17T07:34:20.187Z","role":"system","event":"chore.finished","chore":"sq-inputwithoutlabelcheck-examples-search-public-index","data":{"message":"sq-inputwithoutlabelcheck-examples-search-public-index: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T07:35:04.759Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T07:36:04.739Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T07:37:04.738Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T07:37:23.087Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":74,"outdated":18,"added":0}}
+{"ts":"2026-12-17T07:37:23.825Z","role":"system","event":"chore.started","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: attempt 1 started on nightshift/sq-s1848-test-view-a1"}}
+{"ts":"2026-12-17T07:37:28.088Z","role":"system","event":"install.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: install finished","ran":true}}
+{"ts":"2026-12-17T07:38:04.740Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":36647},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:39:04.741Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":96648},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:40:04.742Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":156649},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:41:04.743Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":216650},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:42:04.744Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":276651},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:43:04.744Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":336651},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:44:04.746Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":396653},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:45:04.746Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":456653},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:46:04.747Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":516654},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:47:04.746Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":576653},"chore":"sq-s1848-test-view"}
+{"ts":"2026-12-17T07:47:50.795Z","role":"fixer","event":"tirion.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: Tirion failed in 10m23s, 12 tool calls, $0.34","status":"failed","sessionId":"sess_1bbddff9dc32ed24","resume":false}}
+{"ts":"2026-12-17T07:47:50.801Z","role":"checker","event":"checks.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: checks failed: Tirion failed (exit 1)","passed":false}}
+{"ts":"2026-12-17T07:47:50.844Z","role":"system","event":"chore.finished","chore":"sq-s1848-test-view","data":{"message":"sq-s1848-test-view: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T07:48:04.746Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T07:49:04.747Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T07:50:04.746Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T07:50:51.648Z","role":"system","event":"chore.started","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: attempt 1 started on nightshift/sq-s7773-lib-utils-a1"}}
+{"ts":"2026-12-17T07:50:58.219Z","role":"system","event":"install.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: install finished","ran":true}}
+{"ts":"2026-12-17T07:51:04.747Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":6521},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T07:52:04.748Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":66522},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T07:53:04.749Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":126523},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T07:54:04.750Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":186524},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T07:55:04.751Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":246525},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T07:56:04.752Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":306526},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T07:57:04.753Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":366527},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T07:58:04.754Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":426528},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T07:58:17.882Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: Tirion succeeded in 7m20s, 11 tool calls, $0.22","status":"succeeded","sessionId":"sess_32be1e4256030c11","resume":false}}
+{"ts":"2026-12-17T07:59:04.713Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":46825},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:00:04.709Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":106821},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:01:04.709Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":166821},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:01:04.711Z","role":"system","event":"heartbeat.log","chore":"sq-s7773-lib-utils","data":{"message":"still working on sq-s7773-lib-utils, step check, 2m47s"}}
+{"ts":"2026-12-17T08:02:04.710Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":226822},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:03:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":286823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:04:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":346823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:05:04.712Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":406824},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:06:04.710Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":466822},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:07:04.710Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":526822},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:08:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":586823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:09:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":646823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:10:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":706823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:11:04.712Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":766824},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:11:04.714Z","role":"system","event":"heartbeat.log","chore":"sq-s7773-lib-utils","data":{"message":"still working on sq-s7773-lib-utils, step check, 12m47s"}}
+{"ts":"2026-12-17T08:12:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":826823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:13:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":886823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:14:04.712Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":946824},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:15:04.710Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1006822},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:16:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1066823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:17:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1126823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:18:04.711Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1186823},"chore":"sq-s7773-lib-utils"}
+{"ts":"2026-12-17T08:18:18.455Z","role":"checker","event":"checks.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: checks failed: tests timed out: 1230 passing, 60 failing","passed":false}}
+{"ts":"2026-12-17T08:18:18.532Z","role":"system","event":"chore.finished","chore":"sq-s7773-lib-utils","data":{"message":"sq-s7773-lib-utils: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T08:19:04.712Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T08:20:04.712Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T08:21:04.713Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T08:21:19.907Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":74,"outdated":18,"added":0}}
+{"ts":"2026-12-17T08:21:20.702Z","role":"system","event":"chore.started","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: attempt 1 started on nightshift/sq-s7773-lib-response-a1"}}
+{"ts":"2026-12-17T08:21:24.784Z","role":"system","event":"install.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: install finished","ran":true}}
+{"ts":"2026-12-17T08:22:04.713Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":39916},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:23:04.712Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":99915},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:24:04.702Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":159905},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:25:04.697Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":219900},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:26:04.696Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":279899},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:27:04.694Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":339897},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:28:04.693Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":399896},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:29:04.693Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":459896},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:30:04.693Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":519896},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:31:04.691Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":579894},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:32:04.691Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":639894},"chore":"sq-s7773-lib-response"}
+{"ts":"2026-12-17T08:32:04.693Z","role":"system","event":"heartbeat.log","chore":"sq-s7773-lib-response","data":{"message":"still working on sq-s7773-lib-response, step fix, 10m40s"}}
+{"ts":"2026-12-17T08:32:07.484Z","role":"system","event":"chaos.kill","chore":"sq-s7773-lib-response","data":{"message":"chaos: killing this process on purpose (SIGKILL) to test resume","step":"fix"}}
+{"ts":"2026-12-17T08:32:08.779Z","role":"system","event":"shift.resumed","chore":"sq-s7773-lib-response","data":{"message":"process restarted after 4s down, picked up again at chore sq-s7773-lib-response (step fix, 3 of 9); finished steps are not repeated","downMs":4077}}
+{"ts":"2026-12-17T08:32:08.779Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T08:32:09.850Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: Tirion failed in 1s, 0 tool calls, $0.00","status":"failed","resume":true}}
+{"ts":"2026-12-17T08:32:09.857Z","role":"checker","event":"checks.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: checks failed: Tirion failed (exit 2)","passed":false}}
+{"ts":"2026-12-17T08:32:09.919Z","role":"system","event":"chore.finished","chore":"sq-s7773-lib-response","data":{"message":"sq-s7773-lib-response: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T08:33:08.780Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T08:34:08.780Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T08:35:08.779Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T08:35:10.697Z","role":"system","event":"chore.started","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: attempt 1 started on nightshift/sq-s7773-examples-params-index-a1"}}
+{"ts":"2026-12-17T08:35:17.123Z","role":"system","event":"install.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: install finished","ran":true}}
+{"ts":"2026-12-17T08:36:08.779Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":51650},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:37:08.780Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":111651},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:38:08.781Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":171652},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:39:08.781Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":231652},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:40:08.781Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":291652},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:41:08.780Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":351651},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:42:08.781Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":411652},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:43:08.780Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":471651},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:44:08.780Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":531651},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:45:08.779Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":591650},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:46:08.755Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":651626},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:46:08.757Z","role":"system","event":"heartbeat.log","chore":"sq-s7773-examples-params-index","data":{"message":"still working on sq-s7773-examples-params-index, step fix, 10m52s"}}
+{"ts":"2026-12-17T08:47:08.175Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: Tirion succeeded in 11m51s, 11 tool calls, $0.23","status":"succeeded","sessionId":"sess_b6d29a16fffac0c7","resume":false}}
+{"ts":"2026-12-17T08:47:08.753Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":572},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:48:08.753Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":60572},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:49:08.753Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":120572},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:50:08.752Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":180571},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:51:08.751Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":240570},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:52:08.751Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":300570},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:53:08.750Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":360569},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:54:08.749Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":420568},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:55:08.749Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":480568},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:56:08.748Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":540567},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:57:08.748Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":600567},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:57:08.751Z","role":"system","event":"heartbeat.log","chore":"sq-s7773-examples-params-index","data":{"message":"still working on sq-s7773-examples-params-index, step check, 10m01s"}}
+{"ts":"2026-12-17T08:58:08.748Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":660567},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T08:59:08.748Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":720567},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T09:00:08.747Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":780566},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T09:01:08.747Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":840566},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T09:02:08.746Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":900565},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T09:03:08.743Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":960562},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T09:04:08.741Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1020560},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T09:05:08.742Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1080561},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T09:06:08.741Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1140560},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T09:07:08.741Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1200560},"chore":"sq-s7773-examples-params-index"}
+{"ts":"2026-12-17T09:07:08.837Z","role":"checker","event":"checks.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: checks failed: tests timed out: 1230 passing, 60 failing","passed":false}}
+{"ts":"2026-12-17T09:07:08.909Z","role":"system","event":"chore.finished","chore":"sq-s7773-examples-params-index","data":{"message":"sq-s7773-examples-params-index: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T09:08:08.738Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T09:09:08.737Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T09:10:08.724Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T09:10:12.475Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":74,"outdated":18,"added":0}}
+{"ts":"2026-12-17T09:10:13.262Z","role":"system","event":"chore.started","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: attempt 1 started on nightshift/sq-s7773-examples-resource-index-a1"}}
+{"ts":"2026-12-17T09:10:17.171Z","role":"system","event":"install.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: install finished","ran":true}}
+{"ts":"2026-12-17T09:11:08.723Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":51547},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:12:08.722Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":111546},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:13:08.721Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":171545},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:14:08.721Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":231545},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:15:08.720Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":291544},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:16:08.720Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":351544},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:17:08.720Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":411544},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:18:08.720Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":471544},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:19:08.719Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":531543},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:20:08.719Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":591543},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:21:08.719Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":651543},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:21:08.720Z","role":"system","event":"heartbeat.log","chore":"sq-s7773-examples-resource-index","data":{"message":"still working on sq-s7773-examples-resource-index, step fix, 10m52s"}}
+{"ts":"2026-12-17T09:22:08.719Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":711543},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:23:08.719Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":771543},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:24:08.718Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":831542},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:25:08.717Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":891541},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:26:08.715Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":951539},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:26:49.574Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: Tirion succeeded in 16m32s, 10 tool calls, $0.23","status":"succeeded","sessionId":"sess_5b7096151cd5ba6b","resume":false}}
+{"ts":"2026-12-17T09:27:08.713Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":19132},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:28:08.712Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":79131},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:29:08.712Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":139131},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:30:08.710Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":199129},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:31:08.709Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":259128},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:32:08.709Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":319128},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:32:08.710Z","role":"system","event":"heartbeat.log","chore":"sq-s7773-examples-resource-index","data":{"message":"still working on sq-s7773-examples-resource-index, step check, 5m19s"}}
+{"ts":"2026-12-17T09:33:08.708Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":379127},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:34:08.706Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":439125},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:35:08.698Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":499117},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:36:08.697Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":559116},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:37:08.697Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":619116},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:38:08.695Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":679114},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:39:08.694Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":739113},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:40:08.692Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":799111},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:41:08.690Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":859109},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:42:08.690Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":919109},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:43:08.689Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":979108},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:43:08.691Z","role":"system","event":"heartbeat.log","chore":"sq-s7773-examples-resource-index","data":{"message":"still working on sq-s7773-examples-resource-index, step check, 16m19s"}}
+{"ts":"2026-12-17T09:44:08.688Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1039107},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:45:08.688Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1099107},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:46:08.687Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1159106},"chore":"sq-s7773-examples-resource-index"}
+{"ts":"2026-12-17T09:46:50.442Z","role":"checker","event":"checks.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: checks failed: tests timed out: 1230 passing, 60 failing","passed":false}}
+{"ts":"2026-12-17T09:46:50.513Z","role":"system","event":"chore.finished","chore":"sq-s7773-examples-resource-index","data":{"message":"sq-s7773-examples-resource-index: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T09:47:08.685Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T09:48:08.684Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T09:49:08.683Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T09:49:51.798Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":74,"outdated":18,"added":0}}
+{"ts":"2026-12-17T09:49:52.479Z","role":"system","event":"chore.started","chore":"sq-s5332-test-res-redirect","data":{"message":"sq-s5332-test-res-redirect: attempt 1 started on nightshift/sq-s5332-test-res-redirect-a1"}}
+{"ts":"2026-12-17T09:49:56.412Z","role":"system","event":"install.finished","chore":"sq-s5332-test-res-redirect","data":{"message":"sq-s5332-test-res-redirect: install finished","ran":true}}
+{"ts":"2026-12-17T09:50:08.683Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":12266},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T09:51:08.682Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":72265},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T09:52:08.681Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":132264},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T09:53:08.681Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":192264},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T09:54:08.681Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":252264},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T09:55:08.680Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":312263},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T09:56:08.679Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":372262},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T09:57:08.678Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":432261},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T09:58:08.677Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":492260},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T09:59:08.676Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":552259},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:00:08.673Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":612256},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:00:08.675Z","role":"system","event":"heartbeat.log","chore":"sq-s5332-test-res-redirect","data":{"message":"still working on sq-s5332-test-res-redirect, step fix, 10m12s"}}
+{"ts":"2026-12-17T10:01:08.672Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":672255},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:02:08.669Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":732252},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:03:08.668Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":792251},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:04:08.668Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":852251},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:05:08.112Z","role":"fixer","event":"tirion.finished","chore":"sq-s5332-test-res-redirect","data":{"message":"sq-s5332-test-res-redirect: Tirion succeeded in 15m12s, 11 tool calls, $0.24","status":"succeeded","sessionId":"sess_071d566a966218ee","resume":false}}
+{"ts":"2026-12-17T10:05:08.668Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":549},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:06:08.668Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":60549},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:07:08.667Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":120548},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:08:08.665Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":180546},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:09:08.662Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":240543},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:10:08.662Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":300543},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:11:08.660Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":360541},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:11:08.662Z","role":"system","event":"heartbeat.log","chore":"sq-s5332-test-res-redirect","data":{"message":"still working on sq-s5332-test-res-redirect, step check, 6m01s"}}
+{"ts":"2026-12-17T10:12:08.658Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":420539},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:13:08.658Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":480539},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:14:08.657Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":540538},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:15:08.656Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":600537},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:16:08.656Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":660537},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:17:08.655Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":720536},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:18:08.654Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":780535},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:19:08.654Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":840535},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:20:08.653Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":900534},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:21:08.652Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":960533},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:22:08.651Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1020532},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:22:08.653Z","role":"system","event":"heartbeat.log","chore":"sq-s5332-test-res-redirect","data":{"message":"still working on sq-s5332-test-res-redirect, step check, 17m01s"}}
+{"ts":"2026-12-17T10:23:08.645Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1080526},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:24:08.643Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1140524},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:25:08.641Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1200522},"chore":"sq-s5332-test-res-redirect"}
+{"ts":"2026-12-17T10:25:08.794Z","role":"checker","event":"checks.finished","chore":"sq-s5332-test-res-redirect","data":{"message":"sq-s5332-test-res-redirect: checks failed: tests timed out: 1229 passing, 61 failing","passed":false}}
+{"ts":"2026-12-17T10:25:08.867Z","role":"system","event":"chore.finished","chore":"sq-s5332-test-res-redirect","data":{"message":"sq-s5332-test-res-redirect: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T10:26:08.640Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T10:27:08.638Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T10:28:08.636Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T10:28:10.231Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":74,"outdated":18,"added":0}}
+{"ts":"2026-12-17T10:28:10.957Z","role":"system","event":"chore.started","chore":"sq-s5332-test-res-redirect-2","data":{"message":"sq-s5332-test-res-redirect-2: attempt 1 started on nightshift/sq-s5332-test-res-redirect-2-a1"}}
+{"ts":"2026-12-17T10:28:15.067Z","role":"system","event":"install.finished","chore":"sq-s5332-test-res-redirect-2","data":{"message":"sq-s5332-test-res-redirect-2: install finished","ran":true}}
+{"ts":"2026-12-17T10:29:08.633Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":53560},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:30:08.631Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":113558},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:31:08.630Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":173557},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:32:08.627Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":233554},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:33:08.626Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":293553},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:34:08.626Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":353553},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:35:08.624Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":413551},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:36:08.624Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":473551},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:37:08.622Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":533549},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:38:08.621Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":593548},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:39:08.620Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":653547},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:39:08.623Z","role":"system","event":"heartbeat.log","chore":"sq-s5332-test-res-redirect-2","data":{"message":"still working on sq-s5332-test-res-redirect-2, step fix, 10m54s"}}
+{"ts":"2026-12-17T10:40:08.619Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":713546},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:41:08.618Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":773545},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:42:08.616Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":833543},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:43:08.615Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":893542},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:43:33.789Z","role":"fixer","event":"tirion.finished","chore":"sq-s5332-test-res-redirect-2","data":{"message":"sq-s5332-test-res-redirect-2: Tirion succeeded in 15m19s, 9 tool calls, $0.24","status":"succeeded","sessionId":"sess_cde6b176857d4374","resume":false}}
+{"ts":"2026-12-17T10:44:08.612Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":34815},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:45:08.610Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":94813},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:46:08.609Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":154812},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:47:08.608Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":214811},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:48:08.606Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":274809},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:49:08.605Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":334808},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:50:08.604Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":394807},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:50:08.606Z","role":"system","event":"heartbeat.log","chore":"sq-s5332-test-res-redirect-2","data":{"message":"still working on sq-s5332-test-res-redirect-2, step check, 6m35s"}}
+{"ts":"2026-12-17T10:51:08.604Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":454807},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:52:08.603Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":514806},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:53:08.603Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":574806},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:54:08.602Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":634805},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:55:08.602Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":694805},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:56:08.600Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":754803},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:57:08.600Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":814803},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:58:08.599Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":874802},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T10:59:08.598Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":934801},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T11:00:08.597Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":994800},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T11:01:08.595Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1054798},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T11:01:08.597Z","role":"system","event":"heartbeat.log","chore":"sq-s5332-test-res-redirect-2","data":{"message":"still working on sq-s5332-test-res-redirect-2, step check, 17m35s"}}
+{"ts":"2026-12-17T11:02:08.595Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1114798},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T11:03:08.593Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1174796},"chore":"sq-s5332-test-res-redirect-2"}
+{"ts":"2026-12-17T11:03:34.473Z","role":"checker","event":"checks.finished","chore":"sq-s5332-test-res-redirect-2","data":{"message":"sq-s5332-test-res-redirect-2: checks failed: tests timed out: 1230 passing, 60 failing","passed":false}}
+{"ts":"2026-12-17T11:03:34.540Z","role":"system","event":"chore.finished","chore":"sq-s5332-test-res-redirect-2","data":{"message":"sq-s5332-test-res-redirect-2: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T11:04:08.592Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T11:05:08.591Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T11:06:08.590Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T11:06:35.921Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":74,"outdated":18,"added":0}}
+{"ts":"2026-12-17T11:06:36.633Z","role":"system","event":"chore.started","chore":"sq-s5332-test-res-redirect-3","data":{"message":"sq-s5332-test-res-redirect-3: attempt 1 started on nightshift/sq-s5332-test-res-redirect-3-a1"}}
+{"ts":"2026-12-17T11:06:40.854Z","role":"system","event":"install.finished","chore":"sq-s5332-test-res-redirect-3","data":{"message":"sq-s5332-test-res-redirect-3: install finished","ran":true}}
+{"ts":"2026-12-17T11:07:08.588Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":27728},"chore":"sq-s5332-test-res-redirect-3"}
+{"ts":"2026-12-17T11:08:08.585Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":87725},"chore":"sq-s5332-test-res-redirect-3"}
+{"ts":"2026-12-17T11:09:08.584Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":147724},"chore":"sq-s5332-test-res-redirect-3"}
+{"ts":"2026-12-17T11:10:08.582Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":207722},"chore":"sq-s5332-test-res-redirect-3"}
+{"ts":"2026-12-17T11:11:08.578Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":267718},"chore":"sq-s5332-test-res-redirect-3"}
+{"ts":"2026-12-17T11:12:08.576Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":327716},"chore":"sq-s5332-test-res-redirect-3"}
+{"ts":"2026-12-17T11:13:08.575Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":387715},"chore":"sq-s5332-test-res-redirect-3"}
+{"ts":"2026-12-17T11:14:08.574Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":447714},"chore":"sq-s5332-test-res-redirect-3"}
+{"ts":"2026-12-17T11:14:32.181Z","role":"fixer","event":"tirion.finished","chore":"sq-s5332-test-res-redirect-3","data":{"message":"sq-s5332-test-res-redirect-3: Tirion failed in 7m51s, 14 tool calls, $0.32","status":"failed","sessionId":"sess_3717803dff555311","resume":false}}
+{"ts":"2026-12-17T11:14:32.187Z","role":"checker","event":"checks.finished","chore":"sq-s5332-test-res-redirect-3","data":{"message":"sq-s5332-test-res-redirect-3: checks failed: Tirion failed (exit 1)","passed":false}}
+{"ts":"2026-12-17T11:14:32.233Z","role":"system","event":"chore.finished","chore":"sq-s5332-test-res-redirect-3","data":{"message":"sq-s5332-test-res-redirect-3: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T11:15:08.572Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T11:16:08.572Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T11:17:08.571Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T11:17:32.986Z","role":"system","event":"chore.started","chore":"sq-s5332-test-res-redirect-4","data":{"message":"sq-s5332-test-res-redirect-4: attempt 1 started on nightshift/sq-s5332-test-res-redirect-4-a1"}}
+{"ts":"2026-12-17T11:17:39.465Z","role":"system","event":"install.finished","chore":"sq-s5332-test-res-redirect-4","data":{"message":"sq-s5332-test-res-redirect-4: install finished","ran":true}}
+{"ts":"2026-12-17T11:18:08.570Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":29095},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:19:08.569Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":89094},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:20:08.568Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":149093},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:21:08.568Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":209093},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:22:08.565Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":269090},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:23:08.563Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":329088},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:24:08.560Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":389085},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:25:08.559Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":449084},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:26:08.559Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":509084},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:27:08.558Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":569083},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:28:08.557Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":629082},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:28:08.558Z","role":"system","event":"heartbeat.log","chore":"sq-s5332-test-res-redirect-4","data":{"message":"still working on sq-s5332-test-res-redirect-4, step fix, 10m29s"}}
+{"ts":"2026-12-17T11:29:08.556Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":689081},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:30:08.554Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":749079},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:31:08.552Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":809077},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:32:05.210Z","role":"fixer","event":"tirion.finished","chore":"sq-s5332-test-res-redirect-4","data":{"message":"sq-s5332-test-res-redirect-4: Tirion succeeded in 14m26s, 11 tool calls, $0.23","status":"succeeded","sessionId":"sess_c912ae54e089f135","resume":false}}
+{"ts":"2026-12-17T11:32:08.552Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":3336},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:33:08.550Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":63334},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:34:08.549Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":123333},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:35:08.547Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":183331},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:36:08.547Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":243331},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:37:08.546Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":303330},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:38:08.547Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":363331},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:39:08.546Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":423330},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:39:08.550Z","role":"system","event":"heartbeat.log","chore":"sq-s5332-test-res-redirect-4","data":{"message":"still working on sq-s5332-test-res-redirect-4, step check, 7m03s"}}
+{"ts":"2026-12-17T11:40:08.545Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":483329},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:41:08.542Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":543326},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:42:08.541Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":603325},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:43:08.539Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":663323},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:44:08.539Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":723323},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:45:08.537Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":783321},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:46:08.537Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":843321},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:47:08.536Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":903320},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:48:08.535Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":963319},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:49:08.533Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1023317},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:50:08.531Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1083315},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:50:08.534Z","role":"system","event":"heartbeat.log","chore":"sq-s5332-test-res-redirect-4","data":{"message":"still working on sq-s5332-test-res-redirect-4, step check, 18m03s"}}
+{"ts":"2026-12-17T11:51:08.531Z","role":"system","event":"heartbeat","data":{"step":"check","elapsedMs":1143315},"chore":"sq-s5332-test-res-redirect-4"}
+{"ts":"2026-12-17T11:52:05.922Z","role":"checker","event":"checks.finished","chore":"sq-s5332-test-res-redirect-4","data":{"message":"sq-s5332-test-res-redirect-4: checks failed: tests timed out: 1230 passing, 60 failing","passed":false}}
+{"ts":"2026-12-17T11:52:05.992Z","role":"system","event":"chore.finished","chore":"sq-s5332-test-res-redirect-4","data":{"message":"sq-s5332-test-res-redirect-4: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T11:52:08.530Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T11:53:08.529Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T11:54:08.529Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T11:55:07.483Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":74,"outdated":18,"added":0}}
+{"ts":"2026-12-17T11:55:08.273Z","role":"system","event":"chore.started","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: attempt 1 started on nightshift/sq-s6671-test-app-route-a1"}}
+{"ts":"2026-12-17T11:55:08.527Z","role":"system","event":"heartbeat","data":{"step":"prepare","elapsedMs":1038},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T11:55:12.589Z","role":"system","event":"install.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: install finished","ran":true}}
+{"ts":"2026-12-17T11:56:08.526Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":55930},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T11:57:08.524Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":115928},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T11:58:08.524Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":175928},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T11:59:08.523Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":235927},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:00:08.522Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":295926},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:01:08.522Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":355926},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:02:08.521Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":415925},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:03:08.519Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":475923},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:04:08.518Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":535922},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:05:08.516Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":595920},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:05:08.518Z","role":"system","event":"heartbeat.log","chore":"sq-s6671-test-app-route","data":{"message":"still working on sq-s6671-test-app-route, step fix, 9m56s"}}
+{"ts":"2026-12-17T12:06:08.515Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":655919},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:07:08.514Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":715918},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:08:08.512Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":775916},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:09:08.511Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":835915},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:10:08.508Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":895912},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:11:08.506Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":955910},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:12:08.503Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1015907},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:13:08.502Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1075906},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:14:08.501Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1135905},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:15:08.500Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":1195904},"chore":"sq-s6671-test-app-route"}
+{"ts":"2026-12-17T12:15:35.746Z","role":"fixer","event":"tirion.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: Tirion failed in 20m23s, 4 tool calls, $0.16","status":"failed","sessionId":"sess_009916cce7a42b63","resume":false}}
+{"ts":"2026-12-17T12:15:35.753Z","role":"checker","event":"checks.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: checks failed: Tirion failed (exit 1)","passed":false}}
+{"ts":"2026-12-17T12:15:35.797Z","role":"system","event":"chore.finished","chore":"sq-s6671-test-app-route","data":{"message":"sq-s6671-test-app-route: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T12:16:08.500Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T12:17:08.496Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T12:18:08.495Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T12:18:36.573Z","role":"system","event":"chore.started","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: attempt 1 started on nightshift/sq-s6671-test-app-router-a1"}}
+{"ts":"2026-12-17T12:18:43.543Z","role":"system","event":"install.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: install finished","ran":true}}
+{"ts":"2026-12-17T12:19:08.494Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":24944},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:20:08.492Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":84942},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:21:08.491Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":144941},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:22:08.489Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":204939},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:23:08.488Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":264938},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:24:08.487Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":324937},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:25:08.487Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":384937},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:26:08.485Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":444935},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:27:08.483Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":504933},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:28:08.481Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":564931},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:29:08.479Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":624929},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:29:08.480Z","role":"system","event":"heartbeat.log","chore":"sq-s6671-test-app-router","data":{"message":"still working on sq-s6671-test-app-router, step fix, 10m25s"}}
+{"ts":"2026-12-17T12:30:08.478Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":684928},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:31:08.477Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":744927},"chore":"sq-s6671-test-app-router"}
+{"ts":"2026-12-17T12:31:25.744Z","role":"fixer","event":"tirion.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: Tirion failed in 12m42s, 14 tool calls, $0.34","status":"failed","sessionId":"sess_2fc7eb07c6ae3a65","resume":false}}
+{"ts":"2026-12-17T12:31:25.751Z","role":"checker","event":"checks.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: checks failed: Tirion failed (exit 1)","passed":false}}
+{"ts":"2026-12-17T12:31:25.802Z","role":"system","event":"chore.finished","chore":"sq-s6671-test-app-router","data":{"message":"sq-s6671-test-app-router: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T12:32:08.476Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T12:33:08.476Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T12:34:08.474Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T12:34:27.167Z","role":"scout","event":"scan.finished","data":{"message":"74 open issues in 36 Sonar chores, 18 outdated packages, 0 new, 0 queued","open":74,"outdated":18,"added":0}}
+{"ts":"2026-12-17T12:34:27.895Z","role":"system","event":"chore.started","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: attempt 1 started on nightshift/sq-s7773-test-res-cookie-a1"}}
+{"ts":"2026-12-17T12:34:32.271Z","role":"system","event":"install.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: install finished","ran":true}}
+{"ts":"2026-12-17T12:35:08.472Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":36194},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:36:08.471Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":96193},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:37:08.470Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":156192},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:38:08.467Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":216189},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:39:08.466Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":276188},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:40:08.465Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":336187},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:41:08.465Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":396187},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:42:08.462Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":456184},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:43:08.461Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":516183},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:44:08.460Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":576182},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:45:08.459Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":636181},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:45:08.461Z","role":"system","event":"heartbeat.log","chore":"sq-s7773-test-res-cookie","data":{"message":"still working on sq-s7773-test-res-cookie, step fix, 10m36s"}}
+{"ts":"2026-12-17T12:46:08.459Z","role":"system","event":"heartbeat","data":{"step":"fix","elapsedMs":696181},"chore":"sq-s7773-test-res-cookie"}
+{"ts":"2026-12-17T12:47:00.047Z","role":"fixer","event":"tirion.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: Tirion failed in 12m28s, 13 tool calls, $0.27","status":"failed","sessionId":"sess_e27f66961b975ada","resume":false}}
+{"ts":"2026-12-17T12:47:00.054Z","role":"checker","event":"checks.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: checks failed: Tirion failed (exit 1)","passed":false}}
+{"ts":"2026-12-17T12:47:00.097Z","role":"system","event":"chore.finished","chore":"sq-s7773-test-res-cookie","data":{"message":"sq-s7773-test-res-cookie: rejected checks (checks failed), queued attempt 2","status":"rejected_checks","attempt":1}}
+{"ts":"2026-12-17T12:47:08.458Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T12:48:08.457Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T12:49:08.457Z","role":"system","event":"heartbeat","data":{"step":"idle"}}
+{"ts":"2026-12-17T12:50:00.799Z","role":"system","event":"shift.finished","data":{"message":"shift over: shift time is up. Quality gate on main is OK"}}
+{"ts":"2026-12-17T12:50:04.191Z","role":"reporter","event":"report.written","data":{"message":"morning report written to /Users/zach/income-2027/hackathons/night-shift/crew-run/runs/shift-20261217-0102/MORNING-REPORT.md"}}
