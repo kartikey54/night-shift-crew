@@ -15,8 +15,11 @@ import {
   trimDiff,
   type AgentCaller,
 } from "../src/agents.ts";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { extractJson } from "../src/json.ts";
-import type { RunLog } from "../src/log.ts";
+import { createRunLog, type RunLog } from "../src/log.ts";
 import { sampleChore, sampleDependency, sampleIssue } from "./helpers/fixtures.ts";
 import type { CheckResult } from "../src/checks.ts";
 
@@ -111,6 +114,38 @@ test("runTriage falls back after two unusable replies and logs it", async () => 
   assert.ok(log.lines.some((l) => l.includes("falling back")));
 });
 
+test("runTriage works in batches of 12, keeps batch order, and falls back per batch with the raw reply logged", async () => {
+  const chores = Array.from({ length: 25 }, (_, i) => sampleChore({ id: `c${String(i).padStart(2, "0")}`, file: `lib/f${i}.js`, oldest: `2026-01-${String(i + 1).padStart(2, "0")}` }));
+  const budgets: (number | undefined)[] = [];
+  let call = 0;
+  const caller: AgentCaller = async (_id, prompt, options) => {
+    call += 1;
+    budgets.push(options?.maxOutputTokens);
+    const ids = [...prompt.matchAll(/"id": "([^"]+)"/g)].map((m) => m[1] as string);
+    if (call === 2 || call === 3) return `ghp_ABCDEFGHIJKLMNOP1234 ${"x".repeat(3000)}`;
+    return JSON.stringify({ decisions: ids.map((id) => ({ id, decision: "fix", risk: "low", reason: "" })), order: [...ids].reverse() });
+  };
+  const dir = await mkdtemp(join(tmpdir(), "ns-triage-"));
+  const result = await runTriage(caller, chores, exists, createRunLog(dir, { echo: false, secrets: [] }));
+  assert.equal(call, 4);
+  assert.deepEqual(budgets, [16_000, 16_000, 16_000, 16_000]);
+  const ids = (from: number, to: number) => chores.slice(from, to).map((c) => c.id);
+  assert.deepEqual(result.order, [...ids(0, 12).reverse(), ...ids(12, 24), ...ids(24, 25)]);
+  assert.equal(result.fallback, true);
+  assert.equal(result.decisions.find((d) => d.id === "c12")?.reason, "fallback: triage reply unusable");
+  assert.equal(result.decisions.find((d) => d.id === "c00")?.risk, "low");
+  const events = (await readFile(join(dir, "events.jsonl"), "utf8")).trim().split("\n").map((l) => JSON.parse(l));
+  const unparsed = events.filter((e) => e.event === "triage.unparsed");
+  assert.equal(unparsed.length, 2);
+  assert.equal(unparsed[0].data.batch, "batch 2 of 3");
+  assert.equal(unparsed[0].data.replyChars, 3025);
+  assert.equal(unparsed[0].data.reply.length <= 2000, true);
+  assert.ok(unparsed[0].data.reply.startsWith("*** xxx"), "the raw reply is masked");
+  const text = await readFile(join(dir, "night-shift.log"), "utf8");
+  assert.match(text, /triage {5}batch 2 of 3: falling back/);
+  assert.ok(!text.includes("xxxx"), "the raw reply stays out of the human log");
+});
+
 test("parseReview: unparseable means not approved", () => {
   assert.deepEqual(parseReview('{"approve":true,"risk":"low","summary":"ok","concerns":[]}'), { approve: true, risk: "low", summary: "ok", concerns: [] });
   assert.equal(parseReview("looks good to me").approve, false);
@@ -147,8 +182,14 @@ test("skipAwareProvider answers REVIEW_SKIP locally and passes other calls throu
 
 test("createCrew runs agents through Omega with the configured providers", async () => {
   const models = { triage: "anthropic:t", reviewer: "anthropic:r", reporter: "anthropic:t" };
-  const crew = createCrew(models, (spec) => scriptedModel({ id: spec, turns: [`reply from ${spec}`] }));
-  assert.equal(await crew.call("triage", "hello"), "reply from anthropic:t");
+  const made = new Map<string, ReturnType<typeof scriptedModel>>();
+  const crew = createCrew(models, (spec) => {
+    const model = scriptedModel({ id: spec, turns: [`reply from ${spec}`] });
+    made.set(spec, model);
+    return model;
+  });
+  assert.equal(await crew.call("triage", "hello", { maxOutputTokens: 16_000 }), "reply from anthropic:t");
+  assert.equal(made.get("anthropic:t")?.requests[0]?.maxOutputTokens, 16_000);
   assert.equal(await crew.call("reviewer", REVIEW_SKIP), '{"skipped":true}');
   assert.equal(crew.reviewer.model, "anthropic:r");
 });

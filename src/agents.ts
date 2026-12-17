@@ -43,7 +43,15 @@ export interface ReviewVerdict {
 export const REVIEW_SKIP = "NIGHTSHIFT_REVIEW_SKIPPED";
 export const DIFF_LINE_LIMIT = 400;
 
-export type AgentCaller = (agentId: string, input: string) => Promise<string>;
+export interface CallOptions {
+  maxOutputTokens?: number;
+}
+
+export type AgentCaller = (agentId: string, input: string, options?: CallOptions) => Promise<string>;
+
+export const TRIAGE_BATCH_SIZE = 12;
+export const TRIAGE_MAX_OUTPUT_TOKENS = 16_000;
+const RAW_REPLY_CHARS = 2000;
 export type FileExists = (file: string) => boolean;
 
 const JSON_ONLY = "Reply with one JSON object only. No prose, no code fences.";
@@ -204,19 +212,39 @@ export function fallbackTriage(chores: readonly Chore[], fileExists: FileExists)
   return { decisions, order: decisions.map((d) => d.id), fallback: true };
 }
 
-export async function runTriage(call: AgentCaller, chores: readonly Chore[], fileExists: FileExists, log: RunLog): Promise<TriageResult> {
-  if (chores.length === 0) return { decisions: [], order: [], fallback: false };
+export function batches<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let start = 0; start < items.length; start += size) out.push(items.slice(start, start + size));
+  return out;
+}
+
+async function triageBatch(call: AgentCaller, chores: readonly Chore[], fileExists: FileExists, log: RunLog, label: string): Promise<TriageResult> {
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
-      const result = guardTriage(extractJson(await call("triage", triagePrompt(chores))), chores, fileExists);
+      const reply = await call("triage", triagePrompt(chores), { maxOutputTokens: TRIAGE_MAX_OUTPUT_TOKENS });
+      const result = guardTriage(extractJson(reply), chores, fileExists);
       if (result !== undefined) return result;
-      await log.line("triage", `reply ${attempt} could not be parsed`, { event: "triage.unparsed" });
+      const data = { batch: label, attempt, replyChars: reply.length, reply: reply.slice(0, RAW_REPLY_CHARS) };
+      await log.line("triage", `${label}: reply ${attempt} could not be parsed`, { event: "triage.unparsed", data });
     } catch (error) {
-      await log.line("triage", `model call ${attempt} failed: ${(error as Error).message}`, { event: "triage.error" });
+      await log.line("triage", `${label}: model call ${attempt} failed: ${(error as Error).message}`, { event: "triage.error" });
     }
   }
-  await log.line("triage", "falling back to fix everything as medium risk, oldest first", { event: "triage.fallback" });
+  await log.line("triage", `${label}: falling back to fix everything as medium risk, oldest first`, { event: "triage.fallback", data: { batch: label } });
   return fallbackTriage(chores, fileExists);
+}
+
+/** Triages in batches of TRIAGE_BATCH_SIZE chores; the global order is batch order, then the order within each batch. */
+export async function runTriage(call: AgentCaller, chores: readonly Chore[], fileExists: FileExists, log: RunLog): Promise<TriageResult> {
+  const merged: TriageResult = { decisions: [], order: [], fallback: false };
+  const groups = batches(chores, TRIAGE_BATCH_SIZE);
+  for (const [index, group] of groups.entries()) {
+    const result = await triageBatch(call, group, fileExists, log, `batch ${index + 1} of ${groups.length}`);
+    merged.decisions.push(...result.decisions);
+    merged.order.push(...result.order);
+    merged.fallback ||= result.fallback;
+  }
+  return merged;
 }
 
 const UNPARSED: ReviewVerdict = { approve: false, risk: "high", summary: "reviewer reply could not be parsed", concerns: [] };
@@ -282,6 +310,9 @@ export function createCrew(models: ModelsConfig, make: ProviderFactory = default
   const providers = buildProviders(models, make);
   const reviewer = reviewerSpec(models.reviewer);
   const app = createOmega({ providers, agents: [triageSpec(models.triage), reporterSpec(models.reporter), reviewer], askAgents: false });
-  const call: AgentCaller = async (agentId, input) => textOf((await app.run(agentId, input)).content);
+  const call: AgentCaller = async (agentId, input, options = {}) => {
+    const settings = options.maxOutputTokens === undefined ? {} : { modelSettings: { maxOutputTokens: options.maxOutputTokens } };
+    return textOf((await app.run(agentId, input, settings)).content);
+  };
   return { app, providers, reviewer, call };
 }

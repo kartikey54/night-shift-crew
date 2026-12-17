@@ -112,7 +112,10 @@ the kill in shift.json, and sends SIGKILL to itself. The supervisor restarts it 
    dependency (`dependencies`) is at least `risk: medium`; a Sonar chore whose file is not in the
    repo is dropped; a package already at latest is dropped; the model cannot add ids it was not given. Parse with a tolerant JSON extractor
    (first `{` to last `}`), and fall back to "fix everything as medium, oldest first" if parsing fails
-   twice, logging that it did.
+   twice, logging that it did. Triage runs in batches of at most 12 chores per model call with a
+   generous output budget (16,000 tokens); the results are merged into one global order (batch order,
+   then the model's order within a batch) and the fallback applies per batch. When a reply cannot be
+   parsed, the first 2,000 characters of it go to events.jsonl (masked), not to the human log.
 3. **Fixer** (Tirion, through Omega's `CommandSubagentRunner`). Runs in a fresh git worktree for the
    chore, whose dependencies the `prepare` step already installed. For a Sonar chore the prompt
    (written to a file, passed as `--prompt @file`) names the rule, its name, each
