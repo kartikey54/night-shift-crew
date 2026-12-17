@@ -355,7 +355,8 @@ class Shift {
         if (!this.env.signal.aborted) throw error;
       }
       if (this.state.stopReason === PREPARE_STOP) return 1;
-      return await this.finish();
+      await this.finish();
+      return 0;
     } finally {
       this.heartbeat.stop();
       if (chaosTimer !== undefined) clearInterval(chaosTimer);
@@ -402,11 +403,11 @@ class Shift {
     }
   }
 
-  async finish(): Promise<number> {
+  async finish(): Promise<void> {
     if (this.env.signal.aborted) {
       await this.save();
       await this.log.line("system", "stopping on signal, state saved; run resume to continue", { event: "shift.stopped" });
-      return 0;
+      return;
     }
     try {
       this.state.baseGate = await this.crew.sonar.gate({ branch: this.env.cfg.target.baseBranch });
@@ -420,7 +421,6 @@ class Shift {
     await this.crew.writeReport(this.state, this.runDir);
     this.state.finished = true;
     await this.save();
-    return 0;
   }
 }
 
