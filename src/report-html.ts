@@ -51,7 +51,7 @@ function mergedTable(f: ReportFacts): string {
   if (f.mergedRows.length === 0) return '<p class="muted">Nothing recorded.</p>';
   const rows = f.mergedRows.map((r) => `<tr><td>${link(r.pr, r.url)}</td><td>${e(r.what)}<span class="story-note">${e(r.change)}</span><span class="story-note">${e(r.verification)}</span></td><td>${e(r.lines)}</td><td>${e(r.tests)}</td><td>${pill(r.gate, r.gate === "OK" ? "good" : "")}</td><td>${e(r.reviewer)}</td></tr>`);
   const head = TABLE_HEAD.map((h) => `<th>${h}</th>`).join("");
-  return `<div class="scroll" role="region" aria-label="Merged pull requests" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  return `<div class="scroll" role="region" aria-label="Merged pull requests"><table><thead><tr>${head}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 }
 
 function timeline(lines: string[]): string {
