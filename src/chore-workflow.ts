@@ -48,6 +48,9 @@ export interface PrRef {
 export interface ChoreOutcome {
   choreId: string;
   attempt: number;
+  rule: string;
+  file: string;
+  issues: number;
   status: ChoreStatus;
   why: string;
   pr?: PrRef;
@@ -246,6 +249,10 @@ function gateStep(deps: ChoreDeps): ToolDefinition {
   });
 }
 
+function outcomeBase(input: ChoreInput): Pick<ChoreOutcome, "choreId" | "attempt" | "rule" | "file" | "issues"> {
+  return { choreId: input.choreId, attempt: input.attempt, rule: input.chore.rule, file: input.chore.file, issues: input.chore.issues.length };
+}
+
 async function act(deps: ChoreDeps, input: ChoreInput, pr: PrRef | undefined, verdict: MergeVerdict): Promise<void> {
   if (pr === undefined) return;
   if (verdict.merge) {
@@ -266,7 +273,7 @@ function mergeStep(deps: ChoreDeps): ToolDefinition {
     const verdict = mergeDecision({ checksPassed: a.check.passed, gate: gated ? a.gate.gate : undefined, review, triageRisk: a.input.triageRisk, autoMergeRisk: deps.cfg.shift.autoMergeRisk });
     const pr = isSkipped(a.publish) ? undefined : a.publish.pr;
     await act(deps, a.input, pr, verdict);
-    const outcome: ChoreOutcome = { choreId: a.input.choreId, attempt: a.input.attempt, status: verdict.status, why: verdict.why, checks: a.check, tirion: a.fix, startedAt: a.prepare.startedAt, finishedAt: deps.now().toISOString() };
+    const outcome: ChoreOutcome = { ...outcomeBase(a.input), status: verdict.status, why: verdict.why, checks: a.check, tirion: a.fix, startedAt: a.prepare.startedAt, finishedAt: deps.now().toISOString() };
     if (pr !== undefined) outcome.pr = pr;
     if (gated) outcome.gate = a.gate.gate;
     if (review !== undefined) outcome.review = review;
@@ -353,7 +360,7 @@ export interface ChoreMachine {
 function errorOutcome(input: ChoreInput, output: AgentWorkflowRunOutput): ChoreOutcome {
   const failed = output.steps.find((s) => s.status === "failed");
   const error = `${failed?.nodeId ?? "workflow"}: ${failed?.error ?? output.statusReason ?? output.status}`;
-  return { choreId: input.choreId, attempt: input.attempt, status: "error", why: error, error, checks: null, tirion: null, startedAt: output.startedAt, finishedAt: output.endedAt };
+  return { ...outcomeBase(input), status: "error", why: error, error, checks: null, tirion: null, startedAt: output.startedAt, finishedAt: output.endedAt };
 }
 
 /** Builds the same tools, workflow and runtime in every process, so a checkpoint from one process resumes in another. */

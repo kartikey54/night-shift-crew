@@ -29,7 +29,7 @@ const START = new Date("2026-12-16T23:00:00Z");
 
 function outcome(input: ChoreInput, status: ChoreStatus): ChoreOutcome {
   const checks = passingChecks(status !== "rejected_checks");
-  return { choreId: input.choreId, attempt: input.attempt, status, why: status, checks, tirion: null, startedAt: "", finishedAt: "" };
+  return { choreId: input.choreId, attempt: input.attempt, rule: "javascript:S3504", file: "lib/a.js", issues: 1, status, why: status, checks, tirion: null, startedAt: "", finishedAt: "" };
 }
 
 interface Harness {

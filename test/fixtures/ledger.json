@@ -1,0 +1,47 @@
+{
+  "shiftId": "shift-20261216-2300",
+  "startedAt": "2026-12-16T23:00:00.000Z",
+  "endsAt": "2026-12-17T05:30:00.000Z",
+  "finishedAt": "2026-12-17T05:30:00.000Z",
+  "queue": [],
+  "known": ["sq-s3504-lib-router-index", "sq-s1481-lib-response", "sq-s1128-lib-utils"],
+  "skipped": [],
+  "scans": [
+    { "at": "2026-12-16T23:00:10.000Z", "open": 42, "added": 3, "fallback": false },
+    { "at": "2026-12-17T03:00:10.000Z", "open": 37, "added": 0, "fallback": false }
+  ],
+  "restarts": [{ "at": "2026-12-17T01:10:00.000Z", "choreId": "sq-s1481-lib-response", "step": "fix" }],
+  "finished": true,
+  "stopReason": "shift time is up",
+  "baseGate": "OK",
+  "issuesAfter": 36,
+  "outcomes": [
+    {
+      "choreId": "sq-s3504-lib-router-index", "attempt": 1, "rule": "javascript:S3504", "file": "lib/router/index.js", "issues": 4,
+      "status": "merged", "why": "checks passed, gate OK, reviewer approved, low risk",
+      "pr": { "number": 12, "url": "https://github.com/kartikey54/nightshift-express/pull/12" },
+      "gate": "OK",
+      "checks": { "passed": true, "reasons": [], "testSummary": "tests passed: 1200 passing", "lintSummary": "lint passed on 1 file(s)", "files": ["lib/router/index.js"], "added": 6, "removed": 6, "testTail": "", "lintTail": "" },
+      "review": { "approve": true, "risk": "low", "summary": "Swaps var for const <safely>", "concerns": [] },
+      "tirion": { "status": "succeeded", "exitCode": 0, "durationMs": 192000, "streamPath": "x", "finalText": "", "toolCalls": 9, "inputTokens": 50000, "outputTokens": 900, "costUsd": 0.41, "evidence": [] },
+      "startedAt": "2026-12-16T23:01:00.000Z", "finishedAt": "2026-12-16T23:20:00.000Z"
+    },
+    {
+      "choreId": "sq-s1481-lib-response", "attempt": 1, "rule": "javascript:S1481", "file": "lib/response.js", "issues": 2,
+      "status": "rejected_checks", "why": "checks failed",
+      "checks": { "passed": false, "reasons": ["tests failed (exit 1)"], "testSummary": "tests failed (exit 1)", "lintSummary": "lint passed on 1 file(s)", "files": ["lib/response.js"], "added": 3, "removed": 4, "testTail": "x", "lintTail": "" },
+      "tirion": { "status": "succeeded", "exitCode": 0, "durationMs": 100000, "streamPath": "x", "finalText": "", "toolCalls": 5, "inputTokens": 20000, "outputTokens": 400, "costUsd": 0.2, "evidence": [] },
+      "startedAt": "2026-12-17T00:00:00.000Z", "finishedAt": "2026-12-17T00:30:00.000Z"
+    },
+    {
+      "choreId": "sq-s1481-lib-response", "attempt": 2, "rule": "javascript:S1481", "file": "lib/response.js", "issues": 2,
+      "status": "needs_human", "why": "reviewer risk medium is above low",
+      "pr": { "number": 13, "url": "https://github.com/kartikey54/nightshift-express/pull/13" },
+      "gate": "OK",
+      "checks": { "passed": true, "reasons": [], "testSummary": "tests passed", "lintSummary": "lint passed", "files": ["lib/response.js"], "added": 3, "removed": 4, "testTail": "", "lintTail": "" },
+      "review": { "approve": true, "risk": "medium", "summary": "ok but touches send()", "concerns": [] },
+      "tirion": { "status": "timed_out", "exitCode": 1, "durationMs": 1500000, "streamPath": "x", "finalText": "", "toolCalls": 5, "inputTokens": 30000, "outputTokens": 500, "costUsd": 0.3, "evidence": [] },
+      "startedAt": "2026-12-17T01:10:00.000Z", "finishedAt": "2026-12-17T01:50:00.000Z"
+    }
+  ]
+}
