@@ -1,0 +1,19 @@
+{
+  "name": "night-shift-crew",
+  "version": "0.1.0",
+  "description": "An overnight crew of Omega agents that pays down SonarQube tech debt with Tirion",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/cli.ts start",
+    "resume": "node src/cli.ts resume",
+    "test": "node --test test/",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.4.2"
+  }
+}
