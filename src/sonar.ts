@@ -87,8 +87,7 @@ export function parseRuleName(json: unknown): string {
 
 export function isScoutable(issue: SonarIssue): boolean {
   if (issue.type === "SECURITY_HOTSPOT") return false;
-  const parts = issue.file.split("/");
-  return parts[0] !== "test" && !parts.includes("node_modules");
+  return !issue.file.split("/").includes("node_modules");
 }
 
 export function slug(text: string): string {

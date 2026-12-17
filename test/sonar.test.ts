@@ -51,7 +51,7 @@ test("choreId is stable and readable", () => {
   assert.equal(choreId("javascript:S3504", "lib/router/index.js"), "sq-s3504-lib-router-index");
 });
 
-test("groupIntoChores skips hotspots, tests and node_modules and caps issues per chore", () => {
+test("groupIntoChores keeps test files, skips hotspots and node_modules, and caps issues per chore", () => {
   const list = issues(
     raw("1", "js:S1", "lib/a.js", 30),
     raw("2", "js:S1", "lib/a.js", 10),
@@ -67,6 +67,7 @@ test("groupIntoChores skips hotspots, tests and node_modules and caps issues per
     [
       ["sq-s1-lib-a", ["2", "3"], "Rule one", "MAJOR"],
       ["sq-s1-lib-a-2", ["1"], "Rule one", "MAJOR"],
+      ["sq-s1-test-a", ["5"], "Rule one", "MAJOR"],
       ["sq-s2-lib-a", ["4"], "js:S2", "BLOCKER"],
     ],
   );
