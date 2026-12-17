@@ -225,6 +225,10 @@ SIGINT/SIGTERM: finish writing state and exit; SIGKILL: state on disk is always 
 (timestamp, role padded to 10, message) and to `events.jsonl` (ts, role, event, chore, data). Also echo
 the human line to stdout. Roles: system, scout, triage, fixer, checker, gatekeeper, sonarqube,
 reviewer, merger, reporter. At shift start a `system` line records the Tirion permission mode once.
+While the shift runs, a heartbeat event goes to events.jsonl every 60 s and `<stateDir>/heartbeat` is
+touched (it holds the time). The human log gets a heartbeat line only every 10 minutes on the same
+chore: "still working on <chore>, step <name>, <elapsed>". Supervisor templates for launchd and
+systemd are in `deploy/`; they call `node src/cli.ts run` and restart it only on a non-zero exit.
 
 ## Report (`runs/<shiftId>/MORNING-REPORT.md` and `.html`)
 
