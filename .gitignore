@@ -4,5 +4,4 @@ node_modules/
 .nightshift/
 nightshift-state/
 dist/
-runs/
 nightshift.config.json

@@ -28,6 +28,11 @@ node src/cli.ts scan     # dry run: scout and triage, print the plan, change not
 
 Add `--config <path>` to use another config file. Each shift writes `runs/<shiftId>/night-shift.log`,
 `events.jsonl`, `MORNING-REPORT.md` and `MORNING-REPORT.html`. State lives in `nightshift-state/`.
+See `runs/README.md` for what each run file holds. Copy `.env.example` to `.env` for the env vars.
+
+The report also writes `MORNING-REPORT.txt`, a short voice note to read aloud. On macOS the crew
+renders it to `MORNING-REPORT.m4a` with `say`, and the HTML report plays it. Without `say` the
+report is still written.
 Chore worktrees live under the state dir, so its path must not contain a folder whose name starts
 with a dot: static file servers such as `send` refuse those paths and the target's tests fail there.
 The config loader rejects such a `stateDir`.

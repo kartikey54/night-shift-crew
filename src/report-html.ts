@@ -18,7 +18,7 @@ h1{font-size:clamp(1.75rem,5vw,3rem);line-height:1.15;letter-spacing:-.035em}.mu
 .story-note{display:block;color:var(--muted);font-size:.92em}.entries .pill{margin-inline-start:.35rem}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:.55rem .65rem;border-block-end:1px solid var(--border);text-align:left;vertical-align:top}th{color:var(--muted)}th:first-child,td:first-child{white-space:nowrap}
 .timeline{border-inline-start:2px solid var(--border);margin-inline-start:.35rem}.timeline li{position:relative;padding:.45rem 0 .45rem 1rem}.timeline li::before{content:'';position:absolute;inset-inline-start:-.32rem;inset-block-start:1rem;width:.55rem;height:.55rem;border-radius:100%;background:var(--accent)}
-time{font-variant-numeric:tabular-nums;font-size:.85rem}.timeline time{margin-inline-end:.45rem}.timeline p{margin-block-start:.15rem}
+audio{inline-size:min(100%,28rem)}time{font-variant-numeric:tabular-nums;font-size:.85rem}.timeline time{margin-inline-end:.45rem}.timeline p{margin-block-start:.15rem}
 @media(max-width:42rem){.scroll:focus-visible{outline:2px solid var(--accent)}table{min-width:35rem}}
 `;
 
@@ -76,7 +76,12 @@ function section(title: string, content: string): string {
   return `<section><h2>${title}</h2>${content}</section>`;
 }
 
-export function renderHtml(f: ReportFacts, greeting: string): string {
+function voiceNote(audioFile: string | undefined): string {
+  return audioFile === undefined ? "" : `<audio controls preload="none" src="${e(audioFile)}" aria-label="Morning voice note"></audio>`;
+}
+
+/** `audioFile` is the voice note file name next to the report, when one was rendered. */
+export function renderHtml(f: ReportFacts, greeting: string, audioFile?: string): string {
   const needs = list(f.needsYou.map((r) => `${link(r.pr, r.url)} ${e(r.what)} ${pill("Needs you", "warn")}<span class="story-note">${e(r.why)}</span><span class="story-note">${e(r.change)}</span><span class="story-note">${e(r.verification)}</span>`));
   const skips = list(f.skipGroups.map((g) => `${pill(String(g.choreIds.length))} ${e(g.reason)}<span class="story-note">${g.choreIds.map(e).join(", ")}</span>`));
   const pauses = list(f.rateLimitPauses.map((p) => `<time>${reportTime(p.at)}</time> ${e(pauseText(p))}`));
@@ -85,7 +90,7 @@ export function renderHtml(f: ReportFacts, greeting: string): string {
     "<!doctype html>",
     '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
     `<title>Morning report: ${e(f.shiftId)}</title><style>${STYLE}${BAR_STYLE}</style></head><body><main>`,
-    `<header class="hero"><p class="eyebrow">Night Shift / Morning report</p><h1>${e(headline(f))}</h1><p class="muted">${e(f.shiftId)}</p><p>${e(greeting)}</p></header>`,
+    `<header class="hero"><p class="eyebrow">Night Shift / Morning report</p><h1>${e(headline(f))}</h1><p class="muted">${e(f.shiftId)}</p><p>${e(greeting)}</p>${voiceNote(audioFile)}</header>`,
     section("The numbers", metrics(numberLines(f))),
     section("Cost", `${metrics(usageLines(f))}<p class="muted">${USAGE_NOTE}</p>${f.rateLimitPauses.length ? pauses : ""}`),
     section("Needs you", needs),
